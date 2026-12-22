@@ -63,7 +63,10 @@ if (update) {
 // fail-once fails the first family run only, tracked in FAKE_JEST_DIR.
 let familyFailedOnce = false;
 const familyMode = process.env.FAKE_JEST_FAMILY || '';
-if (familyMode === 'fail-once') {
+const hasFamilyPaths = paths.some(
+  (rel) => !path.basename(path.normalize(rel)).startsWith('replay-'),
+);
+if (familyMode === 'fail-once' && hasFamilyPaths) {
   const stateDir = process.env.FAKE_JEST_DIR || path.join(os.tmpdir(), 'replay-fake-jest');
   fs.mkdirSync(stateDir, { recursive: true });
   const counterFile = path.join(stateDir, 'family-count.txt');

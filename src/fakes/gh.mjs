@@ -54,7 +54,39 @@ if (command === 'pr create') {
 }
 
 if (command === 'pr list') {
-  process.stdout.write('[]\n');
+  const head = valueAfter('--head');
+  if (!head) {
+    process.stdout.write('[]\n');
+    process.exit(0);
+  }
+  const dir = stateDir();
+  let records = [];
+  try {
+    records = fs
+      .readFileSync(path.join(dir, 'gh.jsonl'), 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => line.trim() !== '')
+      .map((line) => JSON.parse(line));
+  } catch {
+    records = [];
+  }
+  let matches = records.filter((record) => record && record.head === head);
+  if (requestedRepo !== undefined) {
+    matches = matches.filter(
+      (record) => String(record.repo || '').toLowerCase() === requestedRepo.toLowerCase(),
+    );
+  }
+  const fieldsArg = valueAfter('--json');
+  const fields = fieldsArg
+    ? fieldsArg.split(',').map((field) => field.trim()).filter((field) => field !== '')
+    : null;
+  const output = matches.map((record) => {
+    if (!fields) return record;
+    const picked = {};
+    for (const field of fields) picked[field] = record[field] ?? null;
+    return picked;
+  });
+  process.stdout.write(`${JSON.stringify(output)}\n`);
   process.exit(0);
 }
 

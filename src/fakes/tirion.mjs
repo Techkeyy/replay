@@ -41,6 +41,11 @@ if (mode === 'fix') {
   fs.mkdirSync(path.join(cwd, 'src'), { recursive: true });
   if (counter >= fixAt) {
     fs.writeFileSync(path.join(cwd, 'src', 'fake-fix.txt'), 'fake fix\n', 'utf8');
+    fs.writeFileSync(
+      path.join(cwd, 'src', `fake-attempt-${counter}.txt`),
+      `fix call ${counter}\n`,
+      'utf8',
+    );
     fs.writeFileSync(path.join(cwd, '.fixed'), 'fixed\n', 'utf8');
   } else {
     fs.writeFileSync(path.join(cwd, 'src', 'fake-wip.txt'), `wip call ${counter}\n`, 'utf8');
