@@ -23,3 +23,4 @@ sess_0498f8596364d064 | fix false fixed verdicts (range options, prose before fe
 | sess_eb0382a71ddf6ad6 | Gate b language families, short plus full morning report, Sonar issues per PR (known S2187 tag), drill and fetch hang fixes | completed |
 | sess_050d3fd9b56df36e | Retry loop: gates judge the worktree, honest failing gate, gate c not-reached, explicit gate b retry prompt | completed |
 | Sonar fixes (34 SonarQube issues on main) | sess_c87bc3eb9f443146 | completed; full suite 160/160 run by director |
+| CI workflow + root-safe test skip | sess_ca6d1497e984be19 | completed (tests run by director) |

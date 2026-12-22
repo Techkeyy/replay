@@ -22,11 +22,15 @@ test('writeJsonAtomic writes JSON and leaves no .tmp file behind', (t) => {
 });
 
 test('writeJsonAtomic leaves the old file intact and cleans up when rename fails', (t) => {
+  const isWindows = process.platform === 'win32';
+  if (!isWindows && process.getuid?.() === 0) {
+    t.skip('chmod 0o555 does not block writes for root on Linux');
+    return;
+  }
   const dir = makeTmp(t);
   const target = path.join(dir, 'ledger.json');
   const oldRaw = JSON.stringify({ version: 1, issues: { old: { verdict: 'fixed' } } }, null, 2);
   fs.writeFileSync(target, oldRaw);
-  const isWindows = process.platform === 'win32';
   if (isWindows) {
     fs.chmodSync(target, 0o444);
   } else {
