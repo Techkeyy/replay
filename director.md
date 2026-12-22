@@ -91,3 +91,4 @@ Writes go only to our own fork and our own repo. No comments or PRs upstream wit
 - 2026-12-22 ~10:15 UTC (laptop clock is 5h18m slow; use the VPS or google Date). Phase 2 built: 146/146 tests; the drill passes with fakes; the dry night fixed #13057 for real (gates a+b passed).
   - BLOCKER found: SonarCloud automatic analysis never analyses a plain pushed branch (404 after 20 min). SOLVED by director probe: a DRAFT PR inside the fork (Techkeyy/prettier#1) went from gate NONE to OK in about 90 s. Gate c is redesigned around fork draft PRs (OK leads to gh pr ready; ERROR leads to one Tirion retry with the Sonar issues; else close).
   - Also sent: gate b by language family, notes attribution, a trimmed judge-facing report.
+- Name locked by owner: **Replay**.
