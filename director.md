@@ -79,4 +79,15 @@ Writes go only to our own fork and our own repo. No comments or PRs upstream wit
   - New rule going into phase 2: "fixed" needs a reproduction on the reporter's own version first.
   - Pushed main to github.com/Techkeyy/replay after a secret scan (clean, no co-author lines).
   - Phase 2 (Omega crew, Triager/Fixer/Gatekeeper, night driver, drill, reporter) launched to a Sonnet builder.
+  - Phase 2 paused when DeepSeek ran out of credit (402). Spend to that point: $0.48 across 12 Tirion sessions. The owner topped up; the builder resumed with C–H.
+  - SonarQube Cloud: org `techkeyy`, projects Techkeyy_replay and Techkeyy_prettier. The first analysis of replay main found 12 issues (1 bug S2871, 2 vulnerabilities S4036, 9 smells S8786). Tirion will fix these on camera.
+  - Vortex is a paid add-on and unavailable on the free plan, so the Sonar integration is API-only.
+  - .env holds validated keys (Sonar valid, DeepSeek 200).
+- 2026-12-22 08:05 UTC, VPS ready for the night:
+  - Tirion 0.6.0.998 CLI installed (~/.local/bin/tirion).
+  - The fork is cloned at /opt/replay-work/prettier; yarn install took 43 s (420 MB). 1.4 GB disk left.
+  - Full js+ts+jsx suite under `systemd-run --scope -p CPUQuota=70% -p MemoryMax=1500M nice -n 10`, maxWorkers=1: **122 s, 26,388 passed**, load 0.67, no power-off. **Use this wrapper for the night.**
   - Note: Tirion re-ran jest "outside the sandbox" because jest workers hit spawn EPERM inside it. For the night, decide the access level on purpose.
+- 2026-12-22 ~10:15 UTC (laptop clock is 5h18m slow; use the VPS or google Date). Phase 2 built: 146/146 tests; the drill passes with fakes; the dry night fixed #13057 for real (gates a+b passed).
+  - BLOCKER found: SonarCloud automatic analysis never analyses a plain pushed branch (404 after 20 min). SOLVED by director probe: a DRAFT PR inside the fork (Techkeyy/prettier#1) went from gate NONE to OK in about 90 s. Gate c is redesigned around fork draft PRs (OK leads to gh pr ready; ERROR leads to one Tirion retry with the Sonar issues; else close).
+  - Also sent: gate b by language family, notes attribution, a trimmed judge-facing report.
