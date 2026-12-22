@@ -12,10 +12,12 @@ function sendJson(res, statusCode, body) {
 
 /**
  * Start a fake SonarQube server on 127.0.0.1 port 0.
- * @param {{branches?: Record<string, string[]>, issues?: object[]}} [options]
+ * @param {{branches?: Record<string, string[]>, issues?: object[], defaultStatus?: string}} [options]
  * @returns {Promise<{url: string, close: () => Promise<void>, calls: object[]}>}
  */
-export async function startFakeSonar({ branches = {}, issues = [] } = {}) {
+export async function startFakeSonar({ branches = {}, issues = [], defaultStatus } = {}) {
+  const fallbackStatus =
+    typeof defaultStatus === 'string' && defaultStatus.trim() !== '' ? defaultStatus : null;
   const remaining = new Map();
   for (const [branch, statuses] of Object.entries(branches || {})) {
     remaining.set(branch, Array.isArray(statuses) ? [...statuses] : []);
@@ -50,11 +52,19 @@ export async function startFakeSonar({ branches = {}, issues = [] } = {}) {
       }
       const branch = query.branch;
       if (!remaining.has(branch)) {
+        if (fallbackStatus) {
+          sendJson(res, 200, { projectStatus: { status: fallbackStatus } });
+          return;
+        }
         sendJson(res, 404, { errors: [{ msg: 'Component not found' }] });
         return;
       }
       const statuses = remaining.get(branch);
       if (statuses.length === 0) {
+        if (fallbackStatus) {
+          sendJson(res, 200, { projectStatus: { status: fallbackStatus } });
+          return;
+        }
         sendJson(res, 404, { errors: [{ msg: 'Component not found' }] });
         return;
       }

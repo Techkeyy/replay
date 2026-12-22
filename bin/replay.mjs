@@ -9,6 +9,7 @@ import { fetchOpenIssues, NotCheckedError } from '../src/clerk.mjs';
 import { replayIssue } from '../src/replayer.mjs';
 import { computeCounts, writeReports } from '../src/reporter.mjs';
 import { planNightQueue, runNight } from '../src/night.mjs';
+import { runDrill } from '../src/drill.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -47,7 +48,7 @@ Commands:
   status                                           Show the current night, progress, counts, queue and logs
   report [--night YYYY-MM-DD] [--runs-dir DIR]     Write runs/<night>/morning-report.md and .html
   scan [--limit N] [--prettier-path P] [--force]   Replay open issues and record verdicts
-  drill                                            Not implemented yet
+  drill [--issues N]                               Pull-the-plug test: kill a night mid-Tirion, restart it, check no redo
 
 Environment:
   REPLAY_FORK_DIR=dir            Fork checkout
@@ -295,6 +296,35 @@ async function runStart(args) {
   process.exitCode = result.exitCode;
 }
 
+function parseDrillArgs(args) {
+  const opts = { issues: 3 };
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--issues' || arg.startsWith('--issues=')) {
+      const value = arg.includes('=') ? arg.slice('--issues='.length) : args[++i];
+      if (value === undefined || !/^\d+$/.test(String(value)) || Number(value) <= 0) {
+        return { error: 'invalid --issues value' };
+      }
+      opts.issues = Number(value);
+    } else {
+      return { error: `unknown argument: ${arg}` };
+    }
+  }
+  return opts;
+}
+
+async function runDrillCommand(args) {
+  const parsedArgs = parseDrillArgs(args);
+  if (parsedArgs.error) {
+    console.error(parsedArgs.error);
+    console.log(USAGE);
+    process.exitCode = 2;
+    return;
+  }
+  const result = await runDrill({ issues: parsedArgs.issues });
+  process.exitCode = result.ok ? 0 : 1;
+}
+
 function parseStatusArgs(args) {
   if (args.length > 0) return { error: `unknown argument: ${args[0]}` };
   return {};
@@ -463,8 +493,7 @@ async function main() {
     return;
   }
   if (command === 'drill') {
-    console.log('not implemented yet');
-    process.exitCode = 2;
+    await runDrillCommand(args.slice(1));
     return;
   }
   console.log(`Unknown command: ${command}`);

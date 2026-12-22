@@ -16,3 +16,4 @@ sess_0498f8596364d064 | fix false fixed verdicts (range options, prose before fe
 | sess_1caea9351ec09145 | Phase 2G: Reporter (morning-report md/html from the ledger), replay report | code complete; Tirion flagged the run incomplete because its sandbox cannot spawn, tests pass outside it |
 | sess_fe35ef693ead2bd5 | Phase 2E: Omega crew (four roles plus notes agent, checkpoints, resume, tool journal) | completed |
 | sess_050d6e7fd65a084c | Phase 2F: night driver, start/status/report CLI, human log format, heartbeat | completed (one follow-up to a test) |
+| sess_c5605df184eccc17 | Phase 2H: replay drill (pull-the-plug test with fakes), plus follow-up on the kill point | completed |

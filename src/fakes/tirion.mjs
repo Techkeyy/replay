@@ -27,9 +27,22 @@ try {
 counter += 1;
 fs.writeFileSync(counterFile, String(counter), 'utf8');
 
-// Sleep only on the very first invocation so the drill can kill a running attempt.
-const sleepMs = Number(process.env.FAKE_TIRION_SLEEP_MS_FIRST || 0);
-if (counter === 1 && Number.isFinite(sleepMs) && sleepMs > 0) {
+// Sleep on a chosen invocation so tests and the drill can kill a running attempt.
+// FAKE_TIRION_SLEEP_ON_CALL selects the invocation number (default off).
+// FAKE_TIRION_SLEEP_MS_FIRST still works and is the same as sleeping on call 1.
+const rawSleepOn = process.env.FAKE_TIRION_SLEEP_ON_CALL;
+const hasSleepOnCall =
+  rawSleepOn !== undefined && rawSleepOn !== null && String(rawSleepOn).trim() !== '';
+const msFirst = Number(process.env.FAKE_TIRION_SLEEP_MS_FIRST || 0);
+let sleepOnCall = hasSleepOnCall ? Number(rawSleepOn) : 0;
+if (!hasSleepOnCall && Number.isFinite(msFirst) && msFirst > 0) sleepOnCall = 1;
+const rawSleepMs = process.env.FAKE_TIRION_SLEEP_MS;
+const sleepMs = Number(
+  rawSleepMs !== undefined && rawSleepMs !== null && String(rawSleepMs).trim() !== ''
+    ? rawSleepMs
+    : process.env.FAKE_TIRION_SLEEP_MS_FIRST || 0,
+);
+if (counter === sleepOnCall && Number.isFinite(sleepMs) && sleepMs > 0) {
   await new Promise((resolve) => setTimeout(resolve, sleepMs));
 }
 
