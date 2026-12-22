@@ -60,8 +60,9 @@ export function loadConfig(env = process.env) {
     sonarTimeoutSec: numberFrom(env, 'REPLAY_SONAR_TIMEOUT', 1200, { min: 1 }),
     sonarPollSec: numberFrom(env, 'REPLAY_SONAR_POLL', 15, { min: 1 }),
     jestTimeoutSec: numberFrom(env, 'REPLAY_JEST_TIMEOUT', 2400, { min: 1 }),
+    heartbeatSec: numberFrom(env, 'REPLAY_HEARTBEAT_SEC', 600, { min: 1 }),
     stateDir: env.REPLAY_STATE_DIR || 'state',
-    runsDir: 'runs',
+    runsDir: env.REPLAY_RUNS_DIR || 'runs',
   };
 
   return Object.freeze(config);

@@ -24,12 +24,19 @@ export class NotCheckedError extends Error {
   }
 }
 
-async function defaultRunner(args) {
+async function defaultRunner(args, env = process.env) {
   // REPLAY_GH_BIN allows tests and deployments to point at a different gh binary.
-  const ghCmd = resolveCommand(process.env.REPLAY_GH_BIN || 'gh');
+  const sourceEnv = env && typeof env === 'object' ? env : process.env;
+  const mergedEnv = { ...process.env, ...sourceEnv };
+  const ghBin =
+    (Object.prototype.hasOwnProperty.call(sourceEnv, 'REPLAY_GH_BIN')
+      ? sourceEnv.REPLAY_GH_BIN
+      : process.env.REPLAY_GH_BIN) || 'gh';
+  const ghCmd = resolveCommand(ghBin);
   const { stdout } = await execFileAsync(ghCmd.cmd, [...ghCmd.prefixArgs, ...args], {
     maxBuffer: 50 * 1024 * 1024,
     windowsHide: true,
+    env: mergedEnv,
   });
   return stdout;
 }
@@ -40,12 +47,16 @@ async function defaultRunner(args) {
  * @returns {Promise<object[]>}
  */
 export async function fetchOpenIssues({
-  repo = process.env.REPLAY_UPSTREAM || 'prettier/prettier',
+  repo,
   limit,
   labels,
   runner,
+  env = process.env,
 } = {}) {
-  const args = ['issue', 'list', '--repo', repo, '--state', 'open'];
+  const sourceEnv = env && typeof env === 'object' ? env : process.env;
+  const resolvedRepo =
+    repo || sourceEnv.REPLAY_UPSTREAM || process.env.REPLAY_UPSTREAM || 'prettier/prettier';
+  const args = ['issue', 'list', '--repo', resolvedRepo, '--state', 'open'];
   if (typeof labels === 'string' && labels.length > 0) {
     args.push('--label', labels);
   } else if (Array.isArray(labels)) {
@@ -56,7 +67,7 @@ export async function fetchOpenIssues({
   const max = limit === undefined || limit === null ? 1500 : limit;
   args.push('--json', 'number,title,body,labels,createdAt', '--limit', String(max));
 
-  const run = typeof runner === 'function' ? runner : defaultRunner;
+  const run = typeof runner === 'function' ? runner : (listArgs) => defaultRunner(listArgs, sourceEnv);
   let stdout;
   try {
     stdout = await run(args);

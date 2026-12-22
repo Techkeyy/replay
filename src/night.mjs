@@ -14,8 +14,13 @@ import {
   toolStep,
 } from '@future-agi/omega-core';
 import { functionModel } from '@future-agi/omega-core/testing';
+import { loadConfig } from './config.mjs';
+import { fetchOpenIssues, NotCheckedError } from './clerk.mjs';
 import { Ledger, writeJsonAtomic } from './ledger.mjs';
+import { createLogger } from './log.mjs';
+import { computeCounts, templateIntro, writeReports } from './reporter.mjs';
 import { createRoleTools, factsFromRecord } from './roles.mjs';
+import { isEligible, rankEligible } from './triager.mjs';
 
 export const TOOL_JOURNAL_STATUS = 'file (state/tool-journal)';
 
@@ -518,4 +523,535 @@ export function createCrew({
     workflow,
     ctx,
   };
+}
+
+function defaultDriverSleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function readJsonIfExists(file, fallback = null) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+function isNotCheckedError(err) {
+  return Boolean(err && (err instanceof NotCheckedError || err.name === 'NotCheckedError'));
+}
+
+function checkpointIsLeftover(stateDir, n) {
+  const checkpointPath = path.join(stateDir, 'checkpoints', `${n}.json`);
+  let raw;
+  try {
+    raw = fs.readFileSync(checkpointPath, 'utf8');
+  } catch {
+    return false;
+  }
+  try {
+    const saved = JSON.parse(raw);
+    if (saved && typeof saved === 'object' && saved.completed === true) return false;
+    const checkpoint =
+      saved && typeof saved === 'object' && saved.checkpoint && typeof saved.checkpoint === 'object'
+        ? saved.checkpoint
+        : saved;
+    if (
+      checkpoint &&
+      typeof checkpoint === 'object' &&
+      (checkpoint.phase === 'finished' || checkpoint.completed === true || checkpoint.finished === true)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+function countsFactsText(counts) {
+  const c = counts && typeof counts === 'object' ? counts : {};
+  return Object.entries(c)
+    .map(([key, value]) => `${key}: ${Number.isFinite(Number(value)) ? Number(value) : 0}`)
+    .join(', ');
+}
+
+function hasTirionAttempt(ledger, n) {
+  const record = ledger && typeof ledger.get === 'function' ? ledger.get(n) : null;
+  const attempts =
+    record && record.fixer && Array.isArray(record.fixer.attempts) ? record.fixer.attempts : [];
+  return attempts.length > 0;
+}
+
+/**
+ * Plan the phase-2 work queue: leftover checkpoints first (number order), then
+ * eligible still-broken non-final issues ranked by rankEligible.
+ * @param {{ledger: object, stateDir: string, issuesByNumber: Map<string, object>}} params
+ * @returns {Array<{n: number|string, rawIssue: object, resumed: boolean}>}
+ */
+export function planNightQueue({ ledger, stateDir, issuesByNumber } = {}) {
+  const queue = [];
+  const queued = new Set();
+  const checkpointDir = path.join(stateDir, 'checkpoints');
+  let checkpointFiles = [];
+  try {
+    checkpointFiles = fs.readdirSync(checkpointDir);
+  } catch {
+    checkpointFiles = [];
+  }
+  const checkpointNumbers = checkpointFiles
+    .map((name) => /^(\d+)\.json$/.exec(name))
+    .filter(Boolean)
+    .map((match) => Number(match[1]))
+    .sort((a, b) => a - b);
+
+  for (const n of checkpointNumbers) {
+    const key = String(n);
+    if (queued.has(key)) continue;
+    if (ledger.isFinal(n)) continue;
+    if (!checkpointIsLeftover(stateDir, n)) continue;
+    const rawIssue = issuesByNumber.get(key);
+    if (!rawIssue) continue;
+    queue.push({ n, rawIssue, resumed: true });
+    queued.add(key);
+  }
+
+  const eligibleRecords = [];
+  for (const record of ledger.all()) {
+    if (!record || record.number === undefined || record.number === null) continue;
+    const key = String(record.number);
+    if (queued.has(key)) continue;
+    if (record.final === true) continue;
+    if (!issuesByNumber.has(key)) continue;
+    if (!isEligible(record).eligible) continue;
+    eligibleRecords.push(record);
+  }
+  for (const record of rankEligible(eligibleRecords)) {
+    const key = String(record.number);
+    if (queued.has(key)) continue;
+    const rawIssue = issuesByNumber.get(key);
+    if (!rawIssue) continue;
+    queue.push({ n: record.number, rawIssue, resumed: false });
+    queued.add(key);
+  }
+  return queue;
+}
+
+/**
+ * Run one night: night identity, phase 1 replay, phase 2 fix queue, heartbeat,
+ * reports after every issue, and a final morning report.
+ * @param {object} [params]
+ * @returns {Promise<{night: string, counts: object, worked: Array<number|string>, exitCode: number}>}
+ */
+export async function runNight({
+  config,
+  env,
+  hours = 6.5,
+  maxIssues,
+  cooldownSec,
+  maxWorkers,
+  now = Date.now,
+  sleep,
+  fetchIssues,
+  model: injectedModel,
+  deps = {},
+} = {}) {
+  const sourceEnv = env && typeof env === 'object' ? env : process.env;
+  const baseConfig = config && typeof config === 'object' ? config : loadConfig(sourceEnv);
+  const overrides = {};
+  if (cooldownSec !== undefined && cooldownSec !== null) overrides.cooldownSec = Number(cooldownSec);
+  if (maxWorkers !== undefined && maxWorkers !== null) overrides.maxWorkers = Number(maxWorkers);
+  const nightConfig = Object.freeze({ ...baseConfig, ...overrides });
+  const stateDir = nightConfig.stateDir || sourceEnv.REPLAY_STATE_DIR || 'state';
+  const runsDir = nightConfig.runsDir || sourceEnv.REPLAY_RUNS_DIR || 'runs';
+  const clock = () => {
+    const value = typeof now === 'function' ? Number(now()) : Date.now();
+    return Number.isFinite(value) ? value : Date.now();
+  };
+  const isoNow = () => new Date(clock()).toISOString();
+  const wait = typeof sleep === 'function' ? sleep : defaultDriverSleep;
+  const nightFile = path.join(stateDir, 'night.json');
+  const progressFile = path.join(stateDir, 'progress.json');
+
+  let nightState = null;
+  let resumedNight = false;
+  const existingNight = readJsonIfExists(nightFile, null);
+  const nowAtStart = clock();
+  if (existingNight && typeof existingNight === 'object' && existingNight.finished !== true) {
+    const existingEndMs = Date.parse(existingNight.endsAt);
+    if (
+      typeof existingNight.night === 'string' &&
+      Number.isFinite(existingEndMs) &&
+      existingEndMs > nowAtStart &&
+      typeof existingNight.startedAt === 'string'
+    ) {
+      nightState = {
+        night: existingNight.night,
+        startedAt: existingNight.startedAt,
+        endsAt: existingNight.endsAt,
+        finished: false,
+      };
+      resumedNight = true;
+    }
+  }
+  if (!nightState) {
+    const startIso = new Date(nowAtStart).toISOString();
+    const endMs = nowAtStart + Number(hours || 0) * 3600 * 1000;
+    nightState = {
+      night: startIso.slice(0, 10),
+      startedAt: startIso,
+      endsAt: new Date(endMs).toISOString(),
+      finished: false,
+    };
+    writeJsonAtomic(nightFile, nightState);
+  }
+  const night = nightState.night;
+  const startedMs = Date.parse(nightState.startedAt);
+  const endsMs = Date.parse(nightState.endsAt);
+  const timeUp = () => clock() >= endsMs;
+  const loggerFactory = deps.createLogger || createLogger;
+  const log = loggerFactory({
+    dir: runsDir,
+    night,
+    logName: 'shift',
+    now: () => new Date(clock()),
+  });
+
+  if (resumedNight) {
+    log.info(`night resumed after restart (started ${nightState.startedAt})`, {
+      event: 'resume',
+      night,
+    });
+  } else {
+    log.info(`night ${night} started`, { event: 'night-start', night });
+  }
+
+  let progressObj = { n: null, role: null, attempt: null, since: null };
+  function writeProgressSnapshot() {
+    const p = progressObj && typeof progressObj === 'object' ? progressObj : {};
+    writeJsonAtomic(progressFile, {
+      n: p.n ?? null,
+      role: p.role ?? null,
+      attempt: p.attempt ?? null,
+      since: p.since ?? null,
+      updatedAt: isoNow(),
+      night,
+    });
+  }
+  writeProgressSnapshot();
+
+  const ledgerFactory = deps.Ledger || Ledger;
+  const ledger = ledgerFactory.load(stateDir);
+  const computeCountsFn = deps.computeCounts || computeCounts;
+  const templateIntroFn = deps.templateIntro || templateIntro;
+  const writeReportsFn = deps.writeReports || writeReports;
+
+  const fetchFn =
+    typeof fetchIssues === 'function'
+      ? fetchIssues
+      : typeof deps.fetchIssues === 'function'
+        ? deps.fetchIssues
+        : (options = {}) => fetchOpenIssues({ ...options, env: sourceEnv });
+
+  let issues = null;
+  try {
+    const fetched = await fetchFn({ env: sourceEnv });
+    if (!Array.isArray(fetched)) {
+      throw new NotCheckedError('issue source returned a non-array');
+    }
+    issues = fetched;
+  } catch (err) {
+    const message = safeErrorText(err, sourceEnv);
+    const cached = readJsonIfExists(path.join(stateDir, 'issues-cache.json'), null);
+    if (Array.isArray(cached)) {
+      issues = cached;
+      log.warn('GitHub unreachable, using the cached issue list', {
+        event: 'issues-cache',
+        error: message,
+        cached: cached.length,
+      });
+    } else {
+      log.error(`not-checked: ${message}`, { event: 'not-checked', error: message });
+      const counts = computeCountsFn(ledger);
+      return { night, counts, worked: [], exitCode: 3 };
+    }
+  }
+
+  writeJsonAtomic(path.join(stateDir, 'issues-cache.json'), issues);
+  const issuesByNumber = new Map();
+  for (const issue of issues) {
+    if (!issue || typeof issue !== 'object') continue;
+    if (issue.number === undefined || issue.number === null) continue;
+    issuesByNumber.set(String(issue.number), issue);
+  }
+
+  const modelFactory = deps.notesModel || notesModel;
+  const model = injectedModel || deps.model || modelFactory(nightConfig, sourceEnv);
+  const baseHooks = deps.hooks && typeof deps.hooks === 'object' ? deps.hooks : {};
+  const hooks = {
+    ...baseHooks,
+    onProgress(progress) {
+      progressObj = progress;
+      try {
+        writeProgressSnapshot();
+      } catch {
+        // progress reporting must never break the night
+      }
+      if (typeof baseHooks.onProgress === 'function') {
+        try {
+          baseHooks.onProgress(progress);
+        } catch {
+          // ignore hook failure
+        }
+      }
+    },
+  };
+  const crewFactory = deps.createCrew || createCrew;
+  const crew = crewFactory({
+    config: nightConfig,
+    ledger,
+    log,
+    env: sourceEnv,
+    model,
+    ghIssues: issues,
+    latestPrettier: deps.latestPrettier,
+    night,
+    runsDir,
+    hooks,
+    sleep: wait,
+    now: clock,
+  });
+  if (crew && crew.progress && typeof crew.progress === 'object') {
+    progressObj = crew.progress;
+  }
+  progressObj.n = null;
+  progressObj.role = null;
+  progressObj.attempt = null;
+  progressObj.since = null;
+  writeProgressSnapshot();
+
+  let queueRemaining = 0;
+  const rawHeartbeat = sourceEnv.REPLAY_HEARTBEAT_SEC;
+  let heartbeatMs = 600000;
+  if (rawHeartbeat !== undefined && rawHeartbeat !== null && rawHeartbeat !== '') {
+    const parsed = Number(rawHeartbeat);
+    if (Number.isFinite(parsed) && parsed >= 0) heartbeatMs = parsed * 1000;
+  } else if (Number.isFinite(Number(nightConfig.heartbeatSec)) && Number(nightConfig.heartbeatSec) > 0) {
+    heartbeatMs = Number(nightConfig.heartbeatSec) * 1000;
+  }
+  let heartbeatTimer = null;
+  if (heartbeatMs > 0) {
+    heartbeatTimer = setInterval(() => {
+      const p = progressObj && typeof progressObj === 'object' ? progressObj : {};
+      const minutes = Math.max(0, Math.floor((clock() - startedMs) / 60000));
+      let message;
+      if (p.n !== null && p.n !== undefined) {
+        let detail = `issue #${p.n}`;
+        if (p.role !== null && p.role !== undefined && p.role !== '') detail += `, ${p.role}`;
+        if (p.attempt !== null && p.attempt !== undefined) detail += ` attempt ${p.attempt}`;
+        message = `still working: ${detail}, ${minutes} min into the night`;
+      } else {
+        message = `still working: queue has ${queueRemaining} issues left, ${minutes} min into the night`;
+      }
+      try {
+        log.info(message, { event: 'heartbeat' });
+      } catch {
+        // ignore logging failure
+      }
+      try {
+        writeProgressSnapshot();
+      } catch {
+        // ignore progress write failure
+      }
+    }, heartbeatMs);
+    if (typeof heartbeatTimer.unref === 'function') heartbeatTimer.unref();
+  }
+
+  const worked = [];
+  let endReason = null;
+  try {
+    // Phase 1 (cheap): replay every open issue whose replayer stage is not done.
+    let replayerTool = null;
+    if (Array.isArray(crew.tools)) {
+      replayerTool = crew.tools.find((item) => item && item.name === 'replayer') || null;
+    }
+    let phase1TimeUp = false;
+    for (const rawIssue of issues) {
+      if (!rawIssue || typeof rawIssue !== 'object') continue;
+      if (rawIssue.number === undefined || rawIssue.number === null) continue;
+      const n = rawIssue.number;
+      if (ledger.stageDone(n, 'replayer')) continue;
+      if (Number(hours) > 0 && timeUp()) {
+        phase1TimeUp = true;
+        break;
+      }
+      try {
+        if (replayerTool && typeof replayerTool.execute === 'function') {
+          await replayerTool.execute({ n });
+        } else {
+          const fallbackCtx = crew.ctx || {};
+          const { replayIssue } = await import('./replayer.mjs');
+          const fallbackLatest = fallbackCtx.latestPrettier;
+          const latest = !fallbackLatest
+            ? {}
+            : typeof fallbackLatest.format === 'function'
+              ? { prettier: fallbackLatest }
+              : fallbackLatest;
+          const outcome = await replayIssue(rawIssue, { latest });
+          ledger.upsert(n, {
+            ...(outcome.record || {}),
+            number: (outcome.record && outcome.record.number) ?? n,
+            status: (outcome.record && outcome.record.status) ?? outcome.label,
+            final: outcome.label !== 'still-broken' && outcome.label !== 'not-checked',
+          });
+        }
+      } catch (err) {
+        const message = safeErrorText(err, sourceEnv);
+        log.error(`issue-error #${n} replayer: ${message}`, {
+          event: 'issue-error',
+          n,
+          role: 'replayer',
+          error: message,
+        });
+      }
+      if (Number(hours) > 0 && timeUp()) {
+        phase1TimeUp = true;
+        break;
+      }
+    }
+    if (phase1TimeUp) endReason = 'time up';
+
+    // Phase 2 (the queue).
+    const queue = planNightQueue({ ledger, stateDir, issuesByNumber });
+    queueRemaining = queue.length;
+    let workedCount = 0;
+    for (let i = 0; i < queue.length; i += 1) {
+      if (maxIssues !== undefined && maxIssues !== null && workedCount >= Number(maxIssues)) {
+        endReason = 'max-issues';
+        break;
+      }
+      if (timeUp()) {
+        endReason = 'time up';
+        break;
+      }
+      const item = queue[i];
+      queueRemaining = queue.length - i - 1;
+      try {
+        await crew.processIssue(item.rawIssue);
+      } catch (err) {
+        const message = safeErrorText(err, sourceEnv);
+        log.error(`issue-error #${item.n} ${message}`, {
+          event: 'issue-error',
+          n: item.n,
+          error: message,
+        });
+        try {
+          const record = ledger.get(item.n) || {};
+          ledger.upsert(item.n, {
+            number: record.number ?? item.n,
+            errors: (Number(record.errors) || 0) + 1,
+            lastError: { role: 'night', message },
+          });
+        } catch {
+          // ignore ledger update failure
+        }
+      }
+      if (hasTirionAttempt(ledger, item.n)) {
+        workedCount += 1;
+        worked.push(item.n);
+      }
+      progressObj.n = null;
+      progressObj.role = null;
+      progressObj.attempt = null;
+      progressObj.since = null;
+      writeProgressSnapshot();
+      const countsNow = computeCountsFn(ledger);
+      await writeReportsFn({
+        runsDir,
+        night,
+        ledger,
+        introText: templateIntroFn(countsNow),
+      });
+    }
+    if (!endReason) endReason = 'queue empty';
+  } finally {
+    if (heartbeatTimer) clearInterval(heartbeatTimer);
+  }
+
+  log.info(`night ended (${endReason})`, { event: 'night-end', reason: endReason, night });
+  writeJsonAtomic(nightFile, { ...nightState, finished: true });
+
+  const finalCounts = computeCountsFn(ledger);
+  let introText = templateIntroFn(finalCounts);
+  const source = (crew && crew.notesSource) || notesSource;
+  if (source === 'deepseek' && model && typeof model.generate === 'function') {
+    const countsText = countsFactsText(finalCounts);
+    try {
+      const reply = await model.generate({
+        agent: notesAgentSpec(model),
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Write one or two plain sentences summarizing the night for the morning report. Copy every number exactly from the counts; do not add any number that is not in the counts.',
+          },
+          { role: 'user', content: `Counts: ${countsText}` },
+        ],
+        tools: [],
+        modalities: ['text'],
+      });
+      const rawNote =
+        typeof reply === 'string'
+          ? reply
+          : reply && (typeof reply.content === 'string' || Array.isArray(reply.content))
+            ? textOf(reply.content)
+            : reply && typeof reply.text === 'string'
+              ? reply.text
+              : textOf(reply && reply.content);
+      introText = groundedNote(rawNote, countsText);
+    } catch (err) {
+      const message = safeErrorText(err, sourceEnv);
+      log.warn(`notes: DeepSeek report intro failed, using the template: ${message}`, {
+        event: 'notes-warn',
+        error: message,
+      });
+      introText = templateIntroFn(finalCounts);
+    }
+  }
+
+  progressObj.n = null;
+  progressObj.role = null;
+  progressObj.attempt = null;
+  progressObj.since = null;
+  queueRemaining = 0;
+  try {
+    writeProgressSnapshot();
+  } catch {
+    // ignore progress write failure
+  }
+
+  const report = await writeReportsFn({
+    runsDir,
+    night,
+    ledger,
+    introText,
+  });
+
+  const summaryLines = [
+    `Night ${night} finished (${endReason})`,
+    `  replayed: ${finalCounts.replayed}`,
+    `  fixed: ${finalCounts.fixedSinceReported}`,
+    `  still-broken: ${finalCounts.stillBroken}`,
+    `  unclear: ${finalCounts.unclear}`,
+    `  not-replayable: ${finalCounts.notReplayable}`,
+    `  not-checked: ${finalCounts.notChecked}`,
+    `  fixes attempted: ${finalCounts.fixesAttempted}`,
+    `  PRs opened: ${finalCounts.prsOpened}`,
+    `  worked: ${worked.length > 0 ? worked.join(', ') : 'none'}`,
+    `report: ${report.mdPath}`,
+    `report: ${report.htmlPath}`,
+  ];
+  process.stdout.write(`${summaryLines.join('\n')}\n`);
+
+  return { night, counts: finalCounts, worked, exitCode: 0 };
 }

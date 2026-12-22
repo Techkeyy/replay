@@ -117,12 +117,26 @@ function setProgress(ctx, { n, role, attempt }) {
   if (!ctx.progress || typeof ctx.progress !== 'object') {
     ctx.progress = { n: null, role: null, attempt: null, since: null };
   }
+  const since = (() => {
+    if (typeof ctx.now === 'function') {
+      const value = Number(ctx.now());
+      if (Number.isFinite(value)) return new Date(value).toISOString();
+    }
+    return new Date().toISOString();
+  })();
   Object.assign(ctx.progress, {
     n,
     role,
     attempt,
-    since: new Date().toISOString(),
+    since,
   });
+  if (ctx.hooks && typeof ctx.hooks.onProgress === 'function') {
+    try {
+      ctx.hooks.onProgress({ ...ctx.progress }, ctx);
+    } catch {
+      // progress reporting must never break a role
+    }
+  }
 }
 
 function existingSummaries(ledger, n) {
@@ -605,9 +619,8 @@ export function createRoleTools(ctx) {
             await ctx.hooks.onRoleStart({ n, role, attempt, ctx });
           }
           if (ctx.ledger.stageDone(n, role)) {
-            if (ctx.log && typeof ctx.log.agent === 'function') {
-              ctx.log.agent(role, `#${n} skipped (already done)`);
-            }
+            // Already recorded (for example by the night driver's phase 1):
+            // reuse the stored summary without adding a duplicate agent line.
             return storedSummary(ctx, n, role);
           }
           return await HANDLERS[role](n, ctx, record);

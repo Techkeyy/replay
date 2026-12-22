@@ -121,10 +121,7 @@ test('scan replays fixtures, writes ledger, and second run skips finished issues
     .filter((line) => /replayer #\d+ skipped/.test(line));
   assert.equal(skippedLines.length, issues.length);
   for (const line of skippedLines) {
-    assert.match(
-      line,
-      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z replayer #\d+ skipped/,
-    );
+    assert.match(line, /^\d{2}:\d{2}:\d{2} replayer #\d+ skipped/);
   }
 });
 

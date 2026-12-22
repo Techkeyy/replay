@@ -15,3 +15,4 @@ sess_0498f8596364d064 | fix false fixed verdicts (range options, prose before fe
 | sess_22e1b0a96d7593c9 | Phase 2D: Gatekeeper (gates a/b/c, fork-only PR), plus follow-up: sonar timeout no retry, patch saved on give-up | completed |
 | sess_1caea9351ec09145 | Phase 2G: Reporter (morning-report md/html from the ledger), replay report | code complete; Tirion flagged the run incomplete because its sandbox cannot spawn, tests pass outside it |
 | sess_fe35ef693ead2bd5 | Phase 2E: Omega crew (four roles plus notes agent, checkpoints, resume, tool journal) | completed |
+| sess_050d6e7fd65a084c | Phase 2F: night driver, start/status/report CLI, human log format, heartbeat | completed (one follow-up to a test) |
