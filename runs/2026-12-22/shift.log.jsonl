@@ -1186,3 +1186,12 @@
 {"ts":"2026-12-22T11:38:32.683Z","agent":"gatekeeper","level":"agent","msg":"#14350 GAVE UP gate a failed after 3 attempts"}
 {"ts":"2026-12-22T11:38:34.495Z","agent":"notes","level":"agent","msg":"#14350 Issue 14350 failed gate a, its reporter's expected output, after 3 attempts; gate b passed 2611/2619 existing tests, gate c was not-configured, and PR none. The outcome was gave-up, with Tirion sessions sess_14b0be13e4885f04, sess_14b0be13e4885f04, and sess_14b0be13e4885f04, and no Sonar issues."}
 {"event":"night-end","reason":"max-issues","night":"2026-12-22","ts":"2026-12-22T11:38:34.638Z","level":"info","msg":"night ended (max-issues)"}
+{"event":"night-start","night":"2026-12-22","ts":"2026-12-22T11:51:38.132Z","level":"info","msg":"night 2026-12-22 started"}
+{"ts":"2026-12-22T11:52:09.871Z","level":"info","msg":"notes: using DeepSeek deepseek-chat"}
+{"ts":"2026-12-22T11:53:06.315Z","agent":"triager","level":"agent","msg":"#15713 failing test ready (tests/format/markdown/replay-15713, snapshot, fails on main)"}
+{"ts":"2026-12-22T11:53:06.478Z","agent":"fixer","level":"agent","msg":"#15713 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T11:57:40.083Z","agent":"fixer","level":"agent","msg":"#15713 attempt 1 done (tirion sess_4cdf3469fa9610df, $0.013764, 1 files changed)"}
+{"ts":"2026-12-22T11:58:25.583Z","agent":"gatekeeper","level":"agent","msg":"#15713 gates a+b passed, pushed replay/15713 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T12:00:05.585Z","agent":"gatekeeper","level":"agent","msg":"#15713 PASS tests 2619/2619, sonar OK, PR Techkeyy/prettier#2"}
+{"ts":"2026-12-22T12:00:07.127Z","agent":"notes","level":"agent","msg":"#15713 Issue 15713 passed gate a, gate b, and gate c, with PR Techkeyy/prettier#2 and Tirion sessions sess_4cdf3469fa9610df. The SonarQube BLOCKER javascript:S2187 on tests/format/markdown/replay-15713/format.test.js is known as Prettier's snapshot-test convention, not a real smell."}
+{"event":"night-end","reason":"max-issues","night":"2026-12-22","ts":"2026-12-22T12:00:07.229Z","level":"info","msg":"night ended (max-issues)"}
