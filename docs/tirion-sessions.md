@@ -13,3 +13,4 @@ sess_0498f8596364d064 | fix false fixed verdicts (range options, prose before fe
 | sess_a09776c9bb572204 | Phase 2B: config, proc, jest, gitops, triager (failing-test generation) | completed |
 | sess_b26c0ef71eaf2df7 | Phase 2C: Fixer, attempt records, shared fake CLIs and fake world (two earlier sessions failed on provider balance: sess_903f8f667b4c36e8, sess_e58775b0d1fdaf74) | completed |
 | sess_22e1b0a96d7593c9 | Phase 2D: Gatekeeper (gates a/b/c, fork-only PR), plus follow-up: sonar timeout no retry, patch saved on give-up | completed |
+| sess_1caea9351ec09145 | Phase 2G: Reporter (morning-report md/html from the ledger), replay report | code complete; Tirion flagged the run incomplete because its sandbox cannot spawn, tests pass outside it |

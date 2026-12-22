@@ -4,12 +4,14 @@ import { Ledger } from '../src/ledger.mjs';
 import { createLogger } from '../src/log.mjs';
 import { fetchOpenIssues, NotCheckedError } from '../src/clerk.mjs';
 import { replayIssue } from '../src/replayer.mjs';
+import { writeReports } from '../src/reporter.mjs';
 
 const USAGE = `Usage: replay <command> [options]
 
 Commands:
   scan [--limit N] [--prettier-path P] [--force]   Replay open issues and record verdicts
-  init | start | status | report | drill            Not implemented in phase 1
+  report [--night YYYY-MM-DD] [--runs-dir DIR]     Write runs/<night>/morning-report.md and .html
+  init | start | status | drill                     Not implemented in phase 1
 
 Environment:
   REPLAY_ISSUES_FILE=path.json   Replay issues from this JSON array instead of gh
@@ -148,6 +150,50 @@ async function runScan(args) {
   console.log(`  log: ${logger.path}`);
 }
 
+function parseReportArgs(args) {
+  const opts = {
+    night: new Date().toISOString().slice(0, 10),
+    runsDir: 'runs',
+  };
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--night' || arg.startsWith('--night=')) {
+      const value = arg.includes('=') ? arg.slice('--night='.length) : args[++i];
+      if (value === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(String(value))) {
+        return { error: 'invalid --night value (expected YYYY-MM-DD)' };
+      }
+      opts.night = String(value);
+    } else if (arg === '--runs-dir' || arg.startsWith('--runs-dir=')) {
+      const value = arg.includes('=') ? arg.slice('--runs-dir='.length) : args[++i];
+      if (value === undefined || String(value).trim() === '') {
+        return { error: 'invalid --runs-dir value' };
+      }
+      opts.runsDir = String(value);
+    } else {
+      return { error: `unknown argument: ${arg}` };
+    }
+  }
+  return opts;
+}
+
+async function runReport(args) {
+  const parsedArgs = parseReportArgs(args);
+  if (parsedArgs.error) {
+    console.error(parsedArgs.error);
+    console.log(USAGE);
+    process.exitCode = 2;
+    return;
+  }
+  const ledger = Ledger.load();
+  const result = await writeReports({
+    runsDir: parsedArgs.runsDir,
+    night: parsedArgs.night,
+    ledger,
+  });
+  console.log(`report: ${result.mdPath}`);
+  console.log(`report: ${result.htmlPath}`);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const command = args[0];
@@ -160,7 +206,11 @@ async function main() {
     await runScan(args.slice(1));
     return;
   }
-  if (['init', 'start', 'status', 'report', 'drill'].includes(command)) {
+  if (command === 'report') {
+    await runReport(args.slice(1));
+    return;
+  }
+  if (['init', 'start', 'status', 'drill'].includes(command)) {
     console.log('not implemented in phase 1');
     process.exitCode = 2;
     return;
