@@ -144,10 +144,50 @@ function existingSummaries(ledger, n) {
   return record && record.summaries && typeof record.summaries === 'object' ? record.summaries : {};
 }
 
+function nonEmptyFacts(value) {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
+function shortErrorLine(text) {
+  return (
+    String(text ?? '')
+      .split(/\r?\n/)
+      .find((line) => line.trim() !== '')
+      ?.trim()
+      .slice(0, 200) ?? 'unknown error'
+  );
+}
+
+function fallbackSummaryFacts(ctx, n, role, summary) {
+  if (role === 'gatekeeper') {
+    const fromLedger = factsFromRecord(n, ctx.ledger.get(n) || {});
+    if (nonEmptyFacts(fromLedger)) return fromLedger;
+  }
+  const status = summary && (summary.status ?? summary.outcome);
+  const reason = summary && (summary.reason ?? summary.error);
+  let line = `Issue ${n}: ${role} ${status ?? 'finished'}`;
+  if (reason !== undefined && reason !== null && String(reason).trim() !== '') {
+    line += `: ${shortErrorLine(reason)}`;
+  }
+  return line;
+}
+
+function ensureSummaryFacts(ctx, n, role, summary) {
+  if (summary && nonEmptyFacts(summary.facts)) return summary;
+  return {
+    ...(summary || {}),
+    n,
+    facts: fallbackSummaryFacts(ctx, n, role, summary),
+  };
+}
+
 function saveSummary(ctx, n, role, summary, extra = {}) {
-  const summaries = { ...existingSummaries(ctx.ledger, n), [role]: summary };
-  ctx.ledger.upsert(n, { ...extra, summaries });
-  return summary;
+  const complete = ensureSummaryFacts(ctx, n, role, summary);
+  const summaries = { ...existingSummaries(ctx.ledger, n), [role]: complete };
+  const patch = { ...extra, summaries };
+  if (role === 'gatekeeper' && nonEmptyFacts(complete.facts)) patch.facts = complete.facts;
+  ctx.ledger.upsert(n, patch);
+  return complete;
 }
 
 function prLabel(prUrl) {
@@ -254,12 +294,18 @@ function recordIssueError(ctx, n, role, err) {
   const message = errorMessage(err);
   const record = ctx.ledger.get(n) || {};
   const errors = (Number(record.errors) || 0) + 1;
+  const facts = `Issue ${n}: the ${role} stopped with an error: ${shortErrorLine(message)}`;
+  const summary = { n, ok: false, error: message, facts };
   if (typeof ctx.ledger.upsert === 'function') {
-    ctx.ledger.upsert(n, {
+    const summaries = { ...existingSummaries(ctx.ledger, n), [role]: summary };
+    const patch = {
       number: record.number ?? n,
       errors,
       lastError: { role, message },
-    });
+      summaries,
+    };
+    if (role === 'gatekeeper') patch.facts = facts;
+    ctx.ledger.upsert(n, patch);
   }
   if (typeof ctx.ledger.setStage === 'function') {
     try {
@@ -276,7 +322,7 @@ function recordIssueError(ctx, n, role, err) {
       error: message,
     });
   }
-  return { n, ok: false, error: message };
+  return summary;
 }
 
 function normalizeLatest(latest) {
@@ -621,7 +667,7 @@ export function createRoleTools(ctx) {
           if (ctx.ledger.stageDone(n, role)) {
             // Already recorded (for example by the night driver's phase 1):
             // reuse the stored summary without adding a duplicate agent line.
-            return storedSummary(ctx, n, role);
+            return ensureSummaryFacts(ctx, n, role, storedSummary(ctx, n, role));
           }
           return await HANDLERS[role](n, ctx, record);
         } catch (err) {

@@ -11,6 +11,7 @@ import { Ledger } from '../src/ledger.mjs';
 import { run as procRun } from '../src/proc.mjs';
 import { buildPrompt, buildRepro, runFixer, runTirion } from '../src/fixer.mjs';
 import { getAttempts, recordAttempt } from '../src/attempts.mjs';
+import { captureGiveUpPatch } from '../src/gatekeeper.mjs';
 
 const FAKE_TIRION = fileURLToPath(new URL('../src/fakes/tirion.mjs', import.meta.url));
 
@@ -570,4 +571,93 @@ test('commitAll excludes node_modules, .tirion, .agents and .claude', async (t) 
   for (const ignored of ['node_modules', '.tirion', '.agents', '.claude']) {
     assert.equal(fs.existsSync(path.join(repo, ignored)), true);
   }
+});
+
+test('commitAll works with ignored node_modules, unstages .tirion, and retries when already staged', async (t) => {
+  const root = makeTmp(t);
+  const repo = path.join(root, 'repo');
+  fs.mkdirSync(path.join(repo, 'src'), { recursive: true });
+  fs.mkdirSync(path.join(repo, 'node_modules', 'dep'), { recursive: true });
+  fs.mkdirSync(path.join(repo, '.tirion'), { recursive: true });
+  fs.writeFileSync(path.join(repo, '.gitignore'), '/node_modules\n');
+  fs.writeFileSync(path.join(repo, 'src', 'a.js'), 'export const a = 1;\n');
+  fs.writeFileSync(path.join(repo, 'node_modules', 'dep', 'x.js'), 'ignored\n');
+  fs.writeFileSync(path.join(repo, 'node_modules', 'dep', 'package.json'), '{}\n');
+  fs.writeFileSync(path.join(repo, '.tirion', 'state.json'), '{}\n');
+  fs.mkdirSync(path.join(repo, 'node_modules', '.cache'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'node_modules', '.cache', 'y'), 'ignored\n');
+  git(repo, ['init', '-b', 'main']);
+  git(repo, ['config', 'user.name', 'Replay Test']);
+  git(repo, ['config', 'user.email', 'replay@example.com']);
+
+  const config = loadConfig({});
+  const firstSha = await commitAll(config, 11, 'first commit', { cwd: repo });
+  assert.match(firstSha, /^[0-9a-f]{40}$/);
+  const firstFiles = git(repo, ['ls-tree', '-r', '--name-only', 'HEAD'])
+    .trim()
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .sort();
+  assert.deepEqual(firstFiles, ['.gitignore', 'src/a.js']);
+  assert.equal(fs.existsSync(path.join(repo, 'node_modules', 'dep', 'x.js')), true);
+  assert.equal(fs.existsSync(path.join(repo, '.tirion', 'state.json')), true);
+
+  // Simulate a failed earlier run that already staged everything.
+  fs.writeFileSync(path.join(repo, 'src', 'a.js'), 'export const a = 2;\n');
+  fs.writeFileSync(path.join(repo, '.tirion', 'state.json'), '{"staged":true}\n');
+  git(repo, ['add', '-A']);
+  const secondSha = await commitAll(config, 11, 'retry commit', { cwd: repo });
+  assert.match(secondSha, /^[0-9a-f]{40}$/);
+  assert.notEqual(secondSha, firstSha);
+  const secondFiles = git(repo, ['ls-tree', '-r', '--name-only', 'HEAD'])
+    .trim()
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .sort();
+  assert.deepEqual(secondFiles, ['.gitignore', 'src/a.js']);
+  assert.equal(fs.readFileSync(path.join(repo, 'src', 'a.js'), 'utf8'), 'export const a = 2;\n');
+  assert.equal(fs.existsSync(path.join(repo, '.tirion', 'state.json')), true);
+
+  // Nothing changed: commitAll is an idempotent retry and returns HEAD.
+  const thirdSha = await commitAll(config, 11, 'no changes', { cwd: repo });
+  assert.equal(thirdSha, secondSha);
+});
+
+test('captureGiveUpPatch tolerates ignored directories and excludes them from the patch', async (t) => {
+  const root = makeTmp(t);
+  const repo = path.join(root, 'repo');
+  fs.mkdirSync(path.join(repo, 'src'), { recursive: true });
+  fs.mkdirSync(path.join(repo, 'tests'), { recursive: true });
+  fs.mkdirSync(path.join(repo, 'node_modules', 'dep'), { recursive: true });
+  fs.mkdirSync(path.join(repo, '.tirion'), { recursive: true });
+  fs.writeFileSync(path.join(repo, '.gitignore'), '/node_modules\n');
+  fs.writeFileSync(path.join(repo, 'src', 'a.js'), 'export const a = 1;\n');
+  fs.writeFileSync(path.join(repo, 'tests', '.gitkeep'), '');
+  fs.writeFileSync(path.join(repo, 'node_modules', 'dep', 'x.js'), 'ignored\n');
+  fs.writeFileSync(path.join(repo, '.tirion', 'state.json'), '{}\n');
+  git(repo, ['init', '-b', 'main']);
+  git(repo, ['config', 'user.name', 'Replay Test']);
+  git(repo, ['config', 'user.email', 'replay@example.com']);
+  git(repo, ['add', '-A']);
+  git(repo, ['commit', '-m', 'initial']);
+
+  fs.writeFileSync(path.join(repo, 'src', 'a.js'), 'export const a = 2;\n');
+  fs.mkdirSync(path.join(repo, 'tests', 'format'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'tests', 'format', 'x.js'), 'test\n');
+  const patchDir = path.join(root, 'patches');
+  const config = loadConfig({ REPLAY_BASE_REF: 'main' });
+  const patchPath = await captureGiveUpPatch({
+    config,
+    n: 12,
+    worktree: repo,
+    patchDir,
+    run: procRun,
+  });
+  assert.ok(patchPath);
+  assert.equal(patchPath, path.join(patchDir, '12.patch'));
+  const patchText = fs.readFileSync(patchPath, 'utf8');
+  assert.ok(patchText.includes('diff --git a/src/a.js b/src/a.js'));
+  assert.ok(patchText.includes('tests/format/x.js'));
+  assert.equal(patchText.includes('node_modules'), false);
+  assert.equal(patchText.includes('.tirion'), false);
 });

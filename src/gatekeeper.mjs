@@ -28,18 +28,24 @@ function formatTimeoutMinutes(timeoutSec) {
   return Number.isInteger(minutes) ? String(minutes) : String(Number(minutes.toFixed(2)));
 }
 
-async function captureGiveUpPatch({ config, n, worktree, patchDir, run }) {
+export async function captureGiveUpPatch({ config, n, worktree, patchDir, run }) {
   if (!patchDir || !fs.existsSync(worktree)) return null;
   const paths = [];
   for (const dirName of ['src', 'tests']) {
     if (fs.existsSync(path.join(worktree, dirName))) paths.push(dirName);
   }
   if (paths.length === 0) return null;
-  const addResult = await run('git', ['add', '-A', '--', ...paths], {
+  // No exclude pathspec: ignored directories like node_modules make git add fail.
+  const addResult = await run('git', ['add', '-A'], {
     cwd: worktree,
     timeoutMs: 60000,
   });
   if (!addResult || addResult.code !== 0) return null;
+  for (const ignored of ['.tirion', '.agents', '.claude', 'node_modules']) {
+    if (fs.existsSync(path.join(worktree, ignored))) {
+      await run('git', ['reset', '-q', '--', ignored], { cwd: worktree, timeoutMs: 60000 });
+    }
+  }
   const baseRef = String(config.baseRef || 'main');
   const diffResult = await run(
     'git',

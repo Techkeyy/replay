@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -100,6 +101,42 @@ function resilientDeepSeekModel(provider, { log, env }) {
         }
         return { content: factsFromRequest(request) };
       }
+    },
+  };
+  delete wrapped.stream;
+  return wrapped;
+}
+
+/**
+ * Wrap a notes provider so an empty fact sheet never calls the underlying
+ * model; it answers with a ledger-derived sentence instead.
+ * @param {object} provider
+ * @param {{getFallback?: Function, log?: object}} [options]
+ * @returns {object}
+ */
+export function guardNotesProvider(provider, { getFallback, log } = {}) {
+  const base = provider && typeof provider === 'object' ? provider : {};
+  const wrapped = {
+    ...base,
+    id: base.id ?? 'template',
+    supports: Array.isArray(base.supports) ? base.supports : ['text'],
+    generate: async (request) => {
+      const facts = factsFromRequest(request);
+      if (facts.trim() === '') {
+        let sentence = typeof getFallback === 'function' ? getFallback(request) : '';
+        sentence = sentence === null || sentence === undefined ? '' : String(sentence).trim();
+        if (sentence === '') sentence = 'Issue unknown: no facts were recorded for this run.';
+        if (log && typeof log.warn === 'function') {
+          log.warn(`notes: empty fact sheet, using ledger-derived sentence: ${sentence}`, {
+            event: 'notes-empty-facts',
+          });
+        }
+        return { content: sentence };
+      }
+      if (typeof base.generate !== 'function') {
+        throw new Error('notes provider has no generate method');
+      }
+      return base.generate(request);
     },
   };
   delete wrapped.stream;
@@ -210,7 +247,7 @@ export function issueWorkflow(model) {
  * @returns {(event: object) => void}
  */
 export function checkpointSaver(stateDir, options = {}) {
-  const { onSaved, getIssueNumber, n: fixedN } = options || {};
+  const { onSaved, getIssueNumber, getJournalRunId, n: fixedN } = options || {};
   return (event) => {
     if (!event || event.kind !== 'workflow.checkpointed') return;
     const checkpoint = event.checkpoint || {};
@@ -223,10 +260,13 @@ export function checkpointSaver(stateDir, options = {}) {
           : fixedN;
     if (n === undefined || n === null) return;
     const savedAt = new Date().toISOString();
+    const journalRunId =
+      typeof getJournalRunId === 'function' ? getJournalRunId() : options && options.journalRunId;
     const payload = {
       n,
       workflowRunId: event.workflowRunId,
       savedAt,
+      ...(typeof journalRunId === 'string' && journalRunId !== '' ? { journalRunId } : {}),
       checkpoint,
     };
     const filePath = path.join(stateDir, 'checkpoints', `${n}.json`);
@@ -308,8 +348,19 @@ export function createCrew({
     }
   }
 
-  const runtimeModel =
+  let activeIssueNumber = null;
+  let activeJournalRunId = null;
+  let runtimeModel =
     source === 'deepseek' ? resilientDeepSeekModel(resolvedModel, { log, env: sourceEnv }) : resolvedModel;
+  runtimeModel = guardNotesProvider(runtimeModel, {
+    log,
+    getFallback: () => {
+      if (activeIssueNumber === null || activeIssueNumber === undefined) {
+        return 'Issue unknown: no facts were recorded for this run.';
+      }
+      return factsFromRecord(activeIssueNumber, activeLedger.get(activeIssueNumber) || {});
+    },
+  });
 
   function loadIssue(n) {
     const key = String(n);
@@ -363,13 +414,18 @@ export function createCrew({
   const journalPath = path.join(stateDir, 'tool-journal', 'journal.jsonl');
   const journalStore = new FileOmegaDurableTaskJournalStore(journalPath);
 
-  let activeIssueNumber = null;
-  const runner = new AgentWorkflowRunner({
-    runtime,
-    agents: [agentSpec],
-    onEvent: checkpointSaver(stateDir, { getIssueNumber: () => activeIssueNumber }),
-    journal: { store: journalStore, runId: 'replay-issue' },
-  });
+  function makeRunner(runId) {
+    return new AgentWorkflowRunner({
+      runtime,
+      agents: [agentSpec],
+      onEvent: checkpointSaver(stateDir, {
+        getIssueNumber: () => activeIssueNumber,
+        getJournalRunId: () => activeJournalRunId,
+      }),
+      journal: { store: journalStore, runId },
+    });
+  }
+  let activeRunner = makeRunner('replay-issue-bootstrap');
 
   async function processIssue(rawIssueOrNumber) {
     let rawIssue = rawIssueOrNumber;
@@ -423,9 +479,18 @@ export function createCrew({
         if (log && typeof log.info === 'function') {
           log.info(`resuming #${n} from checkpoint (next: ${next})`, { event: 'resume', n });
         }
-        run = await runner.resume(workflow, { input: { n } }, { checkpoint });
+        const runId =
+          saved && typeof saved.journalRunId === 'string' && saved.journalRunId !== ''
+            ? saved.journalRunId
+            : `replay-issue-${nightName}-${n}-${randomUUID()}`;
+        activeJournalRunId = runId;
+        activeRunner = makeRunner(runId);
+        run = await activeRunner.resume(workflow, { input: { n } }, { checkpoint });
       } else {
-        run = await runner.run(workflow, { input: { n } });
+        const runId = `replay-issue-${nightName}-${n}-${Date.now()}-${randomUUID()}`;
+        activeJournalRunId = runId;
+        activeRunner = makeRunner(runId);
+        run = await activeRunner.run(workflow, { input: { n } });
       }
     } catch (err) {
       const message = errorMessage(err);
@@ -512,7 +577,9 @@ export function createCrew({
   }
 
   return {
-    runner,
+    get runner() {
+      return activeRunner;
+    },
     tools,
     registry: toolRegistry,
     processIssue,

@@ -12,6 +12,7 @@ import {
   TOOL_JOURNAL_STATUS,
   createCrew,
   groundedNote,
+  guardNotesProvider,
   issueWorkflow,
   notesAgentSpec,
   notesModel,
@@ -57,9 +58,10 @@ function readPrs(world) {
     .map((line) => JSON.parse(line));
 }
 
-async function setup(t, { issues = 2, sonar = true, hooks, model, envExtra = {} } = {}) {
+async function setup(t, { issues = 2, sonar = true, hooks, model, envExtra = {}, prepare } = {}) {
   const dir = makeTmp(t);
   const world = buildFakeWorld(dir, { issues });
+  const preparedEnv = typeof prepare === 'function' ? prepare(world, dir) || {} : {};
   let sonarServer = null;
   const sonarBranches = {};
   for (let i = 1; i <= issues; i += 1) sonarBranches[`replay/${i}`] = ['OK'];
@@ -82,6 +84,7 @@ async function setup(t, { issues = 2, sonar = true, hooks, model, envExtra = {} 
     FAKE_TIRION_SLEEP_MS_FIRST: '0',
     REPLAY_NO_LLM: '1',
     REPLAY_NO_DOTENV: '1',
+    ...preparedEnv,
     ...envExtra,
   };
   setEnv(t, env);
@@ -159,6 +162,11 @@ test('processIssue runs the whole crew for two issues, checkpoints before each r
     assert.match(record.facts, new RegExp(`Issue ${issue.number}: gate a passed`));
     assert.match(record.facts, /PR Techkeyy\/prettier#\d+/);
     assert.match(record.facts, /Tirion sessions sess_fake_/);
+    for (const role of ROLE_TOOL_NAMES) {
+      assert.ok(record.summaries[role], `missing summary ${role}`);
+      assert.equal(typeof record.summaries[role].facts, 'string');
+      assert.ok(record.summaries[role].facts.trim().length > 0, `${role} facts empty`);
+    }
 
     const checkpointPath = path.join(ctx.config.stateDir, 'checkpoints', `${issue.number}.json`);
     assert.ok(fs.existsSync(checkpointPath));
@@ -382,4 +390,114 @@ test('a DeepSeek note failure falls back to ledger facts with a WARN and never l
     .filter((entry) => entry.level === 'warn');
   assert.equal(warnEntries.length, 1);
   assert.equal(warnEntries[0].event, 'notes-warn');
+});
+
+test('every skip summary carries non-empty facts and empty facts never call the notes model', async (t) => {
+  const ctx = await setup(t, { issues: 1, sonar: false });
+  const issue = { ...ctx.rawIssues[0] };
+  issue.body = issue.body.replace(
+    '**Output:**\n```babel\nconst v1 = { b: 1 };',
+    '**Output:**\n```babel\nconst v1 = { NOT_WHAT_PRETTIER_PRINTS };',
+  );
+  await ctx.crew.processIssue(issue);
+  const record = Ledger.load(ctx.config.stateDir).get(1);
+  for (const role of ROLE_TOOL_NAMES) {
+    assert.ok(record.summaries[role], `missing summary ${role}`);
+    assert.equal(typeof record.summaries[role].facts, 'string');
+    assert.ok(record.summaries[role].facts.trim().length > 0, `${role} facts empty`);
+  }
+  assert.match(record.summaries.gatekeeper.facts, /Issue 1:/);
+
+  let calls = 0;
+  const provider = {
+    id: 'spy',
+    supports: ['text'],
+    async generate() {
+      calls += 1;
+      return { content: 'called model' };
+    },
+  };
+  const guarded = guardNotesProvider(provider, {
+    getFallback: () => 'Issue 1: ledger-derived sentence',
+  });
+  const emptyReply = await guarded.generate({
+    messages: [{ role: 'user', content: 'Facts: ' }],
+  });
+  assert.equal(emptyReply.content, 'Issue 1: ledger-derived sentence');
+  assert.equal(calls, 0);
+  const normalReply = await guarded.generate({
+    messages: [{ role: 'user', content: 'Facts: Issue 1: tests 1/1' }],
+  });
+  assert.equal(normalReply.content, 'called model');
+  assert.equal(calls, 1);
+});
+
+test('a gatekeeper error is not replayed by the Omega tool journal on the next processIssue', async (t) => {
+  const roleCounts = {};
+  const hooks = {
+    onRoleStart({ role }) {
+      roleCounts[role] = (roleCounts[role] || 0) + 1;
+    },
+  };
+  const ctx = await setup(t, {
+    issues: 1,
+    hooks,
+    prepare(world, dir) {
+      const wrapper = path.join(dir, 'gh-wrapper.mjs');
+      const counterFile = path.join(dir, 'gh-wrapper-count.txt');
+      const source = [
+        "import { spawnSync } from 'node:child_process';",
+        "import fs from 'node:fs';",
+        'const args = process.argv.slice(2);',
+        'const counterFile = process.env.TEST_GH_WRAPPER_STATE;',
+        "if (args[0] === 'pr' && args[1] === 'create') {",
+        '  let count = 0;',
+        "  try { count = Number(fs.readFileSync(counterFile, 'utf8')) || 0; } catch { count = 0; }",
+        '  count += 1;',
+        "  fs.writeFileSync(counterFile, String(count), 'utf8');",
+        '  if (count === 1) {',
+        "    process.stderr.write('simulated pr create failure\\n');",
+        '    process.exit(1);',
+        '  }',
+        '}',
+        'const result = spawnSync(process.execPath, [process.env.TEST_REAL_GH, ...args], {',
+        '  stdio: "inherit", env: process.env, windowsHide: true,',
+        '});',
+        'process.exit(result.status ?? 1);',
+        '',
+      ].join('\n');
+      fs.writeFileSync(wrapper, source, 'utf8');
+      return {
+        REPLAY_GH_BIN: wrapper,
+        TEST_GH_WRAPPER_STATE: counterFile,
+        TEST_REAL_GH: world.env.REPLAY_GH_BIN,
+      };
+    },
+  });
+
+  const first = await ctx.crew.processIssue(ctx.rawIssues[0]);
+  assert.equal(first.outcome, 'error');
+  const afterFirst = Ledger.load(ctx.config.stateDir).get(1);
+  assert.equal(afterFirst.final, false);
+  assert.equal(afterFirst.stages.gatekeeper.status, 'failed');
+  assert.match(afterFirst.facts, /the gatekeeper stopped with an error: /);
+  assert.ok(afterFirst.note.includes('the gatekeeper stopped with an error'));
+  assert.equal(roleCounts.gatekeeper, 1);
+  const tirionCounterFile = path.join(ctx.env.FAKE_TIRION_DIR, 'counter.txt');
+  assert.equal(fs.readFileSync(tirionCounterFile, 'utf8'), '1');
+  const checkpointPath = path.join(ctx.config.stateDir, 'checkpoints', '1.json');
+  const firstCheckpoint = JSON.parse(fs.readFileSync(checkpointPath, 'utf8'));
+  assert.equal(typeof firstCheckpoint.journalRunId, 'string');
+
+  const second = await ctx.crew.processIssue(ctx.rawIssues[0]);
+  assert.equal(second.outcome, 'pr-opened');
+  assert.equal(roleCounts.gatekeeper, 2);
+  assert.equal(fs.readFileSync(tirionCounterFile, 'utf8'), '1');
+  assert.equal(readPrs(ctx.world).length, 1);
+  const afterSecond = Ledger.load(ctx.config.stateDir).get(1);
+  assert.equal(afterSecond.final, true);
+  assert.equal(afterSecond.outcome, 'pr-opened');
+  assert.equal(afterSecond.stages.gatekeeper.status, 'done');
+  const secondCheckpoint = JSON.parse(fs.readFileSync(checkpointPath, 'utf8'));
+  assert.notEqual(secondCheckpoint.journalRunId, firstCheckpoint.journalRunId);
 });

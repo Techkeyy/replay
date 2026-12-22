@@ -150,10 +150,20 @@ export async function removeWorktree(config, n, { deleteLocalBranch = true } = {
 
 export async function commitAll(config, n, message, { cwd } = {}) {
   const workdir = cwd || worktreePath(config, n);
-  await git(
-    ['add', '-A', '--', '.', ':!node_modules', ':!.tirion', ':!.agents', ':!.claude'],
-    { cwd: workdir },
-  );
+  // A bare `git add -A` never fails on ignored paths; exclude-by-pathspec does.
+  await git(['add', '-A'], { cwd: workdir });
+  for (const ignored of ['.tirion', '.agents', '.claude', 'node_modules']) {
+    if (fs.existsSync(path.join(workdir, ignored))) {
+      await git(['reset', '-q', '--', ignored], { cwd: workdir, allowFailure: true });
+    }
+  }
+  // Idempotent retry: if everything was already committed (for example a
+  // previous gatekeeper run failed after commitAll), return the current HEAD.
+  const staged = await git(['diff', '--cached', '--quiet'], { cwd: workdir, allowFailure: true });
+  if (staged.code === 0) {
+    const head = await git(['rev-parse', 'HEAD'], { cwd: workdir, allowFailure: true });
+    if (head.code === 0) return String(head.stdout || '').trim();
+  }
 
   let email = '';
   if (config.forkDir) {
