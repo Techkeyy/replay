@@ -1,0 +1,134 @@
+import lzString from 'lz-string';
+
+const { decompressFromEncodedURIComponent } = lzString;
+
+const PLAYGROUND_LINK_RE = /https:\/\/prettier\.io\/playground\/#([A-Za-z0-9+\-_$]+)/;
+
+const BOLD_HEADING_RE = /^\*\*[^*\n]+\*\*/;
+const FENCE_RE = /^```/;
+const CLOSING_FENCE_RE = /^```\s*$/;
+const IGNORE_RE = /^\s*<!--\s*prettier-ignore\s*-->\s*$/;
+
+const HEADINGS = {
+  output: /^\*\*output\b/i,
+  secondOutput: /^\*\*second output\b/i,
+  expected: /^\*\*expected (?:output|behavior)\b/i,
+};
+
+const STRIPPED_OPTIONS = ['cursorOffset', 'rangeStart', 'rangeEnd'];
+
+/**
+ * Find the first prettier playground URL in a string.
+ * @param {string} text
+ * @returns {string|null}
+ */
+export function findPlaygroundLink(text) {
+  if (typeof text !== 'string') return null;
+  const m = PLAYGROUND_LINK_RE.exec(text);
+  return m ? m[0] : null;
+}
+
+/**
+ * Decode a prettier playground link into its content and options.
+ * Returns null when there is no link, decoding/JSON fails, or content is missing.
+ * @param {string} text
+ * @returns {{content: string, options: object}|null}
+ */
+export function decodePlaygroundLink(text) {
+  if (typeof text !== 'string') return null;
+  const m = PLAYGROUND_LINK_RE.exec(text);
+  if (!m) return null;
+
+  let json;
+  try {
+    const decoded = decompressFromEncodedURIComponent(m[1]);
+    if (typeof decoded !== 'string') return null;
+    json = JSON.parse(decoded);
+  } catch {
+    return null;
+  }
+
+  if (!json || typeof json !== 'object') return null;
+  if (typeof json.content !== 'string' || json.content.length === 0) return null;
+
+  const options = json.options && typeof json.options === 'object' ? { ...json.options } : {};
+  for (const key of STRIPPED_OPTIONS) delete options[key];
+
+  return { content: json.content, options };
+}
+
+/**
+ * Extract the first fenced code block following a bold heading, without
+ * running past the next bold heading.
+ * @param {string[]} lines
+ * @param {number} start index of the line after the heading
+ * @returns {string|null}
+ */
+function blockAfterHeading(lines, start) {
+  for (let i = start; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.trim() === '') continue;
+    if (IGNORE_RE.test(line)) continue;
+    if (BOLD_HEADING_RE.test(line)) return null;
+    if (FENCE_RE.test(line)) {
+      const body = [];
+      for (let j = i + 1; j < lines.length; j++) {
+        if (CLOSING_FENCE_RE.test(lines[j])) break;
+        body.push(lines[j]);
+      }
+      return body.join('\n');
+    }
+    // Non-blank, non-fence text before any fence: stop looking for this block.
+    return null;
+  }
+  return null;
+}
+
+/**
+ * Extract Output, Second Output and Expected blocks from an issue body.
+ * @param {string} body
+ * @returns {{output: string|null, expected: string|null, secondOutput: string|null}}
+ */
+export function extractBlocks(body) {
+  const normalized = typeof body === 'string' ? body.replace(/\r\n/g, '\n') : '';
+  const lines = normalized.split('\n');
+
+  const result = { output: null, expected: null, secondOutput: null };
+
+  for (const [key, pattern] of Object.entries(HEADINGS)) {
+    for (let i = 0; i < lines.length; i++) {
+      if (pattern.test(lines[i])) {
+        result[key] = blockAfterHeading(lines, i + 1);
+        break;
+      }
+    }
+  }
+
+  return result;
+}
+
+/**
+ * Turn a GitHub issue into the fields the pipeline needs.
+ * @param {{number: number, body?: string, labels?: Array<string|{name?: string}>, createdAt?: string}} issue
+ * @returns {{number: number, labels: string[], link: string|null, state: {content: string, options: object}|null, output: string|null, expected: string|null, secondOutput: string|null}}
+ */
+export function parseIssue(issue) {
+  const body = typeof issue?.body === 'string' ? issue.body : '';
+  const rawLabels = Array.isArray(issue?.labels) ? issue.labels : [];
+  const labels = rawLabels
+    .map((l) => (typeof l === 'string' ? l : l && typeof l.name === 'string' ? l.name : null))
+    .filter((l) => typeof l === 'string');
+  const link = findPlaygroundLink(body);
+  const state = decodePlaygroundLink(body);
+  const blocks = extractBlocks(body);
+
+  return {
+    number: issue?.number,
+    labels,
+    link,
+    state,
+    output: blocks.output,
+    expected: blocks.expected,
+    secondOutput: blocks.secondOutput,
+  };
+}

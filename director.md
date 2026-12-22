@@ -71,3 +71,7 @@ Writes go only to our own fork and our own repo. No comments or PRs upstream wit
   - Prettier fork cloned to Desktop/replay-work/prettier; `yarn install` OK in 206 s.
   - **Run machine: canned-vps**, the owner's choice: 1 vCPU, 2 GB RAM plus 1 GB swap, 2.6 GB free after the owner-approved cleanup (removed prior, villa, checker-merchant, clinch, callout-keeper, shoptill; journal trimmed to 200 MB). Kept: hermes-agent, demo-studio, onescan.
   - Risk: the host powers off under sustained 100% CPU. So run jest with `--maxWorkers=1`, use `nice`, and pause between attempts.
+- 2026-12-22 01:00 UTC:
+  - The owner sent an updated design: 4 agents (Replayer → Triager → Fixer → Gatekeeper), verdicts fixed / still-broken / unclear, and a PR only when all 3 checks pass. Folded into docs/build-spec.md. The owner's doc calls it "Playback"; the repo is `replay`, and the name is still to be confirmed.
+  - **Load-bearing check PASSED.** Tirion (DeepSeek flash, session sess_0c55d1952dbf4748) fixed the real bug prettier#18653 in 764 s for $0.036: a 14-line change in needs-parentheses.js plus a regression test folder. The output now equals the reporter's expected output, and the fix is idempotent. Tirion reported 723 tests passing in the class folders. The full JS/TS suite is running to confirm.
+  - Note: Tirion re-ran jest "outside the sandbox" because jest workers hit spawn EPERM inside it. For the night, decide the access level on purpose.

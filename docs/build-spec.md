@@ -31,19 +31,35 @@ runs/                     committed logs
 state/                    gitignored (ledger, checkpoints)
 ```
 
+## Owner's design (2026-12-22): this overrides anything below that conflicts
+
+There are 4 Omega agents in a pipeline: **Replayer → Triager → Fixer → Gatekeeper**. The morning report is the output.
+
+1. **Replayer:** for each open Prettier issue, takes the playground link, runs that input on the latest Prettier release, compares the result with the reporter's expected output, and saves a verdict: `fixed` / `still-broken` / `unclear`.
+2. **Triager:** keeps only `still-broken`. Turns each one into a **failing test** from the reporter's input and expected output (a generated `tests/format/<lang>/replay-<issue>/` folder in a fork worktree; template code, not an LLM).
+3. **Fixer:** hands every fix to Tirion. The Fixer never writes code itself.
+4. **Gatekeeper:** runs Prettier's existing tests plus the new failing test, and reads the SonarQube result. It opens a PR (on the fork only) ONLY if all three pass: (a) the reporter's expected output now appears, (b) the existing tests stay green, (c) the SonarQube quality gate passes. If SonarQube fails, it sends the issues back to Fixer/Tirion **once**, then gives up.
+
+How it works:
+
+- Omega checkpoints after every issue, per agent. On restart, any issue already verdicted, fixed or gated is skipped.
+- The run log has one human-readable line per issue per agent.
+- PRs go ONLY to Techkeyy/prettier. Never any PR, issue or comment on prettier/prettier.
+- SonarQube before the PR: the Gatekeeper pushes the branch, waits for SonarQube Cloud's **branch** analysis (`api/qualitygates/project_status?projectKey=<fork>&branch=replay/<n>`), and opens the PR only on OK.
+- Fallback: if Tirion can't fix the trial bug, the headline becomes "confirmed bugs with failing tests", and the Fixer stays best-effort.
+
 ## Verdicts (pure, deterministic)
 
 Given the reporter's Output (O), Expected (E), optional Second Output (S), and the replay result R (plus R2 = format(R)):
 
 | Condition | Verdict |
 |---|---|
-| R == E and R2 == R | `matches-expected` (reporter's expected output now appears) |
+| R == E and R2 == R | `fixed` (the reporter's expected output now appears) |
 | R == O | `still-broken` |
-| S present and R2 != R | `still-broken (unstable)`: an idempotency bug |
-| Otherwise | `changed`: the Analyst agent looks at these |
-| Replay threw | `error` (message kept) |
-| No link, no decodable state, or no Output block | `not-replayable` |
-| GitHub, npm or model unreachable | `not-checked` (**never** counted as fixed or broken) |
+| S present and R2 != R | `still-broken`, with `unstable: true` (an idempotency bug) |
+| Otherwise, or the replay threw | `unclear`, with `reason` (`changed`, `error: <msg>`) |
+| No link, no decodable state, or no Output/Expected block | skipped as `not-replayable` (counted separately, not a verdict) |
+| GitHub, npm or model unreachable | `not-checked` (**never** counted as fixed or broken; retried next run) |
 
 Comparisons trim the ends and normalise `\r\n`. Every verdict stores the prettier version, the options, the input hash, the outputs, and a playground link at that version.
 
@@ -59,13 +75,13 @@ Comparisons trim the ends and normalise `\r\n`. Every verdict stores the prettie
 1. Create a git worktree `replay/<issue>` from the fork's main.
 2. Tirion prompt: issue URL, repro command, current output, expected output, why. Rules: minimal change, add a regression test folder under `tests/format/<lang>/...` with snapshots, do not commit.
 3. **Verifier gate A:** the fork's `bin/prettier.cjs` on the input gives exactly E, and formatting E again gives E.
-4. **Verifier gate B:** `corepack yarn jest <new test folder> <parent folder> --maxWorkers=1` passes. Any existing snapshot that changed outside the new folder means fail.
+4. **Verifier gate B:** run the FULL suites for the language family, not just the nearby folder. For JS/TS/JSX/Flow bugs that is `tests/format/js tests/format/typescript tests/format/jsx tests/format/flow`; for other languages, `tests/format/<lang>`. Any failed existing snapshot means fail, and the failing diff goes back to Tirion. (Learned 2026-12-22: Tirion's first fix for #18653 passed the class folders but broke `tests/format/typescript/non-null`; only the full suite caught it. 135 s on the laptop with 3 workers, about 26k tests.)
 5. **Verifier gate C (SonarQube):** commit, push the branch to Techkeyy/prettier, and open a **draft** PR against the fork's main titled `[replay] fix #<n>: ...`. Poll the SonarQube Cloud API (`api/qualitygates/project_status?projectKey=<fork key>&pullRequest=<pr>`) until there is a result or a 20 min timeout. Pass means the PR gets the label `replay:gate-passed`. Fail or timeout means the PR is closed with a comment saying why, and the attempt is recorded as failed.
 6. If A or B fails, the failure output goes back to Tirion (attempt 2 and 3 use `--resume <session>`). After 3 failures: `gave-up`, and the worktree is removed.
 
 Nothing ever goes to upstream prettier/prettier.
 
-## Omega roles and handoffs
+## Omega roles and handoffs (superseded by the owner's 4-agent design above; kept for detail)
 
 | Role | Kind | Hands to |
 |---|---|---|
