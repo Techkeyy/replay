@@ -3,6 +3,8 @@ import { resolveCommand } from './config.mjs';
 import { run as procRun } from './proc.mjs';
 import { buildCliArgs } from './replayer.mjs';
 import { getAttempts, recordAttempt } from './attempts.mjs';
+import { isKnownSonarIssue } from './sonar-issues.mjs';
+import { formatGateCondition } from './sonar-gate.mjs';
 import {
   isSpaceChar,
   lastTestsSummary,
@@ -273,6 +275,80 @@ function buildGateBRetryPrompt(failure) {
   return base.slice(0, MAX_PROMPT_CHARS);
 }
 
+function metricExplanation(metricKey) {
+  const key = String(metricKey ?? '').toLowerCase();
+  if (key.includes('duplicated')) return 'new duplicated lines percentage';
+  if (key.includes('reliability_rating')) {
+    return 'reliability rating (1=A best .. 5=E worst)';
+  }
+  if (key.includes('security_rating')) {
+    return 'security rating (1=A best .. 5=E worst)';
+  }
+  if (key.includes('maintainability_rating')) {
+    return 'maintainability rating (1=A best .. 5=E worst)';
+  }
+  if (key.includes('hotspots_reviewed') || key.includes('hotspots')) {
+    return 'security hotspots reviewed percentage';
+  }
+  return 'SonarQube quality gate condition';
+}
+
+function buildSonarRetryPrompt({ issues, conditions, duplications }) {
+  const lines = ['The SonarQube quality gate failed on your PR.'];
+  if (conditions.length > 0) {
+    lines.push('Failing gate conditions:');
+    for (const condition of conditions) {
+      const source = condition && typeof condition === 'object' ? condition : {};
+      lines.push(`- ${formatGateCondition(source)} — ${metricExplanation(source.metricKey)}`);
+    }
+  }
+  if (duplications.length > 0) {
+    lines.push('');
+    lines.push('Duplicated blocks:');
+    for (const group of duplications) {
+      if (!group || typeof group !== 'object') continue;
+      const file = group.file !== undefined ? group.file : group.path ?? '';
+      lines.push(`- ${file} lines ${group.from}-${group.to}`);
+    }
+    lines.push(
+      'Remove the duplication by moving the shared code into one helper used by both places.',
+    );
+  }
+  const knownOnly = issues.length > 0 && issues.every((issue) => isKnownSonarIssue(issue));
+  if (issues.length > 0) {
+    lines.push('');
+    lines.push('SonarQube issues on this PR:');
+    issues.slice(0, SONAR_ISSUE_LIMIT).forEach((issue) => {
+      const source = issue && typeof issue === 'object' ? issue : {};
+      const rule = source.rule !== undefined ? source.rule : 'unknown-rule';
+      const severity = source.severity !== undefined ? source.severity : 'UNKNOWN';
+      const component = source.component ?? source.file ?? '';
+      const line =
+        source.line !== undefined && source.line !== null ? `:${source.line}` : '';
+      const message = source.message !== undefined ? source.message : '';
+      const tag = isKnownSonarIssue(source) ? ' [known, ignore]' : '';
+      lines.push(`- [${severity}] ${rule} ${component}${line}: ${message}${tag}`);
+    });
+    if (issues.length > SONAR_ISSUE_LIMIT) {
+      lines.push(`- ... and ${issues.length - SONAR_ISSUE_LIMIT} more`);
+    }
+  }
+  if (knownOnly && conditions.length > 0) {
+    lines.push('');
+    lines.push(
+      'The listed issues are known false positives, so ignore them: the failing gate conditions above are what must be fixed.',
+    );
+  } else if (conditions.length > 0) {
+    lines.push('');
+    lines.push('Fix the failing gate conditions above.');
+  }
+  lines.push('');
+  lines.push(
+    'Resolve these SonarQube findings without changing behaviour. Do not add suppression comments or Sonar exclusions. Do not edit tests or snapshots. Keep the change minimal. Do not commit. Summarise what you changed.',
+  );
+  return lines.join('\n');
+}
+
 /**
  * Build the prompt sent to Tirion for one fixer attempt.
  * @param {object} params
@@ -293,6 +369,7 @@ export function buildPrompt({
   attempt,
   failure,
   sonarIssues,
+  sonarGate,
 } = {}) {
   if (typeof failure === 'string' && failure.length > 0) {
     if (isGateBFailureText(failure)) return buildGateBRetryPrompt(failure);
@@ -305,23 +382,17 @@ export function buildPrompt({
     );
   }
 
-  if (Array.isArray(sonarIssues) && sonarIssues.length > 0) {
-    const lines = sonarIssues.slice(0, SONAR_ISSUE_LIMIT).map((issue) => {
-      const rule = issue && issue.rule !== undefined ? issue.rule : 'unknown-rule';
-      const severity = issue && issue.severity !== undefined ? issue.severity : 'UNKNOWN';
-      const component = issue && issue.component !== undefined ? issue.component : '';
-      const line =
-        issue && issue.line !== undefined && issue.line !== null ? `:${issue.line}` : '';
-      const message = issue && issue.message !== undefined ? issue.message : '';
-      return `- [${severity}] ${rule} ${component}${line}: ${message}`;
+  const sonarConditions =
+    sonarGate && Array.isArray(sonarGate.conditions) ? sonarGate.conditions : [];
+  const sonarDuplications =
+    sonarGate && Array.isArray(sonarGate.duplications) ? sonarGate.duplications : [];
+  const issueList = Array.isArray(sonarIssues) ? sonarIssues : [];
+  if (issueList.length > 0 || sonarConditions.length > 0) {
+    return buildSonarRetryPrompt({
+      issues: issueList,
+      conditions: sonarConditions,
+      duplications: sonarDuplications,
     });
-    return [
-      'SonarQube reported issues against your change:',
-      ...lines,
-      '',
-      'Resolve exactly these SonarQube issues without changing behaviour. Keep the change minimal. ' +
-        'Do not touch unrelated files. Do not commit. Summarise what you changed.',
-    ].join('\n');
   }
 
   const bugUrl =
@@ -542,6 +613,7 @@ export async function runFixer({
   attempt,
   failure,
   sonarIssues,
+  sonarGate,
   resumeSession,
   ledger,
   log,
@@ -633,6 +705,7 @@ export async function runFixer({
     attempt: attemptNo,
     failure,
     sonarIssues,
+    sonarGate,
   });
 
   if (existing && existing.status === 'in-flight' && Number(attemptNo) === 1) {

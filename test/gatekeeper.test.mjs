@@ -4,15 +4,18 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { assertForkRepo, loadConfig } from '../src/config.mjs';
 import { buildFakeWorld } from '../src/fakeworld.mjs';
 import { startFakeSonar } from '../src/fakes/sonar-server.mjs';
 import { parseIssue } from '../src/playground.mjs';
 import { triageIssue } from '../src/triager.mjs';
-import { runFixer } from '../src/fixer.mjs';
+import { buildPrompt, runFixer } from '../src/fixer.mjs';
 import { runGatekeeper } from '../src/gatekeeper.mjs';
 import { familyPaths } from '../src/jest.mjs';
 import { Ledger } from '../src/ledger.mjs';
+
+const BIN = fileURLToPath(new URL('../bin/replay.mjs', import.meta.url));
 
 const fakePrettier = {
   getSupportInfo: () => ({
@@ -117,6 +120,10 @@ async function setupWorld(t, options = {}) {
     if (options.sonarDefaultStatus !== undefined) {
       sonarOptions.defaultStatus = options.sonarDefaultStatus;
     }
+    if (options.sonarConditions) sonarOptions.conditions = options.sonarConditions;
+    if (options.sonarConditionsByPr) sonarOptions.conditionsByPr = options.sonarConditionsByPr;
+    if (options.sonarComponentTree) sonarOptions.componentTree = options.sonarComponentTree;
+    if (options.sonarDuplications) sonarOptions.duplications = options.sonarDuplications;
     sonar = await startFakeSonar(sonarOptions);
     t.after(() => sonar.close());
   }
@@ -222,6 +229,7 @@ async function runPipeline(t, options = {}) {
       attempt: params.attempt,
       failure: params.failure,
       sonarIssues: params.sonarIssues,
+      sonarGate: params.sonarGate,
       resumeSession: params.resumeSession,
       ledger,
       log,
@@ -1054,4 +1062,408 @@ test('PR title, body and commit message avoid unquoted upstream references', asy
   assert.equal(author, 'Techkeyy');
   assert.equal(/co-authored-by/i.test(commitMessage), false);
   assertNoUpstreamReferences(commitMessage, 1, 'commit message');
+});
+
+test('sonar ERROR with a failing duplication condition sends sonarGate to the retry prompt', async (t) => {
+  const sonarIssues = [
+    {
+      rule: 'javascript:S2187',
+      severity: 'MAJOR',
+      message: 'Add at least one test',
+      component: 'Techkeyy_prettier:tests/format/js/replay-1/format.test.js',
+      line: 1,
+    },
+  ];
+  const componentKey = 'Techkeyy_prettier:src/dup.js';
+  const conditions = [
+    {
+      metricKey: 'new_duplicated_lines_density',
+      actualValue: '86.7',
+      comparator: 'GT',
+      errorThreshold: '3',
+      status: 'ERROR',
+    },
+  ];
+  const componentTree = [
+    {
+      key: componentKey,
+      measures: [{ metric: 'new_duplicated_lines', periods: [{ value: '12' }] }],
+    },
+  ];
+  const duplications = {
+    [componentKey]: {
+      duplications: [
+        { blocks: [{ from: 10, size: 5, _ref: '1' }, { from: 40, size: 5, _ref: '1' }] },
+      ],
+      files: { '1': { key: componentKey, name: 'src/dup.js' } },
+    },
+  };
+  const run = await runPipeline(t, {
+    sonarPullRequests: { '1': ['ERROR', 'OK'] },
+    sonarIssues,
+    sonarConditions: conditions,
+    sonarComponentTree: componentTree,
+    sonarDuplications: duplications,
+  });
+  assert.equal(run.result.outcome, 'pr-opened');
+  assert.equal(run.fixCalls.length, 1);
+  const sonarGate = run.fixCalls[0].sonarGate;
+  assert.ok(sonarGate);
+  assert.deepEqual(sonarGate.conditions, [
+    {
+      metricKey: 'new_duplicated_lines_density',
+      actualValue: '86.7',
+      comparator: 'GT',
+      errorThreshold: '3',
+    },
+  ]);
+  assert.deepEqual(sonarGate.duplications, [
+    { file: 'src/dup.js', from: 10, to: 14 },
+    { file: 'src/dup.js', from: 40, to: 44 },
+  ]);
+  assert.ok(
+    run.sonar.calls.some(
+      (call) =>
+        call.pathname === '/api/measures/component_tree' &&
+        call.query.component === 'Techkeyy_prettier' &&
+        call.query.pullRequest === '1' &&
+        call.query.metricKeys === 'new_duplicated_lines' &&
+        call.query.strategy === 'leaves' &&
+        call.query.ps === '500',
+    ),
+  );
+  assert.ok(
+    run.sonar.calls.some(
+      (call) =>
+        call.pathname === '/api/duplications/show' &&
+        call.query.key === componentKey &&
+        call.query.pullRequest === '1',
+    ),
+  );
+  const prompt = buildPrompt({
+    sonarIssues: run.fixCalls[0].sonarIssues,
+    sonarGate,
+    attempt: 2,
+  });
+  assert.ok(prompt.includes('new_duplicated_lines_density'));
+  assert.ok(prompt.includes('new_duplicated_lines_density 86.7 > 3'));
+  assert.ok(prompt.includes('src/dup.js lines 10-14'));
+  assert.ok(prompt.includes('src/dup.js lines 40-44'));
+  assert.ok(prompt.includes('helper used by both places'));
+  assert.ok(prompt.includes('known, ignore'));
+  assert.ok(prompt.includes('failing gate conditions above are what must be fixed'));
+  assert.ok(prompt.includes('without changing behaviour'));
+  assert.ok(prompt.includes('Do not edit tests or snapshots'));
+  assert.ok(prompt.includes('Do not commit'));
+});
+
+test('sonar ERROR with failing conditions and zero issues still retries once', async (t) => {
+  const run = await runPipeline(t, {
+    sonarPullRequests: { '1': ['ERROR', 'OK'] },
+    sonarIssues: [],
+    sonarConditions: [
+      {
+        metricKey: 'new_duplicated_lines_density',
+        actualValue: '10',
+        comparator: 'GT',
+        errorThreshold: '3',
+        status: 'ERROR',
+      },
+    ],
+  });
+  assert.equal(run.result.outcome, 'pr-opened');
+  assert.equal(run.result.attempts, 2);
+  assert.equal(run.fixCalls.length, 1);
+  assert.equal(run.fixCalls[0].attempt, 2);
+  assert.deepEqual(run.fixCalls[0].sonarIssues, []);
+  assert.equal(run.fixCalls[0].sonarGate.conditions.length, 1);
+  assert.equal(run.fixCalls[0].sonarGate.conditions[0].metricKey, 'new_duplicated_lines_density');
+});
+
+test('gave-up after sonar ERROR closes the draft PR with the failing metric and deletes the branch', async (t) => {
+  const conditions = [
+    {
+      metricKey: 'new_duplicated_lines_density',
+      actualValue: '86.7',
+      comparator: 'GT',
+      errorThreshold: '3',
+      status: 'ERROR',
+    },
+  ];
+  const run = await runPipeline(t, {
+    sonarPullRequests: { '1': ['ERROR'] },
+    sonarIssues: [],
+    sonarConditions: conditions,
+    patchDir: true,
+  });
+  assert.equal(run.result.outcome, 'gave-up');
+  assert.equal(run.result.reason, 'sonar ERROR after retry');
+  assert.equal(run.fixCalls.length, 1);
+  assert.deepEqual(run.fixCalls[0].sonarGate.conditions, [
+    {
+      metricKey: 'new_duplicated_lines_density',
+      actualValue: '86.7',
+      comparator: 'GT',
+      errorThreshold: '3',
+    },
+  ]);
+  const prs = readPrs(run.world);
+  assert.equal(prs.length, 1);
+  assert.equal(prs[0].state, 'closed');
+  assert.ok(prs[0].closeComment.includes('new_duplicated_lines_density'));
+  assert.ok(prs[0].closeComment.includes('86.7 > 3'));
+  assert.deepEqual(remoteHeads(run.world.remoteDir), ['main']);
+  assert.equal(fs.existsSync(run.triage.worktree), false);
+  const saved = run.ledger.get(1);
+  assert.equal(saved.final, true);
+  assert.equal(saved.gatekeeper.outcome, 'gave-up');
+  assert.equal(saved.gatekeeper.pending, false);
+  assert.deepEqual(saved.gatekeeper.gateC.conditions, [
+    {
+      metricKey: 'new_duplicated_lines_density',
+      actualValue: '86.7',
+      comparator: 'GT',
+      errorThreshold: '3',
+    },
+  ]);
+  assert.ok(saved.gatekeeper.patch);
+  assert.equal(fs.existsSync(saved.gatekeeper.patch), true);
+});
+
+test('resume with a closePending gave-up record closes the PR and branch without gates, sonar or fixer', async (t) => {
+  const run = await runPipeline(t, { patchDir: true });
+  assert.equal(run.result.outcome, 'pr-opened');
+  assert.ok(remoteHeads(run.world.remoteDir).includes('replay/1'));
+  const conditions = [
+    {
+      metricKey: 'new_duplicated_lines_density',
+      actualValue: '86.7',
+      comparator: 'GT',
+      errorThreshold: '3',
+    },
+  ];
+  const patchPath = path.join(run.dir, 'patches', 'saved.patch');
+  fs.mkdirSync(path.dirname(patchPath), { recursive: true });
+  fs.writeFileSync(patchPath, 'saved patch\n', 'utf8');
+  const saved = run.ledger.get(1);
+  const closePending = {
+    ...saved.gatekeeper,
+    outcome: null,
+    pending: true,
+    closePending: true,
+    reason: 'sonar ERROR after retry',
+    patch: patchPath,
+    gateC: {
+      ...saved.gatekeeper.gateC,
+      status: 'ERROR',
+      prNumber: 1,
+      conditions,
+    },
+  };
+  run.ledger.upsert(1, { gatekeeper: closePending, final: false, outcome: null });
+  const ghFile = path.join(run.world.dir, 'fake-gh', 'gh.jsonl');
+  const records = fs
+    .readFileSync(ghFile, 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.trim() !== '')
+    .map((line) => JSON.parse(line));
+  records[0].draft = true;
+  records[0].isDraft = true;
+  records[0].ready = false;
+  records[0].state = 'open';
+  fs.writeFileSync(ghFile, `${records.map((record) => JSON.stringify(record)).join('\n')}\n`);
+  fs.rmSync(run.triage.worktree, { recursive: true, force: true });
+  const sonarCallsBefore = run.sonar.calls.length;
+  let fixCalls = 0;
+  let fetchCalls = 0;
+  const second = await runGatekeeper({
+    config: run.config,
+    n: 1,
+    issue: run.issueObj,
+    triage: { worktree: run.triage.worktree, testDir: run.triage.testDir, branch: run.triage.branch },
+    fixerResult: run.fixerResult,
+    input: run.parsed.state.content,
+    parser: 'babel',
+    options: run.parsed.state.options,
+    current: run.parsed.output,
+    expected: run.parsed.expected,
+    verdictInfo: run.verdictInfo,
+    ledger: run.ledger,
+    log: run.log,
+    fix: async () => {
+      fixCalls += 1;
+      throw new Error('should not fix');
+    },
+    fetchImpl: async () => {
+      fetchCalls += 1;
+      throw new Error('should not fetch sonar');
+    },
+  });
+  assert.equal(second.outcome, 'gave-up');
+  assert.equal(second.reason, 'sonar ERROR after retry');
+  assert.equal(fixCalls, 0);
+  assert.equal(fetchCalls, 0);
+  assert.equal(run.sonar.calls.length, sonarCallsBefore);
+  const prs = readPrs(run.world);
+  assert.equal(prs.length, 1);
+  assert.equal(prs[0].state, 'closed');
+  assert.ok(prs[0].closeComment.includes('new_duplicated_lines_density'));
+  assert.ok(prs[0].closeComment.includes('86.7 > 3'));
+  assert.deepEqual(remoteHeads(run.world.remoteDir), ['main']);
+  assert.equal(fs.existsSync(run.triage.worktree), false);
+  const after = run.ledger.get(1);
+  assert.equal(after.final, true);
+  assert.equal(after.outcome, 'gave-up');
+  assert.equal(after.gatekeeper.outcome, 'gave-up');
+  assert.equal(after.gatekeeper.pending, false);
+  assert.equal(after.gatekeeper.patch, patchPath);
+  assert.deepEqual(after.gatekeeper.gateC.conditions, conditions);
+});
+
+test('cleanup --dry-run lists only gave-up draft PRs and does not change anything', async (t) => {
+  const dir = makeTmp(t);
+  const world = buildFakeWorld(dir, { issues: 1 });
+  const ghDir = world.env.FAKE_GH_DIR;
+  fs.mkdirSync(ghDir, { recursive: true });
+  const prRecords = [
+    {
+      repo: 'Techkeyy/prettier',
+      number: 1,
+      head: 'replay/1',
+      draft: true,
+      state: 'open',
+      url: 'https://github.com/Techkeyy/prettier/pull/1',
+    },
+    {
+      repo: 'Techkeyy/prettier',
+      number: 2,
+      head: 'replay/2',
+      draft: true,
+      state: 'open',
+      url: 'https://github.com/Techkeyy/prettier/pull/2',
+    },
+    {
+      repo: 'Techkeyy/prettier',
+      number: 3,
+      head: 'replay/3',
+      draft: false,
+      state: 'open',
+      url: 'https://github.com/Techkeyy/prettier/pull/3',
+    },
+    {
+      repo: 'Techkeyy/prettier',
+      number: 4,
+      head: 'feature/other',
+      draft: true,
+      state: 'open',
+      url: 'https://github.com/Techkeyy/prettier/pull/4',
+    },
+    {
+      repo: 'Techkeyy/prettier',
+      number: 5,
+      head: 'replay/5',
+      draft: true,
+      state: 'open',
+      url: 'https://github.com/Techkeyy/prettier/pull/5',
+    },
+  ];
+  const ghFile = path.join(ghDir, 'gh.jsonl');
+  fs.writeFileSync(
+    ghFile,
+    `${prRecords.map((record) => JSON.stringify(record)).join('\n')}\n`,
+    'utf8',
+  );
+  git(world.forkDir, ['branch', 'replay/1']);
+  git(world.forkDir, ['push', 'origin', 'replay/1']);
+  git(world.forkDir, ['branch', 'replay/5']);
+  git(world.forkDir, ['push', 'origin', 'replay/5']);
+  const ledger = Ledger.load(world.env.REPLAY_STATE_DIR);
+  ledger.upsert(1, {
+    number: 1,
+    outcome: 'gave-up',
+    gatekeeper: { outcome: 'gave-up', reason: 'sonar timeout' },
+  });
+  ledger.upsert(2, {
+    number: 2,
+    outcome: 'pr-opened',
+    gatekeeper: { outcome: 'pr-opened', reason: null },
+  });
+  ledger.upsert(3, {
+    number: 3,
+    outcome: 'gave-up',
+    gatekeeper: { outcome: 'gave-up', reason: 'sonar timeout' },
+  });
+  ledger.upsert(4, {
+    number: 4,
+    outcome: 'gave-up',
+    gatekeeper: { outcome: 'gave-up', reason: 'sonar timeout' },
+  });
+  ledger.upsert(5, {
+    number: 5,
+    gatekeeper: {
+      outcome: 'gave-up',
+      reason: 'gate c failed after 2 attempts (retry made no source change)',
+      gateC: {
+        status: 'ERROR',
+        conditions: [
+          {
+            metricKey: 'new_duplicated_lines_density',
+            actualValue: '86.7',
+            comparator: 'GT',
+            errorThreshold: '3',
+          },
+        ],
+      },
+    },
+  });
+  const childEnv = { ...process.env, ...world.env };
+  const dry = spawnSync(process.execPath, [BIN, 'cleanup', '--dry-run'], {
+    cwd: dir,
+    env: childEnv,
+    encoding: 'utf8',
+    windowsHide: true,
+  });
+  assert.equal(dry.status, 0, `${dry.stderr}\n${dry.stdout}`);
+  const wouldLines = dry.stdout
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith('would close '));
+  assert.equal(wouldLines.length, 2, dry.stdout);
+  assert.ok(wouldLines.some((line) => line.startsWith('would close #1 ')));
+  assert.ok(wouldLines.some((line) => line.startsWith('would close #5 ')));
+  assert.ok(wouldLines.every((line) => !line.includes('#2') && !line.includes('#3') && !line.includes('#4')));
+  assert.match(dry.stdout, /cleanup: 2 draft PRs would be closed \(dry run\)/);
+  const readRecords = () =>
+    fs
+      .readFileSync(ghFile, 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => line.trim() !== '')
+      .map((line) => JSON.parse(line));
+  assert.ok(readRecords().every((record) => record.state === 'open' && !record.closeComment));
+  assert.ok(remoteHeads(world.remoteDir).includes('replay/1'));
+  assert.ok(remoteHeads(world.remoteDir).includes('replay/5'));
+
+  const real = spawnSync(process.execPath, [BIN, 'cleanup'], {
+    cwd: dir,
+    env: childEnv,
+    encoding: 'utf8',
+    windowsHide: true,
+  });
+  assert.equal(real.status, 0, `${real.stderr}\n${real.stdout}`);
+  assert.match(real.stdout, /^closed #1 /m);
+  assert.match(real.stdout, /^closed #5 /m);
+  assert.match(real.stdout, /cleanup: 2 closed, 0 failed/);
+  const afterRecords = readRecords();
+  const byNumber = new Map(afterRecords.map((record) => [Number(record.number), record]));
+  assert.equal(byNumber.get(1).state, 'closed');
+  assert.ok(byNumber.get(1).closeComment.includes('sonar timeout'));
+  assert.equal(byNumber.get(5).state, 'closed');
+  assert.ok(byNumber.get(5).closeComment.includes('new_duplicated_lines_density'));
+  assert.ok(byNumber.get(5).closeComment.includes('86.7 > 3'));
+  assert.equal(byNumber.get(2).state, 'open');
+  assert.equal(byNumber.get(3).state, 'open');
+  assert.equal(byNumber.get(4).state, 'open');
+  const heads = remoteHeads(world.remoteDir);
+  assert.equal(heads.includes('replay/1'), false);
+  assert.equal(heads.includes('replay/5'), false);
+  assert.ok(heads.includes('main'));
 });

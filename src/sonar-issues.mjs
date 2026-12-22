@@ -3,7 +3,7 @@
 export const KNOWN_SONAR_TAG =
   "known: Prettier's snapshot-test convention, not a real smell";
 
-function stripProjectPrefix(component, projectKey) {
+export function stripProjectPrefix(component, projectKey) {
   let value = String(component ?? '').trim();
   if (!value) return '';
   if (projectKey) {

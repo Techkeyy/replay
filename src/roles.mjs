@@ -577,6 +577,7 @@ async function runGatekeeperRole(n, ctx) {
         attempt: attemptNo,
         failure: params.failure,
         sonarIssues: params.sonarIssues,
+        sonarGate: params.sonarGate,
         resumeSession: params.resumeSession,
         ledger: ctx.ledger,
         log: ctx.log,

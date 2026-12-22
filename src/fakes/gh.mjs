@@ -131,7 +131,15 @@ if (command === 'pr list') {
   const output = matches.map((record) => {
     if (!fields) return record;
     const picked = {};
-    for (const field of fields) picked[field] = record[field] ?? null;
+    for (const field of fields) {
+      if (field === 'headRefName') {
+        picked[field] = record.headRefName ?? record.head ?? null;
+      } else if (field === 'isDraft') {
+        picked[field] = record.isDraft ?? record.draft ?? false;
+      } else {
+        picked[field] = record[field] ?? null;
+      }
+    }
     return picked;
   });
   process.stdout.write(`${JSON.stringify(output)}\n`);

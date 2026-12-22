@@ -9,6 +9,7 @@ import {
   compactSonarIssues,
   formatSonarIssue,
 } from './sonar-issues.mjs';
+import { fetchSonarDuplications, formatGateCondition } from './sonar-gate.mjs';
 import { commitAll, pushBranch, deleteRemoteBranch, removeWorktree } from './gitops.mjs';
 import { normalize } from './verdict.mjs';
 
@@ -327,22 +328,34 @@ async function fetchSonarStatus({ config, prNumber, fetchImpl }) {
       signal: AbortSignal.timeout(SONAR_FETCH_TIMEOUT_MS),
     });
   } catch (err) {
-    return { status: 'NONE', error: errorMessage(err) };
+    return { status: 'NONE', conditions: [], error: errorMessage(err) };
   }
   const ok =
     response && (response.ok === true || (response.ok === undefined && response.status === 200));
-  if (!ok) return { status: 'NONE', httpStatus: response ? response.status : null };
+  if (!ok) return { status: 'NONE', conditions: [], httpStatus: response ? response.status : null };
   let body;
   try {
     body = await response.json();
   } catch {
-    return { status: 'NONE' };
+    return { status: 'NONE', conditions: [] };
   }
   const status =
     body && body.projectStatus && typeof body.projectStatus.status === 'string'
       ? body.projectStatus.status
       : 'NONE';
-  return { status };
+  const rawConditions =
+    body && body.projectStatus && Array.isArray(body.projectStatus.conditions)
+      ? body.projectStatus.conditions
+      : [];
+  const conditions = rawConditions
+    .filter((condition) => condition && condition.status === 'ERROR')
+    .map((condition) => ({
+      metricKey: condition.metricKey,
+      actualValue: condition.actualValue,
+      comparator: condition.comparator,
+      errorThreshold: condition.errorThreshold,
+    }));
+  return { status, conditions };
 }
 
 async function pollSonar({ config, prNumber, headSha, fetchImpl, sleep }) {
@@ -364,7 +377,11 @@ async function pollSonar({ config, prNumber, headSha, fetchImpl, sleep }) {
       const result = await fetchSonarStatus({ config, prNumber, fetchImpl });
       if (result.error) lastError = result.error;
       if (result.status === 'OK' || result.status === 'ERROR') {
-        return { status: result.status, url };
+        return {
+          status: result.status,
+          url,
+          conditions: Array.isArray(result.conditions) ? result.conditions : [],
+        };
       }
     }
     const remaining = deadline - Date.now();
@@ -473,6 +490,17 @@ function replaceIssueRefs(text) {
 
 function safeCloseComment(reason) {
   return replaceIssueRefs(reason ?? 'gate C failed');
+}
+
+export function buildCloseComment(reason, gateC) {
+  const base = String(reason ?? 'gate C failed');
+  const conditions =
+    gateC && gateC.status === 'ERROR' && Array.isArray(gateC.conditions)
+      ? gateC.conditions
+      : [];
+  const metrics = conditions.map((condition) => formatGateCondition(condition)).join(', ');
+  const text = metrics ? `${base}. Quality gate: ${metrics}` : base;
+  return safeCloseComment(text);
 }
 
 function buildPrBody({
@@ -719,6 +747,11 @@ export async function runGatekeeper({
     return { ...existing.gatekeeper };
   }
   const existingGatekeeper = existing && existing.gatekeeper ? existing.gatekeeper : null;
+  const closePendingRecord = Boolean(
+    existingGatekeeper &&
+      existingGatekeeper.closePending === true &&
+      existingGatekeeper.pending === true,
+  );
   const looksPending = Boolean(
     existingGatekeeper &&
       !['pr-opened', 'gave-up', 'held-sonar-not-configured'].includes(
@@ -805,8 +838,11 @@ export async function runGatekeeper({
           issues: Array.isArray(pendingRecord.gateC.issues)
             ? pendingRecord.gateC.issues.map((issue) => ({ ...issue }))
             : [],
+          conditions: Array.isArray(pendingRecord.gateC.conditions)
+            ? pendingRecord.gateC.conditions.map((condition) => ({ ...condition }))
+            : [],
         }
-      : { status: 'not-reached', url: null, prNumber: null, issues: [] };
+      : { status: 'not-reached', url: null, prNumber: null, issues: [], conditions: [] };
   let prUrl = pendingRecord ? pendingRecord.prUrl ?? null : null;
   let prNumber = pendingRecord
     ? normalizePrNumber(
@@ -852,6 +888,9 @@ export async function runGatekeeper({
         issues: Array.isArray(gateC.issues)
           ? gateC.issues.map((issue) => ({ ...issue }))
           : [],
+        conditions: Array.isArray(gateC.conditions)
+          ? gateC.conditions.map((condition) => ({ ...condition }))
+          : [],
       },
       prUrl,
       prNumber: prNumber ?? null,
@@ -864,6 +903,10 @@ export async function runGatekeeper({
     ledger.upsert(n, { gatekeeper: pending, final: false });
   }
 
+  if (closePendingRecord) {
+    reason = pendingRecord.reason ?? 'gate c failed';
+    outcome = 'gave-up';
+  } else {
   for (;;) {
     if (
       !skipGates &&
@@ -881,7 +924,7 @@ export async function runGatekeeper({
         reason = `gate c failed after ${attempt} attempts (${retryNote})`;
       }
       if (lastGateFailure.gate === 'a' || lastGateFailure.gate === 'b') {
-        gateC = { status: 'not-reached', url: null, prNumber: null, issues: [] };
+        gateC = { status: 'not-reached', url: null, prNumber: null, issues: [], conditions: [] };
       }
       outcome = 'gave-up';
       break;
@@ -914,7 +957,7 @@ export async function runGatekeeper({
           if (resultChangedWorktree(tirionResult)) worktreeHasSourceChanges = true;
           continue;
         }
-        gateC = { status: 'not-reached', url: null, prNumber: null, issues: [] };
+        gateC = { status: 'not-reached', url: null, prNumber: null, issues: [], conditions: [] };
         reason = `gate a failed after ${attempt} attempts`;
         outcome = 'gave-up';
         break;
@@ -939,7 +982,7 @@ export async function runGatekeeper({
           if (resultChangedWorktree(tirionResult)) worktreeHasSourceChanges = true;
           continue;
         }
-        gateC = { status: 'not-reached', url: null, prNumber: null, issues: [] };
+        gateC = { status: 'not-reached', url: null, prNumber: null, issues: [], conditions: [] };
         reason = `gate b failed after ${attempt} attempts (${suiteLabelOf(lastFailedSuites)})`;
         outcome = 'gave-up';
         break;
@@ -948,7 +991,7 @@ export async function runGatekeeper({
       lastGateFailure = null;
 
       if (!config.sonarToken || !config.sonarProject) {
-        gateC = { status: 'not-configured', url: null, prNumber: null };
+        gateC = { status: 'not-configured', url: null, prNumber: null, conditions: [] };
         outcome = 'held-sonar-not-configured';
         reason = 'sonar not configured';
         break;
@@ -991,6 +1034,7 @@ export async function runGatekeeper({
         status: 'pending',
         url: sonarDashboardUrl(config, prNumber),
         prNumber,
+        conditions: [],
       };
       logLine(
         `#${n} gates a+b passed, pushed replay/${n} to the fork, waiting for SonarQube (up to ${formatTimeoutMinutes(config.sonarTimeoutSec)} min)`,
@@ -1005,6 +1049,7 @@ export async function runGatekeeper({
           url: dashboard,
           prNumber,
           issues: Array.isArray(gateC.issues) ? gateC.issues : [],
+          conditions: Array.isArray(gateC.conditions) ? gateC.conditions : [],
         };
       }
     }
@@ -1017,16 +1062,35 @@ export async function runGatekeeper({
       sleep: delay,
     });
     let finalSonarIssues = [];
+    let finalConditions = [];
+    let finalDuplications = [];
     if (polled.status === 'OK' || polled.status === 'ERROR') {
       finalSonarIssues = await fetchSonarIssues({ config, prNumber, fetchImpl });
+      finalConditions =
+        polled.status === 'ERROR' && Array.isArray(polled.conditions) ? polled.conditions : [];
+      if (
+        polled.status === 'ERROR' &&
+        finalConditions.some((condition) =>
+          String(condition && condition.metricKey !== undefined ? condition.metricKey : '')
+            .toLowerCase()
+            .includes('duplicated'),
+        )
+      ) {
+        try {
+          finalDuplications = await fetchSonarDuplications({ config, prNumber, fetchImpl });
+        } catch {
+          finalDuplications = [];
+        }
+      }
       gateC = {
         status: polled.status,
         url: polled.url,
         prNumber,
         issues: compactSonarIssues(finalSonarIssues, config.sonarProject),
+        conditions: finalConditions.map((condition) => ({ ...condition })),
       };
     } else {
-      gateC = { status: polled.status, url: polled.url, prNumber, issues: [] };
+      gateC = { status: polled.status, url: polled.url, prNumber, issues: [], conditions: [] };
     }
 
     if (polled.status === 'OK') {
@@ -1059,17 +1123,17 @@ export async function runGatekeeper({
     if (polled.status === 'ERROR') {
       if (!sonarRetryUsed && attempt < MAX_ATTEMPTS) {
         const issues = finalSonarIssues;
-        if (issues.length === 0) {
+        if (issues.length === 0 && finalConditions.length === 0) {
           reason = 'sonar ERROR with no open issues to send back';
           outcome = 'gave-up';
           break;
         }
         sonarRetryUsed = true;
         const next = attempt + 1;
-        lastGateFailure = { gate: 'c' };
-        logLine(
-          `gatekeeper -> fixer #${n}: sonar ERROR, sending ${issues.length} issues back (once)`,
-        );
+        lastGateFailure = { gate: 'c', conditions: finalConditions.map((condition) => ({ ...condition })) };
+        const sent =
+          issues.length > 0 ? `${issues.length} issues` : 'the failing gate conditions';
+        logLine(`gatekeeper -> fixer #${n}: sonar ERROR, sending ${sent} back (once)`);
         logLine(`#${n} -> fixer: sonar ERROR, sending back for attempt ${next}`);
         attempt = next;
         // Persist before calling Tirion: a crash during the retry must never send a second retry.
@@ -1077,6 +1141,10 @@ export async function runGatekeeper({
         tirionResult = await fix({
           attempt: next,
           sonarIssues: issues,
+          sonarGate: {
+            conditions: finalConditions.map((condition) => ({ ...condition })),
+            duplications: finalDuplications.map((group) => ({ ...group })),
+          },
           resumeSession: lastSessionId,
         });
         noteSession(attempt, tirionResult);
@@ -1095,33 +1163,82 @@ export async function runGatekeeper({
     outcome = 'gave-up';
     break;
   }
+  }
 
-  let patchPath = null;
+  let patchPath =
+    pendingRecord && typeof pendingRecord.patch === 'string' && pendingRecord.patch !== ''
+      ? pendingRecord.patch
+      : null;
   if (outcome === 'gave-up') {
+    if (!patchPath) {
+      try {
+        patchPath = await captureGiveUpPatch({ config, n, worktree, patchDir, run });
+      } catch {
+        patchPath = null;
+      }
+    }
+    const closeComment = buildCloseComment(reason, gateC);
+    if (prNumber !== null || pushed) {
+      const closePending = {
+        outcome: null,
+        pending: true,
+        closePending: true,
+        attempts: attempt,
+        attempt,
+        gateA: { ok: gateA.ok, detail: gateA.detail },
+        gateB: {
+          ok: gateB.ok,
+          tests: { passed: gateB.tests.passed, total: gateB.tests.total },
+          suites: [...gateB.suites],
+        },
+        gateC: {
+          status: gateC.status,
+          url: gateC.url,
+          prNumber: prNumber ?? gateC.prNumber ?? null,
+          issues: Array.isArray(gateC.issues)
+            ? gateC.issues.map((issue) => ({ ...issue }))
+            : [],
+          conditions: Array.isArray(gateC.conditions)
+            ? gateC.conditions.map((condition) => ({ ...condition }))
+            : [],
+        },
+        prUrl,
+        prNumber: prNumber ?? null,
+        headSha: pushedHeadSha,
+        pushedHeadSha,
+        pushedSha: pushedHeadSha,
+        sonarRetryUsed,
+        reason,
+        sessions: sessions.map((entry) => ({ ...entry })),
+        patch: patchPath,
+      };
+      if (ledger && typeof ledger.upsert === 'function') {
+        ledger.upsert(n, { gatekeeper: closePending, final: false });
+      }
+    }
+    const finishCwd = config.forkDir || worktree;
     if (prNumber !== null) {
       try {
         await closePr({
           config,
           prNumber,
-          comment: safeCloseComment(reason),
+          comment: closeComment,
           run,
-          cwd: config.forkDir || worktree,
+          cwd: finishCwd,
         });
       } catch (err) {
-        reason = `${reason}; pull request close failed: ${errorMessage(err)}`;
+        const message = errorMessage(err);
+        if (!/already closed/i.test(message)) {
+          reason = `${reason}; pull request close failed: ${message}`;
+        }
       }
     }
     if (pushed) {
       try {
-        await deleteRemoteBranch(config, n, { cwd: worktree });
+        await deleteRemoteBranch(config, n, { cwd: finishCwd });
       } catch (err) {
         reason = `${reason}; remote branch cleanup failed: ${errorMessage(err)}`;
       }
-    }
-    try {
-      patchPath = await captureGiveUpPatch({ config, n, worktree, patchDir, run });
-    } catch {
-      patchPath = null;
     }
     await removeWorktree(config, n, { deleteLocalBranch: true });
   }
@@ -1143,6 +1260,9 @@ export async function runGatekeeper({
       prNumber: prNumber ?? null,
       issues: Array.isArray(gateC.issues)
         ? gateC.issues.map((issue) => ({ ...issue }))
+        : [],
+      conditions: Array.isArray(gateC.conditions)
+        ? gateC.conditions.map((condition) => ({ ...condition }))
         : [],
     },
     prUrl: outcome === 'pr-opened' ? prUrl : null,

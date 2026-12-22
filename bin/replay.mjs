@@ -10,6 +10,7 @@ import { replayIssue } from '../src/replayer.mjs';
 import { computeCounts, writeReports } from '../src/reporter.mjs';
 import { TOOL_JOURNAL_STATUS, planNightQueue, runNight } from '../src/night.mjs';
 import { runDrill } from '../src/drill.mjs';
+import { runCleanup } from '../src/cleanup.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -49,6 +50,7 @@ Commands:
   report [--night YYYY-MM-DD] [--runs-dir DIR]     Write runs/<night>/morning-report.md, .html and -full.md
   scan [--limit N] [--prettier-path P] [--force]   Replay open issues and record verdicts
   drill [--issues N]                               Pull-the-plug test: kill a night mid-Tirion, restart it, check no redo
+  cleanup [--dry-run]                              Close draft PRs left open for gave-up issues and delete their branches
 
 Environment:
   REPLAY_FORK_DIR=dir            Fork checkout
@@ -314,6 +316,33 @@ function parseDrillArgs(args) {
   return opts;
 }
 
+function parseCleanupArgs(args) {
+  const opts = { dryRun: false };
+  for (const arg of args) {
+    if (arg === '--dry-run') {
+      opts.dryRun = true;
+    } else {
+      return { error: `unknown argument: ${arg}` };
+    }
+  }
+  return opts;
+}
+
+async function runCleanupCommand(args) {
+  loadDotEnv();
+  const parsedArgs = parseCleanupArgs(args);
+  if (parsedArgs.error) {
+    console.error(parsedArgs.error);
+    console.log(USAGE);
+    process.exitCode = 2;
+    return;
+  }
+  const config = loadConfig(process.env);
+  const ledger = Ledger.load(config.stateDir);
+  const result = await runCleanup({ config, ledger, dryRun: parsedArgs.dryRun });
+  if (result.failed > 0) process.exitCode = 1;
+}
+
 async function runDrillCommand(args) {
   const parsedArgs = parseDrillArgs(args);
   if (parsedArgs.error) {
@@ -496,6 +525,10 @@ async function main() {
   }
   if (command === 'drill') {
     await runDrillCommand(args.slice(1));
+    return;
+  }
+  if (command === 'cleanup') {
+    await runCleanupCommand(args.slice(1));
     return;
   }
   console.log(`Unknown command: ${command}`);

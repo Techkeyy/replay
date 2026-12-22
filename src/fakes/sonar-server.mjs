@@ -116,6 +116,10 @@ export async function startFakeSonar({
   shas = null,
   ghDir = null,
   remoteDir = null,
+  conditions = [],
+  conditionsByPr = null,
+  componentTree = [],
+  duplications = null,
 } = {}) {
   const fallbackStatus =
     typeof defaultStatus === 'string' && defaultStatus.trim() !== '' ? defaultStatus : null;
@@ -225,6 +229,32 @@ export async function startFakeSonar({
   }
 
   const calls = [];
+
+  function conditionsFor(pr) {
+    let list = conditions;
+    if (pr !== undefined && pr !== null && conditionsByPr && typeof conditionsByPr === 'object') {
+      const scoped = conditionsByPr[String(pr)];
+      if (Array.isArray(scoped)) list = scoped;
+    }
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((condition) => condition && typeof condition === 'object')
+      .map((condition) => ({ status: 'ERROR', ...condition }));
+  }
+
+  function duplicationsFor(key) {
+    if (duplications && typeof duplications === 'function') {
+      const result = duplications(key);
+      return result && typeof result === 'object' ? result : { duplications: [], files: {} };
+    }
+    if (duplications && typeof duplications === 'object') {
+      const direct = duplications[String(key)];
+      if (direct && typeof direct === 'object') return direct;
+      const fallback = duplications['*'];
+      if (fallback && typeof fallback === 'object') return fallback;
+    }
+    return { duplications: [], files: {} };
+  }
 
   function ghRecordFor(number) {
     const key = String(number);
@@ -400,13 +430,17 @@ export async function startFakeSonar({
           return;
         }
         lastQualityStatus.set(String(query.pullRequest), status);
-        sendJson(res, 200, { projectStatus: { status } });
+        sendJson(res, 200, {
+          projectStatus: { status, conditions: conditionsFor(query.pullRequest) },
+        });
         return;
       }
       const branch = query.branch;
       if (!branchScripts.has(branch)) {
         if (fallbackStatus) {
-          sendJson(res, 200, { projectStatus: { status: fallbackStatus } });
+          sendJson(res, 200, {
+            projectStatus: { status: fallbackStatus, conditions: conditionsFor(query.pullRequest) },
+          });
           return;
         }
         sendJson(res, 404, { errors: [{ msg: 'Component not found' }] });
@@ -415,14 +449,40 @@ export async function startFakeSonar({
       const statuses = branchScripts.get(branch);
       if (statuses.length === 0) {
         if (fallbackStatus) {
-          sendJson(res, 200, { projectStatus: { status: fallbackStatus } });
+          sendJson(res, 200, {
+            projectStatus: { status: fallbackStatus, conditions: conditionsFor(query.pullRequest) },
+          });
           return;
         }
         sendJson(res, 404, { errors: [{ msg: 'Component not found' }] });
         return;
       }
       const status = nextFromSequence(statuses);
-      sendJson(res, 200, { projectStatus: { status: status ?? 'NONE' } });
+      sendJson(res, 200, {
+        projectStatus: { status: status ?? 'NONE', conditions: conditionsFor(query.pullRequest) },
+      });
+      return;
+    }
+
+    if (req.method === 'GET' && urlObj.pathname === '/api/measures/component_tree') {
+      const auth = req.headers.authorization;
+      if (typeof auth !== 'string' || !/^(?:Basic|Bearer)\s+\S+/i.test(auth)) {
+        sendJson(res, 401, { errors: [{ msg: 'Unauthorized' }] });
+        return;
+      }
+      sendJson(res, 200, {
+        components: Array.isArray(componentTree) ? componentTree : [],
+      });
+      return;
+    }
+
+    if (req.method === 'GET' && urlObj.pathname === '/api/duplications/show') {
+      const auth = req.headers.authorization;
+      if (typeof auth !== 'string' || !/^(?:Basic|Bearer)\s+\S+/i.test(auth)) {
+        sendJson(res, 401, { errors: [{ msg: 'Unauthorized' }] });
+        return;
+      }
+      sendJson(res, 200, duplicationsFor(query.key));
       return;
     }
 
