@@ -25,3 +25,4 @@ sess_0498f8596364d064 | fix false fixed verdicts (range options, prose before fe
 | Sonar fixes (34 SonarQube issues on main) | sess_c87bc3eb9f443146 | completed; full suite 160/160 run by director |
 | CI workflow + root-safe test skip | sess_ca6d1497e984be19 | completed (tests run by director) |
 | sess_a8bbb8a6dcbb8f3f | Gatekeeper: Sonar retry prompt carries failing gate conditions and duplicated blocks; crash-safe give-up close; replay cleanup [--dry-run] | completed; full suite 165/165 and drill run by director |
+| sess_e204b84316d1870c | Sonar gate on main: `npm ci --ignore-scripts` (S6505), .sonarcloud.properties excludes generated runs/ output | completed ($0.005) |
