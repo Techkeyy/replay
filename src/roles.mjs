@@ -263,6 +263,7 @@ function fallbackSummary(ctx, n, role) {
       n,
       status: triage.status ?? record.stages?.triager?.status ?? 'skipped',
       testDir: triage.testDir ?? null,
+      ...(triage.testDigest ? { testDigest: triage.testDigest } : {}),
       ...(triage.reason ? { reason: triage.reason } : {}),
     };
   }
@@ -453,6 +454,7 @@ async function runTriager(n, ctx) {
     status: result.status,
     testDir: result.testDir ?? null,
   };
+  if (result.testDigest) summary.testDigest = result.testDigest;
   if (result.reason !== undefined) summary.reason = result.reason;
   if (result.branch !== undefined) summary.branch = result.branch;
   return saveSummary(ctx, n, 'triager', summary);
@@ -599,6 +601,7 @@ async function runGatekeeperRole(n, ctx) {
       worktree: triage.worktree,
       testDir: triage.testDir,
       branch: triage.branch,
+      ...(triage.testDigest ? { testDigest: triage.testDigest } : {}),
     },
     fixerResult,
     input,

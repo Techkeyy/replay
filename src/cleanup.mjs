@@ -10,7 +10,7 @@ async function runGh({ config, args, run, cwd }) {
       ? config.ghCmd
       : resolveCommand(config.gh || 'gh');
   const prefix = Array.isArray(ghCmd.prefixArgs) ? ghCmd.prefixArgs : [];
-  return run(ghCmd.cmd, [...prefix, ...args], { cwd, timeoutMs: 60000 });
+  return run(ghCmd.cmd, [...prefix, ...args], { cwd, timeoutMs: 60000, env: process.env });
 }
 
 function ghDetail(result) {

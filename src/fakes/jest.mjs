@@ -9,6 +9,11 @@ const args = process.argv.slice(2);
 const update = args.includes('-u') || args.includes('--updateSnapshot');
 const paths = args.filter((arg) => !arg.startsWith('-'));
 const cwd = process.cwd();
+const callLog = process.env.FAKE_JEST_CALL_LOG;
+if (typeof callLog === 'string' && callLog.trim() !== '') {
+  fs.mkdirSync(path.dirname(callLog), { recursive: true });
+  fs.appendFileSync(callLog, `${process.argv.slice(2).join(' ')}\n`, 'utf8');
+}
 
 function snapshotLayout(inputName, inputText, outputText) {
   return [
@@ -87,7 +92,7 @@ let familyFailPrinted = false;
 for (const rel of paths) {
   const base = path.basename(path.normalize(rel));
   if (base.startsWith('replay-')) {
-    if (!fs.existsSync(path.join(cwd, '.fixed'))) {
+    if (!fs.existsSync(path.join(cwd, 'src', '.fixed'))) {
       let end = rel.length;
       while (end > 0 && rel[end - 1] === '/') end -= 1;
       failedPaths.push(`${rel.slice(0, end)}/format.test.js`);

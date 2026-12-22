@@ -153,3 +153,60 @@ export function parseMarkerName(line, marker) {
   }
   return segment.slice(start, end);
 }
+
+/**
+ * Wrap text in a Markdown code fence longer than any backtick run in it.
+ * @param {string} text
+ * @param {string} [language]
+ * @returns {string}
+ */
+export function codeFence(text, language) {
+  const value = String(text ?? '');
+  let longest = 0;
+  let run = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    if (value[i] === '`') {
+      run += 1;
+      if (run > longest) longest = run;
+    } else {
+      run = 0;
+    }
+  }
+  const fence = '`'.repeat(Math.max(3, longest + 1));
+  const lang =
+    typeof language === 'string' && /^[a-z0-9-]+$/i.test(language) ? language : 'text';
+  return `${fence}${lang}\n${value}\n${fence}`;
+}
+
+const ZERO_WIDTH_SPACE = '\u200B';
+const GITHUB_ISSUE_URL_RE =
+  /github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/(issues|pull)\/(\d+)/gi;
+
+/**
+ * Make issue text safe for a PR title or commit message: strip control
+ * characters, newlines and backticks, defuse mentions and issue references,
+ * break GitHub issue/PR URLs and cap the length at 200 characters.
+ * @param {string} text
+ * @returns {string}
+ */
+export function sanitizeTitle(text) {
+  const source = String(text ?? '');
+  let cleaned = '';
+  for (const ch of source) {
+    const code = ch.codePointAt(0);
+    if (ch === '`') continue;
+    if (code === 0x2028 || code === 0x2029) continue;
+    if (code < 0x20 || code === 0x7f || (code >= 0x80 && code <= 0x9f)) continue;
+    cleaned += ch;
+  }
+  cleaned = cleaned.replace(
+    GITHUB_ISSUE_URL_RE,
+    (_match, owner, repo, kind, number) =>
+      `github.com/${ZERO_WIDTH_SPACE}${owner}/${ZERO_WIDTH_SPACE}${repo}/${ZERO_WIDTH_SPACE}${kind}/${ZERO_WIDTH_SPACE}${number}`,
+  );
+  let out = '';
+  for (const ch of cleaned) {
+    out += ch === '@' || ch === '#' ? `${ch}${ZERO_WIDTH_SPACE}` : ch;
+  }
+  return out.slice(0, 200);
+}

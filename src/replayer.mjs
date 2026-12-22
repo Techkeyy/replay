@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
-import { parseIssue } from './playground.mjs';
+import { parseIssue, sanitizeOptions } from './playground.mjs';
+import { childEnv } from './proc.mjs';
 import { applyReporterVersionRule, computeVerdict, normalize } from './verdict.mjs';
 import { loadPrettierVersion } from './versions.mjs';
 
@@ -24,20 +25,20 @@ export function kebabCase(name) {
 }
 
 function buildModuleOptions(options) {
-  const opts = options && typeof options === 'object' ? { ...options } : {};
+  const opts = sanitizeOptions(options);
   if (!opts.parser) {
-    opts.filepath = opts.filepath || 'file.js';
+    opts.filepath = 'file.js';
   }
   return opts;
 }
 
 export function buildCliArgs(options) {
-  const opts = options && typeof options === 'object' ? options : {};
+  const opts = sanitizeOptions(options);
   const args = [];
   if (opts.parser !== undefined && opts.parser !== null && opts.parser !== '') {
     args.push('--parser', String(opts.parser));
   } else {
-    args.push('--stdin-filepath', opts.filepath ? String(opts.filepath) : 'file.js');
+    args.push('--stdin-filepath', 'file.js');
   }
   for (const [key, value] of Object.entries(opts)) {
     if (key === 'parser' || key === 'filepath') continue;
@@ -59,11 +60,9 @@ export function buildCliArgs(options) {
 }
 
 function explicitNodeEnv() {
-  const env = {};
-  for (const [key, value] of Object.entries(process.env)) {
-    if (value === undefined) continue;
-    if (key.toUpperCase() === 'PATH') continue;
-    env[key] = value;
+  const env = childEnv();
+  for (const key of Object.keys(env)) {
+    if (key.toUpperCase() === 'PATH') delete env[key];
   }
   return env;
 }

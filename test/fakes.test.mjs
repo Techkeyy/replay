@@ -69,7 +69,7 @@ test('loadConfig exposes ghCmd, tirionCmd and npmCmd with JS entry point wrappin
   assert.deepEqual(custom.npmCmd, { cmd: process.execPath, prefixArgs: ['/tools/npm.js'] });
 });
 
-test('buildFakeWorld produces a still-broken issue and a fork bin that prints Expected after .fixed', async (t) => {
+test('buildFakeWorld produces a still-broken issue and a fork bin that prints Expected after src/.fixed', async (t) => {
   const dir = makeTmp(t);
   const world = buildFakeWorld(dir, { issues: 2 });
   assert.ok(fs.existsSync(world.forkDir));
@@ -115,7 +115,8 @@ test('buildFakeWorld produces a still-broken issue and a fork bin that prints Ex
   const before = await replay({ state: parsed.state, prettierPath: binPath });
   assert.equal(before.error, null);
   assert.equal(normalize(before.output), normalize(parsed.output));
-  fs.writeFileSync(path.join(wt, '.fixed'), 'fixed\n');
+  fs.mkdirSync(path.join(wt, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(wt, 'src', '.fixed'), 'fixed\n');
   const after = await replay({ state: parsed.state, prettierPath: binPath });
   assert.equal(after.error, null);
   assert.equal(normalize(after.output), normalize(parsed.expected));
@@ -255,7 +256,7 @@ test('fake gh handles draft PRs, list state, edit, ready, close, numbers and ref
   }
 });
 
-test('fake jest scaffolds snapshots and checks replay-/.fixed and family modes', (t) => {
+test('fake jest scaffolds snapshots and checks replay- and src/.fixed in family modes', (t) => {
   const dir = makeTmp(t);
   const replayDir = path.join(dir, 'tests', 'format', 'js', 'replay-1');
   fs.mkdirSync(replayDir, { recursive: true });
@@ -282,7 +283,8 @@ test('fake jest scaffolds snapshots and checks replay-/.fixed and family modes',
   assert.ok(fail.stdout.includes('FAIL tests/format/js/replay-1/format.test.js'));
   assert.match(fail.stdout, /Tests:\s+1 failed, 0 passed, 1 total/);
 
-  fs.writeFileSync(path.join(dir, '.fixed'), 'fixed\n');
+  fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'src', '.fixed'), 'fixed\n');
   const pass = runNode(FAKE_JEST, ['tests/format/js/replay-1', '--maxWorkers=1'], { cwd: dir, env });
   assert.equal(pass.status, 0);
   assert.match(pass.stdout, /Tests:\s+1 passed, 1 total/);
@@ -329,7 +331,7 @@ test('fake tirion respects fix-at, wip, mode and resume echo', (t) => {
   assert.equal(json1.exit_classification, 'success');
   assert.equal(json1.usage.turn.estimated_usd_micros, 1000);
   assert.ok(fs.existsSync(path.join(work, 'src', 'fake-wip.txt')));
-  assert.equal(fs.existsSync(path.join(work, '.fixed')), false);
+  assert.equal(fs.existsSync(path.join(work, 'src', '.fixed')), false);
 
   const second = runNode(
     FAKE_TIRION,
@@ -340,7 +342,7 @@ test('fake tirion respects fix-at, wip, mode and resume echo', (t) => {
   const json2 = JSON.parse(second.stdout);
   assert.equal(json2.session_id, 'sess_keep');
   assert.ok(fs.existsSync(path.join(work, 'src', 'fake-fix.txt')));
-  assert.ok(fs.existsSync(path.join(work, '.fixed')));
+  assert.ok(fs.existsSync(path.join(work, 'src', '.fixed')));
 
   const fail = runNode(FAKE_TIRION, ['--prompt', 'p'], {
     cwd: work,

@@ -18,7 +18,62 @@ const HEADINGS = {
   input: new RegExp(`^${HEADING_PREFIX}input\\b`, 'i'),
 };
 
-const STRIPPED_OPTIONS = ['cursorOffset'];
+const ALLOWED_OPTION_NAMES = new Set([
+  'parser',
+  'arrowParens',
+  'bracketSameLine',
+  'jsxBracketSameLine',
+  'bracketSpacing',
+  'embeddedLanguageFormatting',
+  'endOfLine',
+  'experimentalOperatorPosition',
+  'experimentalTernaries',
+  'htmlWhitespaceSensitivity',
+  'insertPragma',
+  'checkIgnorePragma',
+  'requirePragma',
+  'jsxSingleQuote',
+  'objectWrap',
+  'printWidth',
+  'proseWrap',
+  'quoteProps',
+  'rangeStart',
+  'rangeEnd',
+  'semi',
+  'singleAttributePerLine',
+  'singleQuote',
+  'tabWidth',
+  'trailingComma',
+  'useTabs',
+  'vueIndentScriptAndStyle',
+]);
+
+const OPTION_STRING_VALUE_RE = /^[A-Za-z0-9][A-Za-z0-9-]{0,39}$/;
+const MAX_CONTENT_LENGTH = 200000;
+
+/**
+ * Copy only allowed Prettier option names with safe primitive values.
+ * Drops arrays, objects, null, non-finite numbers and arbitrary strings.
+ * @param {object} options
+ * @returns {object}
+ */
+export function sanitizeOptions(options) {
+  const result = {};
+  if (!options || typeof options !== 'object' || Array.isArray(options)) return result;
+  for (const key of Object.keys(options)) {
+    if (!Object.prototype.hasOwnProperty.call(options, key)) continue;
+    if (!ALLOWED_OPTION_NAMES.has(key)) continue;
+    const value = options[key];
+    if (typeof value === 'boolean') {
+      result[key] = value;
+    } else if (typeof value === 'number' && Number.isFinite(value)) {
+      result[key] = value;
+    } else if (typeof value === 'string' && OPTION_STRING_VALUE_RE.test(value)) {
+      result[key] = value;
+    }
+  }
+  return result;
+}
 
 /**
  * Find the first prettier playground URL in a string.
@@ -67,9 +122,9 @@ export function decodePlaygroundLink(text) {
 
   if (!json || typeof json !== 'object') return null;
   if (typeof json.content !== 'string' || json.content.length === 0) return null;
+  if (json.content.length > MAX_CONTENT_LENGTH) return null;
 
-  const options = json.options && typeof json.options === 'object' ? { ...json.options } : {};
-  for (const key of STRIPPED_OPTIONS) delete options[key];
+  const options = sanitizeOptions(json.options);
 
   const rangeStart = options.rangeStart;
   const rangeEnd = options.rangeEnd;

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { run } from './proc.mjs';
+import { childEnv, run } from './proc.mjs';
 import { lastTestsSummary, parseMarkerName, summaryCount } from './text.mjs';
 
 const ANSI_RE = /\u001B\[[0-?]*[ -/]*[@-~]/g;
@@ -63,7 +63,7 @@ export async function runJest({ cwd, paths = [], workers, update = false, config
   }
 
   const timeoutMs = (config?.jestTimeoutSec || 2400) * 1000;
-  const result = await run(cmd, args, { cwd, timeoutMs });
+  const result = await run(cmd, args, { cwd, timeoutMs, env: childEnv() });
   const combined = `${result.stdout || ''}\n${result.stderr || ''}`;
   const clean = stripAnsi(combined).replace(/\r\n?/g, '\n');
   const tests = parseTestsSummary(clean);

@@ -2,6 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { writeFileAtomicSync } from './atomic.mjs';
 import { formatSonarIssue } from './sonar-issues.mjs';
+import { nightFacts, handoverIntro } from './night-facts.mjs';
+import { renderReportHtml } from './report-html.mjs';
+import { codeFence } from './text.mjs';
 
 const ISSUE_BASE_URL = 'https://github.com/prettier/prettier/issues/';
 const RECENT_ISSUE_LIMIT = 25;
@@ -377,7 +380,7 @@ export function templateIntro(counts) {
     return Number.isFinite(value) ? value : 0;
   };
   return [
-    `Replay checked ${num('replayed')} issues overnight.`,
+    `Replay has checked ${num('replayed')} issues.`,
     `${num('stillBroken')} are still broken, ${num('unclear')} are unclear, and ${num('fixedSinceReported')} are fixed since they were reported.`,
     `Tirion attempted ${num('fixesAttempted')} fixes; ${num('passedAllGates')} cleared every gate and ${num('prsOpened')} pull requests are open on the fork.`,
   ].join(' ');
@@ -439,11 +442,6 @@ function truncateBlock(value) {
   return text;
 }
 
-function codeFence(text) {
-  const longest = (String(text).match(/`+/g) || []).reduce((max, run) => Math.max(max, run.length), 0);
-  const fence = '`'.repeat(Math.max(3, longest + 1));
-  return `${fence}text\n${text}\n${fence}`;
-}
 
 function branchOf(record) {
   const n = numberOf(record);
@@ -534,8 +532,9 @@ function mdPrLink(record) {
   return url === null ? null : `[PR](${url})`;
 }
 
-function mdEvidence(record) {
-  const parts = [mdIssueLink(record), mdPlaygroundLink(record)];
+function mdEvidence(record, includePlayground = false) {
+  const parts = [mdIssueLink(record)];
+  if (includePlayground) parts.push(mdPlaygroundLink(record));
   const pr = mdPrLink(record);
   if (pr) parts.push(pr);
   return parts.join(' · ');
@@ -605,20 +604,13 @@ function escText(value) {
   return escapeHtml(value);
 }
 
-function htmlPlaygroundLink(record) {
-  const link = playgroundLinkOf(record);
-  return link === null
-    ? escText('no playground link')
-    : `<a href="${escapeHtml(link)}">playground</a>`;
-}
-
 function htmlPrLink(record) {
   const url = prUrlOf(record);
   return url === null ? null : `<a href="${escapeHtml(url)}">PR</a>`;
 }
 
 function htmlEvidence(record) {
-  const parts = [htmlIssueLink(record), htmlPlaygroundLink(record)];
+  const parts = [htmlIssueLink(record)];
   const pr = htmlPrLink(record);
   if (pr) parts.push(pr);
   return parts.join(' · ');
@@ -638,14 +630,239 @@ function htmlList(items, emptyText) {
   return `      <ul>\n${items.map((item) => `        <li>${item}</li>`).join('\n')}\n      </ul>`;
 }
 
+function readReviewFile(runsDir, night) {
+  const filePath = path.join(runsDir || 'runs', String(night ?? ''), 'review.json');
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function patchSetFor(runsDir, night) {
+  const patchDir = path.join(runsDir || 'runs', String(night ?? ''), 'patches');
+  try {
+    return new Set(
+      fs
+        .readdirSync(patchDir)
+        .filter((name) => name.endsWith('.patch'))
+        .map((name) => name.slice(0, -'.patch'.length)),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+function resolveHasPatch(params = {}) {
+  if (typeof params.hasPatch === 'function') return params.hasPatch;
+  if (params.patchFiles instanceof Set) {
+    return (n) => params.patchFiles.has(String(n));
+  }
+  if (Array.isArray(params.patchFiles)) {
+    const set = new Set(params.patchFiles.map(String));
+    return (n) => set.has(String(n));
+  }
+  if (params.runsDir && params.night) {
+    const set = patchSetFor(params.runsDir, params.night);
+    return (n) => set.has(String(n));
+  }
+  return () => false;
+}
+
+function buildWhatWentWrongLines(facts) {
+  const lines = [];
+  for (const restart of facts.restartDetails || []) {
+    const killed = restart.time || '??:??';
+    const resumedAt = restart.resumedTime || restart.time || '??:??';
+    if (restart.n !== null && restart.n !== undefined) {
+      const where = restart.next ? ` at the ${restart.next}` : '';
+      lines.push(`${killed} the process was killed. ${resumedAt} it resumed #${restart.n}${where}.`);
+    } else {
+      lines.push(`${killed} the process was killed. ${resumedAt} it resumed.`);
+    }
+  }
+  if ((facts.restartDetails || []).length === 0) {
+    for (const crash of facts.crashEvents || []) {
+      lines.push(`${crash.time || '??:??'} the process was killed.`);
+    }
+  }
+  for (const timeout of facts.sonarTimeouts || []) {
+    lines.push(`${timeout.time || '??:??'} SonarQube timed out on #${timeout.n}.`);
+  }
+  for (const error of facts.issueErrors || []) {
+    const prefix = error.time ? `${error.time} ` : '';
+    const message = error.message || `issue-error #${error.n ?? '?'}`;
+    lines.push(`${prefix}${message}`);
+  }
+  if (lines.length === 0) {
+    lines.push('Nothing crashed, timed out or threw an error. Suspicious.');
+  }
+  return lines;
+}
+
+function buildShortLimits(records, params) {
+  const journal = journalStatusFrom(params);
+  const limits = [
+    "Verdicts are replays of the playground state on the latest Prettier release; fixed issues are also checked on the reporter's version.",
+    'Items not checked are not counted as fixed or broken.',
+    'SonarQube results cover only pull requests on the fork and read not-configured when no token is set.',
+    'Pull requests go only to the fork; nothing is opened or commented on upstream.',
+    `Issues skipped because of labels or unsupported parsers: ${countSkippedByLabelOrParser(records)}.`,
+  ];
+  if (journal !== null) limits.push(`Omega tool journal status: ${journal}.`);
+  else {
+    limits.push(
+      'Omega tool journal status: not reported (the ledger and idempotency keys are the durable record).',
+    );
+  }
+  return limits;
+}
+
+function buildShortReportModel(params = {}) {
+  const night = params.night ?? 'unknown night';
+  const records = sortedRecords(params.records);
+  const events = cleanEvents(params.events);
+  const facts = nightFacts({ events, records, review: params.review });
+  const hasPatch = resolveHasPatch(params);
+  const costText = Number.isFinite(facts.costUsd) ? facts.costUsd.toFixed(2) : '0.00';
+  const stats = [
+    { label: 'Hours on shift', value: facts.hours.toFixed(1) },
+    { label: 'Fixes tried', value: String(facts.tried) },
+    { label: 'Thrown away', value: String(facts.thrownAway) },
+    { label: 'Left standing', value: String(facts.standing) },
+    { label: 'Sent back by SonarQube', value: String(facts.sonarSentBack) },
+    { label: 'Restarts survived', value: String(facts.restarts) },
+    { label: 'Tirion cost', value: `$${costText}` },
+  ];
+  return {
+    night,
+    facts,
+    intro: handoverIntro(facts),
+    stats,
+    bestCatch: facts.turnedAroundIssues,
+    needsYou: facts.needsYou,
+    needsYouHeading: `Needs you: ${facts.standing} ${facts.standing === 1 ? 'pull request' : 'pull requests'}`,
+    withdrawn: facts.withdrawnIssues,
+    thrownAway: facts.thrownAwayIssues.map((item) => ({
+      ...item,
+      patchUrl: hasPatch(item.n) ? `patches/${item.n}.patch` : null,
+    })),
+    whatWentWrong: buildWhatWentWrongLines(facts),
+    fixed: facts.fixedIssues,
+    pileSummary: `${facts.pile.stillBroken} still broken, ${facts.pile.unclear} unclear, ${facts.pile.notReplayable} not replayable.`,
+    limits: buildShortLimits(records, params),
+    fullReport: FULL_REPORT_FILENAME,
+  };
+}
+
+function renderShortMarkdown(params = {}) {
+  const model = buildShortReportModel(params);
+  const lines = [];
+  lines.push(`# Night shift handover, ${model.night}`);
+  lines.push('');
+  lines.push(model.intro);
+  lines.push('');
+  lines.push('## Numbers');
+  lines.push('');
+  lines.push('| Item | Value |');
+  lines.push('| --- | ---: |');
+  for (const stat of model.stats) {
+    lines.push(`| ${mdCell(stat.label)} | ${mdCell(stat.value)} |`);
+  }
+  lines.push('');
+  lines.push('## Best catch');
+  lines.push('');
+  if (model.bestCatch.length === 0) {
+    lines.push('None tonight.');
+  } else {
+    for (const item of model.bestCatch) {
+      const issue = `[#${item.n}](${item.issueUrl})`;
+      const title = item.title ? ` — ${mdCell(item.title)}` : '';
+      const pr = item.prUrl ? ` · [PR](${item.prUrl})` : '';
+      const rule = item.sonarRule ? ` · SonarQube rule \`${item.sonarRule}\`` : '';
+      lines.push(
+        `- ${issue}${title}${pr} — SonarQube rejected the first fix, Tirion rewrote it, all gates passed${rule}.`,
+      );
+    }
+  }
+  lines.push('');
+  lines.push(`## ${model.needsYouHeading}`);
+  lines.push('');
+  if (model.needsYou.length === 0) {
+    lines.push('Nothing needs you.');
+  } else {
+    lines.push('| Issue | Tests passed | SonarQube | PR |');
+    lines.push('| --- | ---: | --- | --- |');
+    for (const item of model.needsYou) {
+      const issue = `[#${item.n}](${item.issueUrl}) — ${mdCell(item.title)}`;
+      const pr = item.prUrl ? `[PR](${item.prUrl})` : 'none';
+      lines.push(
+        `| ${issue} | ${mdCell(item.testsText)} | ${mdCell(item.sonar)} | ${pr} |`,
+      );
+    }
+  }
+  lines.push('');
+  if (model.withdrawn.length > 0) {
+    lines.push('## Passed, then pulled by a human');
+    lines.push('');
+    for (const item of model.withdrawn) {
+      lines.push(
+        `- [#${item.n}](${item.issueUrl}) — ${mdCell(item.title)} — ${mdCell(item.reason)}`,
+      );
+    }
+    lines.push('');
+  }
+  lines.push('## Thrown away');
+  lines.push('');
+  if (model.thrownAway.length === 0) {
+    lines.push('Nothing was thrown away tonight.');
+  } else {
+    lines.push('| Issue | Why | Patch |');
+    lines.push('| --- | --- | --- |');
+    for (const item of model.thrownAway) {
+      const issue = `[#${item.n}](${item.issueUrl}) — ${mdCell(item.title)}`;
+      const patch = item.patchUrl
+        ? `[${item.patchUrl}](${item.patchUrl})`
+        : '—';
+      lines.push(`| ${issue} | ${mdCell(item.reason)} | ${patch} |`);
+    }
+  }
+  lines.push('');
+  lines.push('## What went wrong');
+  lines.push('');
+  for (const line of model.whatWentWrong) lines.push(`- ${mdCell(line)}`);
+  lines.push('');
+  lines.push('## Already fixed, safe to close');
+  lines.push('');
+  if (model.fixed.length === 0) {
+    lines.push('None.');
+  } else {
+    for (const item of model.fixed) {
+      lines.push(`- [#${item.n}](${item.issueUrl}) — ${mdCell(item.title)}`);
+    }
+  }
+  lines.push('');
+  lines.push('## Still in the pile');
+  lines.push('');
+  lines.push(`${model.pileSummary} Full details: [${model.fullReport}](${model.fullReport}).`);
+  lines.push('');
+  lines.push('## Honest limits');
+  lines.push('');
+  for (const limit of model.limits) lines.push(`- ${mdCell(limit)}`);
+  lines.push('');
+  return lines.join('\n');
+}
+
 /**
  * Render the morning report as Markdown.
  * @param {object} params
  * @returns {string}
  */
 export function renderMarkdown(params = {}) {
-  const { night, records, events, intro, ...rest } = params;
   const full = params.full === true || params.fullReport === true;
+  if (!full) return renderShortMarkdown(params);
+  const { night, records, events, intro, ...rest } = params;
   const list = sortedRecords(records);
   const counts = params.counts && typeof params.counts === 'object' ? params.counts : computeCounts(list);
   const c = counts;
@@ -689,7 +906,7 @@ export function renderMarkdown(params = {}) {
   lines.push('');
   if (!full) {
     lines.push(
-      `Complete details: [${FULL_REPORT_FILENAME}](${FULL_REPORT_FILENAME}) (${pluralEntries(totalOmitted)} omitted from this short report).`,
+      `Complete details, including playground links and expected/actual output: [${FULL_REPORT_FILENAME}](${FULL_REPORT_FILENAME}) (${pluralEntries(totalOmitted)} omitted from this short report).`,
     );
     lines.push('');
   }
@@ -710,7 +927,7 @@ export function renderMarkdown(params = {}) {
           : 'unknown';
       const sonar = gk.gateC && gk.gateC.status ? gk.gateC.status : 'unknown';
       lines.push(
-        `- ${mdEvidence(record)} — ${titleOf(record)} — tests ${testsText}; SonarQube ${sonar}`,
+        `- ${mdEvidence(record, full)} — ${titleOf(record)} — tests ${testsText}; SonarQube ${sonar}`,
       );
     }
   }
@@ -722,7 +939,7 @@ export function renderMarkdown(params = {}) {
   } else {
     for (const record of heldRecords) {
       lines.push(
-        `- ${mdEvidence(record)} — ${titleOf(record)} — fix is on branch ${branchOf(record)} in the fork, not pushed: SonarQube not configured`,
+        `- ${mdEvidence(record, full)} — ${titleOf(record)} — fix is on branch ${branchOf(record)} in the fork, not pushed: SonarQube not configured`,
       );
     }
   }
@@ -741,7 +958,7 @@ export function renderMarkdown(params = {}) {
         : attemptsOf(record).length;
       const reason = typeof gk.reason === 'string' && gk.reason.trim() !== '' ? gk.reason : record.reason ?? 'unknown reason';
       lines.push(
-        `- ${mdEvidence(record)} — ${titleOf(record)} — attempts used: ${attemptCount}; failing gate: ${failingGateOf(record)}; reason: ${reason}`,
+        `- ${mdEvidence(record, full)} — ${titleOf(record)} — attempts used: ${attemptCount}; failing gate: ${failingGateOf(record)}; reason: ${reason}`,
       );
     }
   }
@@ -751,7 +968,7 @@ export function renderMarkdown(params = {}) {
     lines.push('## Sonar issues on this PR');
     lines.push('');
     for (const record of sonarRecords) {
-      lines.push(`**${mdEvidence(record)} — ${titleOf(record)}**`);
+      lines.push(`**${mdEvidence(record, full)} — ${titleOf(record)}**`);
       lines.push('');
       for (const issue of sonarIssuesOf(record)) {
         lines.push(`- ${formatSonarIssue(issue)}`);
@@ -780,7 +997,7 @@ export function renderMarkdown(params = {}) {
   } else {
     for (const record of fixedView.records) {
       lines.push(
-        `- ${mdEvidence(record)} — ${titleOf(record)} — broken on ${brokenOnOf(record)}, fine on ${fineOnOf(record)}`,
+        `- ${mdEvidence(record, full)} — ${titleOf(record)} — broken on ${brokenOnOf(record)}, fine on ${fineOnOf(record)}`,
       );
     }
     if (!full && fixedView.omitted > 0) {
@@ -796,6 +1013,16 @@ export function renderMarkdown(params = {}) {
   lines.push('');
   if (stillAll.length === 0) {
     lines.push('No still-broken issues tonight.');
+  } else if (!full) {
+    for (const record of stillView.records) {
+      lines.push(`- ${mdIssueLink(record)} — ${titleOf(record)}`);
+    }
+    if (stillView.omitted > 0) {
+      lines.push('');
+      lines.push(
+        `_${pluralEntries(stillView.omitted)} omitted; see [${FULL_REPORT_FILENAME}](${FULL_REPORT_FILENAME})._`,
+      );
+    }
   } else {
     lines.push('| Issue | Playground | Triage | Fix | Outcome |');
     lines.push('| --- | --- | --- | --- | --- |');
@@ -808,7 +1035,7 @@ export function renderMarkdown(params = {}) {
       lines.push('');
       lines.push(`### ${mdIssueLink(record)} — ${titleOf(record)}`);
       lines.push('');
-      lines.push(`- Evidence: ${mdEvidence(record)}`);
+      lines.push(`- Evidence: ${mdEvidence(record, true)}`);
       lines.push(
         `- Pipeline: triage test ${triageState(record)}; fix ${fixState(record)}; outcome ${outcomeState(record)}`,
       );
@@ -824,12 +1051,6 @@ export function renderMarkdown(params = {}) {
       lines.push('Actual (latest release prints):');
       lines.push('');
       lines.push(codeFence(truncateBlock(record.replayOutput ?? '')));
-    }
-    if (!full && stillView.omitted > 0) {
-      lines.push('');
-      lines.push(
-        `_${pluralEntries(stillView.omitted)} omitted; see [${FULL_REPORT_FILENAME}](${FULL_REPORT_FILENAME})._`,
-      );
     }
   }
   lines.push('');
@@ -872,265 +1093,8 @@ export function renderFullMarkdown(params = {}) {
  * @returns {string}
  */
 export function renderHtml(params = {}) {
-  const { night, records, events, intro, ...rest } = params;
-  const list = sortedRecords(records);
-  const counts = params.counts && typeof params.counts === 'object' ? params.counts : computeCounts(list);
-  const c = counts;
-  const evs = cleanEvents(events);
-  const introText = introTextFrom(intro, c);
-  const latestVersion = latestPrettierVersion(list);
-  const journal = journalStatusFrom(rest);
-  const out = [];
-  const fixedAll = list.filter((record) => statusOf(record) === 'fixed');
-  const fixedView = capRecentRecords(fixedAll, { always: wasFixAttempted });
-  const stillAll = list.filter((record) => statusOf(record) === 'still-broken');
-  const stillView = capRecentRecords(stillAll, { always: wasFixAttempted });
-  const totalOmitted = fixedView.omitted + stillView.omitted;
-  const sonarRecords = list.filter((record) => sonarIssuesOf(record).length > 0);
-
-  out.push('<!DOCTYPE html>');
-  out.push('<html lang="en">');
-  out.push('<head>');
-  out.push('<meta charset="utf-8">');
-  out.push('<meta name="viewport" content="width=device-width, initial-scale=1">');
-  out.push(`<title>Morning report — ${escText(night ?? 'unknown night')}</title>`);
-  out.push('<style>');
-  out.push(
-    [
-      '* { box-sizing: border-box; }',
-      'body { margin: 0; padding: 24px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.45; color: #1f2328; background: #ffffff; }',
-      'main { max-width: 1100px; margin: 0 auto; }',
-      'h1 { font-size: 1.7rem; margin: 0 0 12px; }',
-      'h2 { font-size: 1.35rem; margin: 32px 0 10px; border-bottom: 1px solid #d0d7de; padding-bottom: 6px; }',
-      'h3 { font-size: 1.05rem; margin: 20px 0 8px; }',
-      'h4 { font-size: 0.95rem; margin: 14px 0 6px; }',
-      'table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; }',
-      'th, td { border: 1px solid #d0d7de; padding: 6px 10px; text-align: left; vertical-align: top; }',
-      'th { background: #f6f8fa; }',
-      'a { color: #0969da; }',
-      'pre { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 10px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }',
-      '.muted { color: #57606a; }',
-      '.warning { color: #9a6700; font-weight: 600; }',
-      'ul { padding-left: 20px; }',
-      'article.issue { margin: 18px 0; padding-top: 10px; border-top: 1px solid #eaeef2; }',
-    ].join('\n'),
-  );
-  out.push('</style>');
-  out.push('</head>');
-  out.push('<body>');
-  out.push('<main>');
-  out.push(`<h1>Morning report — ${escText(night ?? 'unknown night')}</h1>`);
-
-  out.push('<section id="good-morning">');
-  out.push('<h2>Good morning</h2>');
-  out.push(htmlIntro(introText));
-  out.push(`<p class="muted">Night: ${escText(night ?? 'unknown')}</p>`);
-  out.push(`<p class="muted">Latest Prettier version: ${escText(latestVersion)}</p>`);
-  out.push('</section>');
-
-  out.push('<section id="counts">');
-  out.push('<h2>Counts</h2>');
-  out.push('<table>');
-  out.push('<thead><tr><th>Item</th><th>Count</th></tr></thead>');
-  out.push('<tbody>');
-  for (const [label, value] of countRows(c)) {
-    out.push(`<tr><td>${escText(label)}</td><td>${escText(cleanCount(value))}</td></tr>`);
-  }
-  out.push('</tbody>');
-  out.push('</table>');
-  out.push(
-    `<p class="muted">Tirion attempts: ${escText(cleanCount(c.tirionAttempts))}; cost: $${escText(formatUsd(c.tirionCostUsd))}.</p>`,
-  );
-  out.push(
-    `<p class="muted">Complete details: <a href="${FULL_REPORT_FILENAME}">${FULL_REPORT_FILENAME}</a> (${escText(pluralEntries(totalOmitted))} omitted from this short report).</p>`,
-  );
-  out.push('</section>');
-
-  out.push('<section id="needs-you">');
-  out.push('<h2>Needs you</h2>');
-  out.push('<h3>Pull requests opened</h3>');
-  const prRecords = list.filter((record) => prUrlOf(record) !== null);
-  out.push(
-    htmlList(
-      prRecords.map((record) => {
-        const gk = gatekeeperOf(record) || {};
-        const tests = gk.gateB && gk.gateB.tests ? gk.gateB.tests : {};
-        const testsText =
-          Number.isFinite(Number(tests.passed)) && Number.isFinite(Number(tests.total))
-            ? `${tests.passed}/${tests.total}`
-            : 'unknown';
-        const sonar = gk.gateC && gk.gateC.status ? gk.gateC.status : 'unknown';
-        return `${htmlEvidence(record)} — ${escText(titleOf(record))} — tests ${escText(testsText)}; SonarQube ${escText(sonar)}`;
-      }),
-      'none',
-    ),
-  );
-  out.push('<h3>Held fixes</h3>');
-  const heldRecords = list.filter(isHeld);
-  out.push(
-    htmlList(
-      heldRecords.map(
-        (record) =>
-          `${htmlEvidence(record)} — ${escText(titleOf(record))} — fix is on branch ${escText(branchOf(record))} in the fork, not pushed: SonarQube not configured`,
-      ),
-      'none',
-    ),
-  );
-  out.push('</section>');
-
-  out.push('<section id="thrown-away">');
-  out.push('<h2>Fixes thrown away and why</h2>');
-  const gaveUpRecords = list.filter(isGaveUp);
-  out.push(
-    htmlList(
-      gaveUpRecords.map((record) => {
-        const gk = gatekeeperOf(record) || {};
-        const attemptCount = Number.isFinite(Number(gk.attempts))
-          ? Number(gk.attempts)
-          : attemptsOf(record).length;
-        const reason =
-          typeof gk.reason === 'string' && gk.reason.trim() !== ''
-            ? gk.reason
-            : record.reason ?? 'unknown reason';
-        return `${htmlEvidence(record)} — ${escText(titleOf(record))} — attempts used: ${escText(attemptCount)}; failing gate: ${escText(failingGateOf(record))}; reason: ${escText(reason)}`;
-      }),
-      'No fixes were thrown away tonight.',
-    ),
-  );
-  out.push('</section>');
-
-  if (sonarRecords.length > 0) {
-    out.push('<section id="sonar-issues">');
-    out.push('<h2>Sonar issues on this PR</h2>');
-    for (const record of sonarRecords) {
-      out.push(`<h3>${htmlEvidence(record)} — ${escText(titleOf(record))}</h3>`);
-      out.push(
-        htmlList(
-          sonarIssuesOf(record).map((issue) => escText(formatSonarIssue(issue))),
-          'none',
-        ),
-      );
-    }
-    out.push('</section>');
-  }
-
-  out.push('<section id="crashes">');
-  out.push('<h2>Crashes and resumes</h2>');
-  const crashEvents = crashEventsOf(evs);
-  if (crashEvents.length === 0) {
-    out.push('<p>no crashes or resumes tonight</p>');
-  } else {
-    out.push(
-      htmlList(
-        crashEvents.map((event) => {
-          const msg = eventMessage(event);
-          return `${escText(eventTime(event))} — ${escText(event.event)}${msg ? `: ${escText(msg)}` : ''}`;
-        }),
-        'no crashes or resumes tonight',
-      ),
-    );
-  }
-  out.push('</section>');
-
-  out.push('<section id="fixed-since-reported">');
-  out.push('<h2>Fixed since reported</h2>');
-  out.push(
-    htmlList(
-      fixedView.records.map(
-        (record) =>
-          `${htmlEvidence(record)} — ${escText(titleOf(record))} — broken on ${escText(brokenOnOf(record))}, fine on ${escText(fineOnOf(record))}`,
-      ),
-      'none',
-    ),
-  );
-  if (fixedView.omitted > 0) {
-    out.push(
-      `<p class="muted">${escText(pluralEntries(fixedView.omitted))} omitted; see <a href="${FULL_REPORT_FILENAME}">${FULL_REPORT_FILENAME}</a>.</p>`,
-    );
-  }
-  out.push('</section>');
-
-  out.push('<section id="still-broken">');
-  out.push('<h2>Still broken</h2>');
-  if (stillAll.length === 0) {
-    out.push('<p>No still-broken issues tonight.</p>');
-  } else {
-    out.push('<table>');
-    out.push(
-      '<thead><tr><th>Issue</th><th>Playground</th><th>Triage</th><th>Fix</th><th>Outcome</th></tr></thead>',
-    );
-    out.push('<tbody>');
-    for (const record of stillView.records) {
-      out.push(
-        `<tr><td>${htmlIssueLink(record)}</td><td>${htmlPlaygroundLink(record)}</td><td>${escText(triageState(record))}</td><td>${escText(fixState(record))}</td><td>${escText(outcomeState(record))}</td></tr>`,
-      );
-    }
-    out.push('</tbody>');
-    out.push('</table>');
-    for (const record of stillView.records) {
-      out.push('<article class="issue">');
-      out.push(`<h3>${htmlIssueLink(record)} — ${escText(titleOf(record))}</h3>`);
-      out.push(`<p>Evidence: ${htmlEvidence(record)}</p>`);
-      out.push(
-        `<p>Pipeline: triage test ${escText(triageState(record))}; fix ${escText(fixState(record))}; outcome ${escText(outcomeState(record))}</p>`,
-      );
-      if (record.unstable === true) {
-        out.push('<p class="warning">Unstable: formatting is not idempotent</p>');
-      }
-      if (record.inputMismatch === true) {
-        out.push(
-          '<p class="warning">Warning: playground input differs from the issue\'s Input block</p>',
-        );
-      }
-      out.push('<h4>Expected</h4>');
-      out.push(`<pre>${escText(truncateBlock(record.expected ?? ''))}</pre>`);
-      out.push('<h4>Actual (latest release prints)</h4>');
-      out.push(`<pre>${escText(truncateBlock(record.replayOutput ?? ''))}</pre>`);
-      out.push('</article>');
-    }
-    if (stillView.omitted > 0) {
-      out.push(
-        `<p class="muted">${escText(pluralEntries(stillView.omitted))} omitted; see <a href="${FULL_REPORT_FILENAME}">${FULL_REPORT_FILENAME}</a>.</p>`,
-      );
-    }
-  }
-  out.push('</section>');
-
-  out.push('<section id="honest-limits">');
-  out.push('<h2>Honest limits</h2>');
-  const limitItems = [
-    escText(
-      "Verdicts are replays of the reporter's playground state on the latest Prettier release; for fixed issues the same replay was also checked on the reporter's Prettier version.",
-    ),
-    escText(
-      "fixed means the reporter's expected output appeared on the latest release and the reporter's version reproduced their output.",
-    ),
-    escText('Items not checked are not counted as fixed or broken.'),
-    escText(
-      'SonarQube results cover only pull requests opened on the fork and read not-configured when no token is set.',
-    ),
-    escText('Pull requests go only to the fork; nothing is opened or commented on upstream.'),
-    escText(
-      `Issues skipped because of labels or unsupported parsers: ${countSkippedByLabelOrParser(list)}.`,
-    ),
-  ];
-  if (journal !== null) {
-    limitItems.push(escText(`Omega tool journal status: ${journal}.`));
-  } else {
-    limitItems.push(
-      escText(
-        'Omega tool journal status: not reported (the ledger and idempotency keys are the durable record).',
-      ),
-    );
-  }
-  out.push(htmlList(limitItems, ''));
-  out.push('</section>');
-
-  out.push('</main>');
-  out.push('</body>');
-  out.push('</html>');
-  out.push('');
-  return out.join('\n');
+  const model = buildShortReportModel(params);
+  return renderReportHtml(model, escapeHtml);
 }
 
 function writeTextAtomic(filePath, text) {
@@ -1150,6 +1114,8 @@ export async function writeReports(params = {}) {
   const { runsDir = 'runs', night, ledger, introText, ...rest } = params;
   const records = sortedRecords(ledger);
   const events = readNightEvents(runsDir, night);
+  const review = readReviewFile(runsDir, night);
+  const patchFiles = patchSetFor(runsDir, night);
   const counts = computeCounts(records);
   const intro =
     typeof introText === 'string' && introText.trim() !== ''
@@ -1158,7 +1124,16 @@ export async function writeReports(params = {}) {
         ? introText.join('\n')
         : templateIntro(counts);
   const finalIntro = intro.trim() === '' ? templateIntro(counts) : intro;
-  const context = { night, records, events, counts, intro: finalIntro, ...rest };
+  const context = {
+    night,
+    records,
+    events,
+    counts,
+    intro: finalIntro,
+    review,
+    patchFiles,
+    ...rest,
+  };
   const md = renderMarkdown(context);
   const fullMd = renderMarkdown({ ...context, full: true });
   const html = renderHtml(context);

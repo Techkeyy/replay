@@ -4,3 +4,6 @@ state/
 *.log
 !runs/**/*.log
 .tmp/
+# working notes, kept local
+director.md
+docs/build-spec.md

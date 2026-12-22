@@ -1,0 +1,14 @@
+[
+  {
+    "n": 17597,
+    "reason": "It passed only because the fix also rewrote Prettier's existing snapshot files. Changing expected output is a human's decision."
+  },
+  {
+    "n": 18838,
+    "reason": "It passed only because the fix also rewrote Prettier's existing snapshot files. Changing expected output is a human's decision."
+  },
+  {
+    "n": 16654,
+    "reason": "It passed only because the fix also rewrote Prettier's existing snapshot files. Changing expected output is a human's decision."
+  }
+]

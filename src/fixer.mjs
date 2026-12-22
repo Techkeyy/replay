@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { resolveCommand } from './config.mjs';
-import { run as procRun } from './proc.mjs';
+import { childEnv, run as procRun } from './proc.mjs';
 import { buildCliArgs } from './replayer.mjs';
 import { getAttempts, recordAttempt } from './attempts.mjs';
 import { isKnownSonarIssue } from './sonar-issues.mjs';
@@ -45,7 +45,7 @@ export function buildRepro(parser, input, options) {
     delete opts.parser;
   }
   const args = buildCliArgs(opts);
-  return `printf '%s' ${shellSingleQuote(input)} | node bin/prettier.cjs ${args.join(' ')}`;
+  return `printf '%s' ${shellSingleQuote(input)} | node bin/prettier.cjs ${args.map(shellSingleQuote).join(' ')}`;
 }
 
 function isGateBFailureText(failure) {
@@ -204,6 +204,16 @@ function extractJestDiffs(output) {
 
 function buildGateBRetryPrompt(failure) {
   const output = failure.replace(ANSI_RE, '').replace(/\r\n?/g, '\n');
+  if (
+    /changed files outside src[/:]|Gate B failed \(changed files outside src\/\)|generated test was modified/i.test(
+      output,
+    )
+  ) {
+    const message = output.trim();
+    return message.length > MAX_PROMPT_CHARS
+      ? `${message.slice(0, MAX_PROMPT_CHARS - 18)}\n... (truncated)`
+      : message;
+  }
   const names = parseJestFailedTestNames(output);
   const parsedCount = parseJestFailedCount(output);
   const failedCount = parsedCount > 0 ? parsedCount : names.length;
@@ -468,6 +478,7 @@ export async function runTirion({
     result = await run(tirionCmd.cmd, args, {
       cwd,
       timeoutMs: (seconds + 120) * 1000,
+      env: childEnv(),
     });
   } catch (err) {
     return {

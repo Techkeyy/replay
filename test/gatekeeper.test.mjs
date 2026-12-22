@@ -14,6 +14,7 @@ import { buildPrompt, runFixer } from '../src/fixer.mjs';
 import { runGatekeeper } from '../src/gatekeeper.mjs';
 import { familyPaths } from '../src/jest.mjs';
 import { Ledger } from '../src/ledger.mjs';
+import { changedPathsSinceBase, deleteRemoteBranch, pushBranch } from '../src/gitops.mjs';
 
 const BIN = fileURLToPath(new URL('../bin/replay.mjs', import.meta.url));
 
@@ -108,6 +109,9 @@ function gatekeeperLines(run) {
 async function setupWorld(t, options = {}) {
   const dir = makeTmp(t);
   const world = buildFakeWorld(dir, { issues: 2 });
+  if (typeof options.prepareFork === 'function') {
+    await options.prepareFork(world);
+  }
   let sonar = null;
   if (options.sonar !== false) {
     const sonarOptions = {
@@ -136,6 +140,9 @@ async function setupWorld(t, options = {}) {
   }
   if (options.jestFamily) env.FAKE_JEST_FAMILY = options.jestFamily;
   if (options.fork) env.REPLAY_FORK = options.fork;
+  const extraEnv =
+    typeof options.envExtra === 'function' ? options.envExtra(world) : options.envExtra;
+  if (extraEnv) Object.assign(env, extraEnv);
   setEnv(t, env);
 
   const configEnv = { ...env };
@@ -177,7 +184,7 @@ async function runPipeline(t, options = {}) {
   const { world, config, ledger, raw, parsed, sonar } = setup;
   const { lines, log } = makeLog();
   const issueObj = {
-    title: raw.title,
+    title: options.issueTitle !== undefined ? options.issueTitle : raw.title,
     url: 'https://github.com/prettier/prettier/issues/1',
     link: parsed.link,
   };
@@ -194,6 +201,9 @@ async function runPipeline(t, options = {}) {
     log,
   });
   assert.equal(triage.status, 'ready', `triage failed: ${JSON.stringify(triage)}`);
+  if (typeof options.afterTriage === 'function') {
+    await options.afterTriage(setup, triage);
+  }
 
   const fixerResult = await runFixer({
     config,
@@ -214,7 +224,7 @@ async function runPipeline(t, options = {}) {
   const fixCalls = [];
   const fix = async (params) => {
     fixCalls.push({ ...params });
-    if (typeof options.onFix === 'function') options.onFix(params, setup);
+    if (typeof options.onFix === 'function') await options.onFix(params, setup);
     return runFixer({
       config,
       n: 1,
@@ -249,7 +259,12 @@ async function runPipeline(t, options = {}) {
     config,
     n: 1,
     issue: issueObj,
-    triage: { worktree: triage.worktree, testDir: triage.testDir, branch: triage.branch },
+    triage: {
+      worktree: triage.worktree,
+      testDir: triage.testDir,
+      branch: triage.branch,
+      ...(options.omitTestDigest ? {} : { testDigest: triage.testDigest }),
+    },
     fixerResult,
     input: parsed.state.content,
     parser: 'babel',
@@ -276,6 +291,17 @@ async function runPipeline(t, options = {}) {
     issueObj,
     verdictInfo,
   };
+}
+
+const EXISTING_SNAPSHOT_REL =
+  'tests/format/js/existing/__snapshots__/format.test.js.snap';
+
+function addExistingSnapshot(world) {
+  const target = path.join(world.forkDir, ...EXISTING_SNAPSHOT_REL.split('/'));
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, '// Jest Snapshot v1, existing snapshot\n', 'utf8');
+  git(world.forkDir, ['add', '-A']);
+  git(world.forkDir, ['commit', '-m', 'add existing snapshot']);
 }
 
 test('familyPaths keeps JS families together and gives other languages their family plus existing misc', (t) => {
@@ -332,6 +358,8 @@ test('gatekeeper opens exactly one PR when all gates pass and is idempotent', as
   assert.equal(prs[0].base, 'main');
   assert.equal(prs[0].title, '[replay] fix prettier#1: fake issue 1');
   assert.ok(prs[0].body.includes('fork-only'));
+  assert.equal(prs[0].body.includes('fine on'), false);
+  assert.equal(prs[0].body.includes('Broken on '), false);
   assert.equal(prs[0].url, 'https://github.com/Techkeyy/prettier/pull/1');
   assert.equal(prs[0].number, 1);
   assert.equal(prs[0].state, 'open');
@@ -528,6 +556,169 @@ test('a gate b failure followed by a no-change retry records gate b without reru
   assert.deepEqual(remoteHeads(run.world.remoteDir), ['main']);
   assert.equal(readPrs(run.world).length, 0);
   assert.equal(fs.existsSync(run.triage.worktree), false);
+});
+
+test('gate b refuses an existing snapshot edit before Jest and passes after the fixer restores it', async (t) => {
+  let jestLog = null;
+  const run = await runPipeline(t, {
+    prepareFork: (world) => addExistingSnapshot(world),
+    envExtra: (world) => {
+      jestLog = path.join(world.dir, 'jest-calls.log');
+      return {
+        FAKE_JEST_CALL_LOG: jestLog,
+        FAKE_TIRION_EDIT_FILE: EXISTING_SNAPSHOT_REL,
+      };
+    },
+    afterTriage: () => {
+      fs.rmSync(jestLog, { force: true });
+    },
+    onFix: (params) => {
+      if (params.attempt === 2) {
+        assert.equal(fs.existsSync(jestLog), false, 'Jest ran before the changed-files check');
+      }
+    },
+  });
+  assert.equal(run.result.outcome, 'pr-opened');
+  assert.equal(run.result.attempts, 2);
+  assert.equal(run.fixCalls.length, 1);
+  const failure = run.fixCalls[0].failure;
+  assert.ok(failure.startsWith('Gate B failed'));
+  assert.ok(failure.includes(EXISTING_SNAPSHOT_REL));
+  assert.ok(failure.includes('git checkout'));
+  assert.ok(failure.includes('fix the bug in src/ without changing existing expected output'));
+  assert.equal(failure.includes('Tests:'), false);
+  assert.equal(fs.existsSync(jestLog), true);
+});
+
+test('gate b refuses an existing snapshot edit that is already committed', async (t) => {
+  let jestLog = null;
+  const run = await runPipeline(t, {
+    prepareFork: (world) => addExistingSnapshot(world),
+    tirionNoChangeFrom: 2,
+    envExtra: (world) => {
+      jestLog = path.join(world.dir, 'jest-calls.log');
+      return { FAKE_JEST_CALL_LOG: jestLog };
+    },
+    afterTriage: (setup, triage) => {
+      fs.rmSync(jestLog, { force: true });
+      const target = path.join(triage.worktree, ...EXISTING_SNAPSHOT_REL.split('/'));
+      fs.appendFileSync(target, '// committed snapshot edit\n');
+      git(triage.worktree, ['add', EXISTING_SNAPSHOT_REL]);
+      git(triage.worktree, ['commit', '-m', 'edit existing snapshot']);
+    },
+    onFix: (params) => {
+      if (params.attempt === 2) {
+        assert.equal(fs.existsSync(jestLog), false, 'Jest ran before the changed-files check');
+      }
+    },
+  });
+  assert.equal(run.result.outcome, 'gave-up');
+  assert.equal(run.result.gateB.ok, false);
+  assert.equal(run.result.gateB.detail, `changed files outside src/: ${EXISTING_SNAPSHOT_REL}`);
+  assert.deepEqual(run.result.gateB.tests, { passed: 0, total: 0 });
+  assert.deepEqual(run.result.gateB.suites, []);
+  assert.ok(run.fixCalls[0].failure.includes(EXISTING_SNAPSHOT_REL));
+  assert.ok(run.fixCalls[0].failure.includes('git checkout'));
+  assert.equal(fs.existsSync(jestLog), false);
+});
+
+test('gate b refuses a package.json edit before Jest', async (t) => {
+  let jestLog = null;
+  const run = await runPipeline(t, {
+    tirionNoChangeFrom: 2,
+    envExtra: (world) => {
+      jestLog = path.join(world.dir, 'jest-calls.log');
+      return { FAKE_JEST_CALL_LOG: jestLog };
+    },
+    afterTriage: (setup, triage) => {
+      fs.rmSync(jestLog, { force: true });
+      fs.appendFileSync(path.join(triage.worktree, 'package.json'), '\n');
+    },
+    onFix: (params) => {
+      if (params.attempt === 2) {
+        assert.equal(fs.existsSync(jestLog), false, 'Jest ran before the changed-files check');
+      }
+    },
+  });
+  assert.equal(run.result.outcome, 'gave-up');
+  assert.equal(run.result.gateB.ok, false);
+  assert.equal(run.result.gateB.detail, 'changed files outside src/: package.json');
+  assert.deepEqual(run.result.gateB.tests, { passed: 0, total: 0 });
+  assert.deepEqual(run.result.gateB.suites, []);
+  assert.ok(run.fixCalls[0].failure.includes('package.json'));
+  assert.equal(fs.existsSync(jestLog), false);
+});
+
+test('gate b allows src-only changes', async (t) => {
+  const run = await runPipeline(t, {
+    prepareFork: (world) => addExistingSnapshot(world),
+  });
+  assert.equal(run.result.outcome, 'pr-opened');
+  assert.equal(run.result.gateB.ok, true);
+  assert.equal(run.fixCalls.length, 0);
+});
+
+test('gate b fails when the generated test was modified', async (t) => {
+  let jestLog = null;
+  const run = await runPipeline(t, {
+    tirionNoChangeFrom: 2,
+    envExtra: (world) => {
+      jestLog = path.join(world.dir, 'jest-calls.log');
+      return { FAKE_JEST_CALL_LOG: jestLog };
+    },
+    afterTriage: (setup, triage) => {
+      fs.rmSync(jestLog, { force: true });
+      fs.appendFileSync(path.join(triage.testDir, 'format.test.js'), '// edited generated test\n');
+    },
+    onFix: (params) => {
+      if (params.attempt === 2) {
+        assert.equal(fs.existsSync(jestLog), false, 'Jest ran before the digest check');
+      }
+    },
+  });
+  assert.equal(run.result.outcome, 'gave-up');
+  assert.equal(run.result.gateB.ok, false);
+  assert.equal(run.result.gateB.detail, 'the generated test was modified');
+  assert.deepEqual(run.result.gateB.tests, { passed: 0, total: 0 });
+  assert.ok(run.fixCalls[0].failure.startsWith('Gate B failed'));
+  assert.ok(run.fixCalls[0].failure.includes('the generated test was modified'));
+  assert.equal(fs.existsSync(jestLog), false);
+});
+
+test('gate b skips the generated test digest when older state has no testDigest', async (t) => {
+  const run = await runPipeline(t, {
+    omitTestDigest: true,
+    afterTriage: (setup, triage) => {
+      const record = setup.ledger.get(1);
+      const triageRecord = { ...(record.triage || {}) };
+      delete triageRecord.testDigest;
+      setup.ledger.upsert(1, { triage: triageRecord, testDigest: undefined });
+      fs.appendFileSync(path.join(triage.testDir, 'format.test.js'), '// edited generated test\n');
+    },
+  });
+  assert.equal(run.result.outcome, 'pr-opened');
+  assert.equal(run.result.gateB.ok, true);
+});
+
+test('PR title and commit message neutralise hostile issue titles', async (t) => {
+  const hostile = `@user see prettier/prettier#1 and github.com/prettier/prettier/issues/1\n\`code\`\u0007 end`;
+  const run = await runPipeline(t, { issueTitle: hostile });
+  assert.equal(run.result.outcome, 'pr-opened');
+  const [pr] = readPrs(run.world);
+  assert.ok(pr.title.startsWith('[replay] fix prettier#1: @\u200Buser'));
+  assert.equal(pr.title.includes('\n'), false);
+  assert.equal(pr.title.includes('\u0007'), false);
+  assert.equal(pr.title.includes('`'), false);
+  assert.equal(pr.title.includes('prettier/prettier#1'), false);
+  assert.equal(pr.title.includes('github.com/prettier/prettier'), false);
+  assert.equal(/github\.com\/[^/\s]+\/[^/\s]+\/(?:issues|pull)\/\d+/.test(pr.title), false);
+  assert.ok(pr.title.includes('#\u200B1'));
+  assert.equal(pr.title.length <= 200 + '[replay] fix prettier#1: '.length, true);
+  const commitMessage = git(run.world.forkDir, ['log', '-1', '--format=%B', 'replay/1']).trim();
+  assert.equal(commitMessage.includes('@user'), false);
+  assert.equal(commitMessage.includes('\n'), false);
+  assert.equal(commitMessage.includes('prettier/prettier#1'), false);
+  assert.equal(commitMessage.includes('github.com/prettier/prettier'), false);
 });
 
 test('sonar ERROR sends issues back once and opens the PR when the retry passes', async (t) => {
@@ -1043,6 +1234,76 @@ test('runGatekeeper refuses upstream or mismatched forks before any gh call', as
     () => assertForkRepo('prettier/prettier', { fork: 'prettier/prettier' }),
     /refusing to touch/,
   );
+});
+
+test('changedPathsSinceBase lists committed, staged, unstaged, untracked, deletions and renames and ignores shared names', async (t) => {
+  const root = makeTmp(t);
+  const repo = path.join(root, 'repo');
+  fs.mkdirSync(path.join(repo, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'src', 'a.js'), 'const a = 1;\n');
+  fs.writeFileSync(path.join(repo, 'old.txt'), 'old content\nsecond line\n');
+  fs.writeFileSync(path.join(repo, 'delete.txt'), 'gone\n');
+  git(repo, ['init', '-b', 'main']);
+  git(repo, ['config', 'user.name', 'Replay Test']);
+  git(repo, ['config', 'user.email', 'replay@example.com']);
+  git(repo, ['add', '-A']);
+  git(repo, ['commit', '-m', 'initial']);
+
+  git(repo, ['checkout', '-b', 'replay/1']);
+  fs.writeFileSync(path.join(repo, 'committed.txt'), 'committed\n');
+  git(repo, ['add', 'committed.txt']);
+  git(repo, ['commit', '-m', 'committed change']);
+  fs.writeFileSync(path.join(repo, 'src', 'a.js'), 'const a = 2;\n');
+  fs.writeFileSync(path.join(repo, 'staged.txt'), 'staged\n');
+  git(repo, ['add', 'staged.txt']);
+  fs.rmSync(path.join(repo, 'delete.txt'));
+  git(repo, ['mv', 'old.txt', 'renamed.txt']);
+  fs.writeFileSync(path.join(repo, 'untracked.txt'), 'untracked\n');
+  fs.mkdirSync(path.join(repo, 'node_modules'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'node_modules', 'dep.js'), 'ignored\n');
+  fs.mkdirSync(path.join(repo, '.tirion'), { recursive: true });
+  fs.writeFileSync(path.join(repo, '.tirion', 'state.json'), '{}\n');
+
+  const changed = await changedPathsSinceBase(repo, 'main');
+  assert.deepEqual(changed, [
+    'committed.txt',
+    'delete.txt',
+    'old.txt',
+    'renamed.txt',
+    'src/a.js',
+    'staged.txt',
+    'untracked.txt',
+  ]);
+});
+
+test('pushBranch and deleteRemoteBranch check every push URL and fail closed', async (t) => {
+  const root = makeTmp(t);
+  const repo = path.join(root, 'repo');
+  fs.mkdirSync(repo, { recursive: true });
+  git(repo, ['init', '-b', 'main']);
+  git(repo, ['config', 'user.name', 'Replay Test']);
+  git(repo, ['config', 'user.email', 'replay@example.com']);
+  fs.writeFileSync(path.join(repo, 'a.txt'), 'a\n');
+  git(repo, ['add', '-A']);
+  git(repo, ['commit', '-m', 'initial']);
+  const config = loadConfig({ REPLAY_FORK: 'Techkeyy/prettier' });
+
+  await assert.rejects(() => pushBranch(config, 1, { cwd: repo }), /could not read push URLs/);
+  await assert.rejects(
+    () => deleteRemoteBranch(config, 1, { cwd: repo }),
+    /could not read push URLs/,
+  );
+
+  const remoteA = path.join(root, 'remote-a.git');
+  const remoteB = path.join(root, 'remote-b.git');
+  git(repo, ['remote', 'add', 'origin', remoteA]);
+  git(repo, ['remote', 'set-url', '--push', 'origin', remoteA]);
+  git(repo, ['remote', 'set-url', '--add', '--push', 'origin', remoteB]);
+  git(repo, ['remote', 'set-url', '--add', '--push', 'origin', 'https://github.com/prettier/prettier.git']);
+  await assert.rejects(() => pushBranch(config, 1, { cwd: repo }), /prettier\/prettier/);
+  await assert.rejects(() => deleteRemoteBranch(config, 1, { cwd: repo }), /prettier\/prettier/);
+  assert.equal(fs.existsSync(remoteA), false);
+  assert.equal(fs.existsSync(remoteB), false);
 });
 
 test('PR title, body and commit message avoid unquoted upstream references', async (t) => {

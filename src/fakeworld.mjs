@@ -139,7 +139,7 @@ process.stdin.on('end', () => {
     process.exitCode = 1;
     return;
   }
-  const fixed = fs.existsSync(path.join(root, '.fixed'));
+  const fixed = fs.existsSync(path.join(root, 'src', '.fixed'));
   const folder = fixed ? 'fake-expected' : 'fake-output';
   process.stdout.write(fs.readFileSync(path.join(root, folder, issueNumber + '.txt'), 'utf8'));
 });

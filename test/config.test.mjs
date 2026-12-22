@@ -95,16 +95,76 @@ test('assertForkRepo allows only the exact fork, case-insensitively', () => {
   );
 });
 
-test('assertForkRemote rejects upstream URLs and allows fork URLs', () => {
-  assert.equal(assertForkRemote('https://github.com/Techkeyy/prettier.git'), true);
-  assert.equal(assertForkRemote('git@github.com:Techkeyy/prettier.git'), true);
-  assert.equal(assertForkRemote('/tmp/remote.git'), true);
+test('assertForkRepo rejects invalid or upstream fork configs', () => {
+  const config = { fork: 'Techkeyy/prettier' };
+  assert.equal(assertForkRepo('Techkeyy/prettier', config), true);
+  for (const fork of [
+    'prettier/prettier',
+    'Prettier/Prettier',
+    'Techkeyy/prettier.git',
+    'bad',
+    'owner/repo/extra',
+    'bad_owner/repo',
+    'owner/rep o',
+    'owner/repo.git',
+  ]) {
+    assert.throws(
+      () => assertForkRepo(fork, { fork }),
+      /refusing to touch/,
+      `expected ${fork} to be refused`,
+    );
+  }
+});
+
+test('assertForkRemote accepts only allowlisted fork URLs and local paths', () => {
+  const config = { fork: 'Techkeyy/prettier' };
+  for (const url of [
+    'https://github.com/Techkeyy/prettier',
+    'https://github.com/Techkeyy/prettier.git',
+    'https://github.com/Techkeyy/prettier/',
+    'https://github.com/Techkeyy/prettier.git/',
+    'HTTPS://GITHUB.COM/TECHKEYY/PRETTIER.GIT',
+    'https://user:tok@github.com/Techkeyy/prettier.git',
+    'git@github.com:Techkeyy/prettier',
+    'git@github.com:Techkeyy/prettier.git',
+    'GIT@GITHUB.COM:techkeyy/PRETTIER.GIT',
+    'ssh://git@github.com/Techkeyy/prettier',
+    'ssh://git@github.com/Techkeyy/prettier.git',
+    'SSH://GIT@GITHUB.COM/TECHKEYY/PRETTIER.GIT',
+    '/tmp/remote.git',
+    'C:\\tmp\\remote.git',
+    'file:///tmp/remote.git',
+  ]) {
+    assert.equal(assertForkRemote(url, config), true, `expected ${url} to be allowed`);
+  }
   for (const url of [
     'https://github.com/prettier/prettier',
     'https://github.com/prettier/prettier.git',
     'git@github.com:prettier/prettier.git',
     'https://github.com/Prettier/Prettier.git',
+    'https://user:tok@github.com/prettier/prettier.git',
   ]) {
-    assert.throws(() => assertForkRemote(url), /prettier\/prettier/);
+    assert.throws(
+      () => assertForkRemote(url, config),
+      (err) => /prettier\/prettier/.test(err.message) && !String(err.message).includes('tok'),
+      `expected ${url} to be refused as upstream without leaking credentials`,
+    );
+  }
+  for (const url of [
+    'https://github.com/someone/else.git',
+    'https://user:tok@github.com/someone/else.git',
+    'https://evil.com/Techkeyy/prettier.git',
+    'http://github.com/Techkeyy/prettier.git',
+    'https://github.com/Techkeyy/prettier/extra',
+    'git@github.com:Techkeyy/prettier/extra',
+    'ssh://git@github.com/Techkeyy/prettier/',
+    'git@gitlab.com:Techkeyy/prettier.git',
+    'https://user:tok@github.com/Techkeyy/prettier.evil',
+  ]) {
+    assert.throws(
+      () => assertForkRemote(url, config),
+      (err) => !String(err.message).includes('tok'),
+      `expected ${url} to be refused without leaking credentials`,
+    );
   }
 });

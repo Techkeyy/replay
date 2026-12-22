@@ -7,6 +7,7 @@ import {
   extractBlocks,
   findPlaygroundLink,
   parseIssue,
+  sanitizeOptions,
 } from '../src/playground.mjs';
 
 const FIXTURE_DIR = new URL('./fixtures/issues/', import.meta.url);
@@ -112,6 +113,70 @@ test('decodePlaygroundLink drops missing, non-finite and whole-input ranges', ()
     assert.equal(Object.hasOwn(decoded.options, 'rangeStart'), false);
     assert.equal(Object.hasOwn(decoded.options, 'rangeEnd'), false);
   }
+});
+
+test('sanitizeOptions keeps allowlisted names and safe primitive values only', () => {
+  const source = {
+    parser: 'babel',
+    printWidth: 40,
+    semi: false,
+    trailingComma: 'all',
+    useTabs: null,
+    plugins: ['data:text/javascript,globalThis.__pwned=1'],
+    plugin: 'evil',
+    config: 'evil',
+    filepath: 'file.ts',
+    tabWidth: Infinity,
+    rangeStart: NaN,
+    endOfLine: 'lf;rm',
+    quoteProps: 'a'.repeat(41),
+  };
+  const cleaned = sanitizeOptions(source);
+  assert.deepEqual(cleaned, {
+    parser: 'babel',
+    printWidth: 40,
+    semi: false,
+    trailingComma: 'all',
+  });
+  assert.notEqual(cleaned, source);
+  assert.equal(Object.getPrototypeOf(cleaned), Object.prototype);
+
+  const withProto = JSON.parse('{"__proto__":{"polluted":true},"semi":true}');
+  const protoCleaned = sanitizeOptions(withProto);
+  assert.deepEqual(protoCleaned, { semi: true });
+  assert.equal(Object.hasOwn(protoCleaned, '__proto__'), false);
+  assert.equal({}.polluted, undefined);
+
+  const inherited = Object.create({ printWidth: 10 });
+  inherited.tabWidth = 4;
+  assert.deepEqual(sanitizeOptions(inherited), { tabWidth: 4 });
+});
+
+test('decodePlaygroundLink drops plugin, config, filepath, hostile parser and __proto__ options', () => {
+  const payload = JSON.stringify({
+    content: 'const x = 1',
+    options: JSON.parse(
+      '{"parser":"babel;globalThis.__pwned=1","plugins":["data:text/javascript,globalThis.__pwned=1"],"plugin":"evil","config":"evil","filepath":"file.ts","printWidth":40,"__proto__":{"polluted":true}}',
+    ),
+  });
+  const link = `https://prettier.io/playground/#${lzString.compressToEncodedURIComponent(payload)}`;
+  const decoded = decodePlaygroundLink(link);
+  assert.ok(decoded);
+  assert.deepEqual(decoded.options, { printWidth: 40 });
+  for (const key of ['parser', 'plugins', 'plugin', 'config', 'filepath', '__proto__']) {
+    assert.equal(Object.hasOwn(decoded.options, key), false);
+  }
+});
+
+test('decodePlaygroundLink rejects content longer than 200000 characters', () => {
+  const makeLink = (length) => {
+    const payload = JSON.stringify({ content: 'x'.repeat(length), options: { parser: 'babel' } });
+    return `https://prettier.io/playground/#${lzString.compressToEncodedURIComponent(payload)}`;
+  };
+  assert.equal(decodePlaygroundLink(makeLink(200001)), null);
+  const boundary = decodePlaygroundLink(makeLink(200000));
+  assert.ok(boundary);
+  assert.equal(boundary.content.length, 200000);
 });
 
 test('decodePlaygroundLink returns null for no link and garbage hashes', () => {

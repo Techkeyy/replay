@@ -91,15 +91,32 @@ test('buildRepro quotes single quotes and builds CLI flags via the replayer buil
   const command = buildRepro('babel', "const a = 'x'", { semi: false, printWidth: 40 });
   assert.equal(
     command,
-    "printf '%s' 'const a = '\\''x'\\''' | node bin/prettier.cjs --parser babel --no-semi --print-width 40",
+    "printf '%s' 'const a = '\\''x'\\''' | node bin/prettier.cjs '--parser' 'babel' '--no-semi' '--print-width' '40'",
   );
   assert.equal(
     buildRepro(undefined, 'const x=1', {}),
-    "printf '%s' 'const x=1' | node bin/prettier.cjs --stdin-filepath file.js",
+    "printf '%s' 'const x=1' | node bin/prettier.cjs '--stdin-filepath' 'file.js'",
   );
   assert.equal(
     buildRepro(null, 'x', { filepath: 'file.ts' }),
-    "printf '%s' 'x' | node bin/prettier.cjs --stdin-filepath file.ts",
+    "printf '%s' 'x' | node bin/prettier.cjs '--stdin-filepath' 'file.js'",
+  );
+});
+
+test('buildRepro fully quotes hostile input, parser and CLI options', () => {
+  const command = buildRepro('babel', 'hello $(touch /tmp/pwned); rm -rf /', {
+    semi: false,
+    printWidth: 40,
+    singleQuote: true,
+  });
+  assert.equal(
+    command,
+    "printf '%s' 'hello $(touch /tmp/pwned); rm -rf /' | node bin/prettier.cjs '--parser' 'babel' '--no-semi' '--print-width' '40' '--single-quote'",
+  );
+  const hostileParser = buildRepro("babel'; touch /tmp/pwned; echo '", 'x', {});
+  assert.equal(
+    hostileParser,
+    "printf '%s' 'x' | node bin/prettier.cjs '--stdin-filepath' 'file.js'",
   );
 });
 
@@ -227,6 +244,21 @@ test('buildPrompt makes a gate B retry explicit and keeps it under the Windows c
   assert.ok(capped.includes('breaks 30 existing tests'));
   assert.ok(capped.includes('Failing tests (30 total, showing 20):'));
   assert.ok(capped.includes('Representative diffs:'));
+});
+
+test('buildPrompt carries the changed-files Gate B retry text with restore instructions', () => {
+  const failure = [
+    'Gate B failed (changed files outside src/).',
+    'changed files outside src/: package.json, tests/format/js/existing/__snapshots__/format.test.js.snap',
+    'Restore those files with git checkout (for example: git checkout -- package.json) and fix the bug in src/ without changing existing expected output.',
+  ].join('\n');
+  const prompt = buildPrompt({ failure, attempt: 2, n: 1 });
+  assert.ok(prompt.startsWith('Gate B failed'));
+  assert.ok(prompt.includes('package.json'));
+  assert.ok(prompt.includes('tests/format/js/existing/__snapshots__/format.test.js.snap'));
+  assert.ok(prompt.includes('git checkout'));
+  assert.ok(prompt.includes('fix the bug in src/ without changing existing expected output'));
+  assert.ok(prompt.length < 6000);
 });
 
 test('runTirion parses fake JSON, cost, resume id and computes the hard timeout', async (t) => {
@@ -428,7 +460,7 @@ test('runFixer records done, ignores test folder/.tirion/.agents/.claude, and is
   assert.equal(result.sessionId, 'sess_fake_1');
   assert.equal(result.costUsd, 0.001);
   assert.ok(result.changedFiles.includes('src/fake-fix.txt'));
-  assert.ok(result.changedFiles.includes('.fixed'));
+  assert.ok(result.changedFiles.includes('src/.fixed'));
   assert.ok(!result.changedFiles.some((file) => file.startsWith('tests/format/js/replay-1')));
   assert.ok(!result.changedFiles.some((file) => file.includes('node_modules')));
 

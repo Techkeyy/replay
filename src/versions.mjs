@@ -4,10 +4,12 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { resolveCommand } from './config.mjs';
+import { childEnv } from './proc.mjs';
 
 const execFileAsync = promisify(execFile);
 
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+const TARBALL_VERSION_RE = /\.(?:tgz|tar(?:\.gz)?)$/i;
 
 function stripTrailingVersionPunctuation(text) {
   let end = text.length;
@@ -37,13 +39,14 @@ export function parseReporterVersion(body) {
     const m = REPORTER_VERSION_RE.exec(line);
     if (!m) continue;
     const candidate = stripTrailingVersionPunctuation(m[1]);
+    if (TARBALL_VERSION_RE.test(candidate)) return null;
     return SEMVER_RE.test(candidate) ? candidate : null;
   }
   return null;
 }
 
 async function defaultRun(cmd, args) {
-  const options = { windowsHide: true, maxBuffer: 10 * 1024 * 1024 };
+  const options = { windowsHide: true, maxBuffer: 10 * 1024 * 1024, env: childEnv() };
   if (process.platform === 'win32') {
     const isNode = cmd.toLowerCase() === process.execPath.toLowerCase();
     // npm and .cmd shims need the shell on Windows; node itself does not.
@@ -112,6 +115,9 @@ async function loadVersion(version, cacheDir, npmCommand, run) {
  * @returns {Promise<object>} the imported prettier module
  */
 export async function loadPrettierVersion(version, options = {}) {
+  if (typeof version === 'string' && TARBALL_VERSION_RE.test(version)) {
+    throw new Error(`invalid prettier version: ${version}`);
+  }
   const cacheDir =
     options.cacheDir ||
     process.env.REPLAY_PRETTIER_CACHE ||

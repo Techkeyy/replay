@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -7,6 +8,7 @@ import {
   worktreePath,
 } from './gitops.mjs';
 import { runJest } from './jest.mjs';
+import { sanitizeOptions } from './playground.mjs';
 import { stripTrailingLineWhitespace } from './text.mjs';
 
 export const SKIP_LABELS = [
@@ -251,9 +253,9 @@ export function nonDefaultOptions(options, prettier) {
  */
 export function makeFormatTestJs(parser, options) {
   const parserName = parser === undefined || parser === null || parser === '' ? 'babel' : parser;
-  const hasOptions =
-    options && typeof options === 'object' && !Array.isArray(options) && Object.keys(options).length > 0;
-  const optionsPart = hasOptions ? `, ${JSON.stringify(options)}` : '';
+  const safeOptions = sanitizeOptions(options);
+  const hasOptions = Object.keys(safeOptions).length > 0;
+  const optionsPart = hasOptions ? `, ${JSON.stringify(safeOptions)}` : '';
   return `runFormatTest(import.meta, ${JSON.stringify([parserName])}${optionsPart});\n`;
 }
 
@@ -292,7 +294,7 @@ function relativeImport(fromDir, targetFile) {
 function makePlainTestJs({ worktree, testDir, inputName, lang, options, expected, n }) {
   const prettierEntry = path.join(worktree, 'tests', 'config', 'prettier-entry.js');
   const importPath = relativeImport(testDir, prettierEntry);
-  const formatOptions = { ...options, parser: lang.parser };
+  const formatOptions = { ...sanitizeOptions(options), parser: lang.parser };
   const expectedText = stripTrailingLineWhitespace(
     String(expected ?? '').replace(/\r\n?/g, '\n'),
   );
@@ -314,6 +316,44 @@ function makePlainTestJs({ worktree, testDir, inputName, lang, options, expected
   ].join('\n');
 }
 
+/**
+ * Compute a sha256 digest over the sorted relative paths and contents of a
+ * generated test folder, normalising CRLF to LF.
+ * @param {string} testDir
+ * @returns {string}
+ */
+export function testFolderDigest(testDir) {
+  const files = [];
+  const walk = (dir, rel) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const childRel = rel ? `${rel}/${entry.name}` : entry.name;
+      const childAbs = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(childAbs, childRel);
+      } else if (entry.isFile()) {
+        files.push({ rel: childRel, abs: childAbs });
+      }
+    }
+  };
+  walk(path.resolve(testDir), '');
+  files.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
+  const hash = createHash('sha256');
+  for (const file of files) {
+    const content = fs.readFileSync(file.abs, 'utf8').replace(/\r\n/g, '\n');
+    hash.update(file.rel);
+    hash.update('\0');
+    hash.update(content);
+    hash.update('\0');
+  }
+  return hash.digest('hex');
+}
+
 function stageStatusFor(resultStatus) {
   if (resultStatus === 'ready') return 'done';
   if (resultStatus === 'skipped') return 'skipped';
@@ -326,7 +366,11 @@ function writeOutcome({ ledger, log, n, result, detail, logMessage, extraPatch }
       ledger.setStage(n, 'triager', stageStatusFor(result.status), detail);
     }
     if (typeof ledger.upsert === 'function') {
-      ledger.upsert(n, { ...(extraPatch || {}), triage: { ...result } });
+      const patch = { ...(extraPatch || {}), triage: { ...result } };
+      if (typeof result.testDigest === 'string' && result.testDigest !== '') {
+        patch.testDigest = result.testDigest;
+      }
+      ledger.upsert(n, patch);
     }
   }
   if (log && typeof log.agent === 'function') {
@@ -388,8 +432,9 @@ export async function triageIssue({
     return result;
   }
 
-  const opts = record.options && typeof record.options === 'object' ? { ...record.options } : {};
-  const lang = langFor(opts.parser);
+  const rawOpts = record.options && typeof record.options === 'object' ? { ...record.options } : {};
+  const lang = langFor(rawOpts.parser);
+  const opts = sanitizeOptions(rawOpts);
   if (!lang) {
     const reason = `unsupported parser ${opts.parser}`;
     const result = { status: 'skipped', reason };
@@ -439,12 +484,14 @@ export async function triageIssue({
     });
     if (!proof.timedOut && proof.code !== 0 && proof.tests.failed >= 1) {
       const testMode = existingTestMode(testDir);
+      const testDigest = testFolderDigest(testDir);
       const result = {
         status: 'ready',
         worktree,
         branch,
         testDir,
         testMode,
+        testDigest,
         failingProof: { failed: proof.tests.failed, tail: proof.tail },
       };
       const detail = `failing test ready (${testRel}, ${testMode}, fails on main)`;
@@ -525,12 +572,14 @@ export async function triageIssue({
     return result;
   }
 
+  const testDigest = testFolderDigest(testDir);
   const result = {
     status: 'ready',
     worktree,
     branch,
     testDir,
     testMode,
+    testDigest,
     failingProof: { failed: proof.tests.failed, tail: proof.tail },
   };
   const detail = `failing test ready (${testRel}, ${testMode}, fails on main)`;

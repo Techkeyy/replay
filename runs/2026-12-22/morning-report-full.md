@@ -2,7 +2,7 @@
 
 ## Good morning
 
-Replay checked 688 issues overnight. 324 are still broken, 353 are unclear, and 11 are fixed since they were reported. Tirion attempted 51 fixes; 33 cleared every gate and 33 pull requests are open on the fork.
+x
 
 - Night: 2026-12-22
 - Latest Prettier version: 3.10.3
@@ -9616,4 +9616,4 @@ Actual (latest release prints):
 - SonarQube results cover only pull requests opened on the fork and read `not-configured` when no token is set.
 - Pull requests go only to the fork; nothing is opened or commented on upstream.
 - Issues skipped because of labels or unsupported parsers: 0.
-- Omega tool journal status: file (state/tool-journal).
+- Omega tool journal status: not reported (the ledger and idempotency keys are the durable record).

@@ -148,6 +148,11 @@ test('a full fast night over the fake world processes the queue, writes reports 
     ['replay/1', 'replay/2', 'replay/3'],
   );
 
+  const recordedLedger = Ledger.load(ctx.config.stateDir);
+  for (const n of [1, 2, 3]) {
+    assert.match(recordedLedger.get(n).triage.testDigest, /^[0-9a-f]{64}$/);
+  }
+
   // Reports were rewritten after every issue and once more at the end.
   assert.ok(reportWrites.length >= 4, `expected 4 report writes, got ${reportWrites.length}`);
   assert.ok(
@@ -194,8 +199,8 @@ test('a full fast night over the fake world processes the queue, writes reports 
   assert.equal(nightState.finished, true);
 
   const report = fs.readFileSync(path.join(ctx.runsDir, NIGHT, 'morning-report.md'), 'utf8');
-  assert.match(report, /# Morning report — 2026-12-22/);
-  assert.match(report, /PRs opened/);
+  assert.match(report, /# Night shift handover, 2026-12-22/);
+  assert.match(report, /pull requests worth your coffee/);
   assert.match(report, /Omega tool journal status: file \(state\/tool-journal\)\./);
 });
 
@@ -296,7 +301,7 @@ test('an issue error does not kill the night and is listed under Crashes and res
   assert.ok(jsonl.some((entry) => entry.event === 'issue-error' && Number(entry.n) === 1));
 
   const report = fs.readFileSync(path.join(ctx.runsDir, NIGHT, 'morning-report.md'), 'utf8');
-  const crashSection = report.slice(report.indexOf('## Crashes and resumes'));
+  const crashSection = report.slice(report.indexOf('## What went wrong'));
   assert.match(crashSection, /issue-error/);
 });
 

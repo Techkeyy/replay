@@ -69,7 +69,37 @@ if (mode === 'fix' && !forceNoChange) {
       `fix call ${counter}\n`,
       'utf8',
     );
-    fs.writeFileSync(path.join(cwd, '.fixed'), 'fixed\n', 'utf8');
+    fs.writeFileSync(path.join(cwd, 'src', '.fixed'), 'fixed\n', 'utf8');
+    const editFile = process.env.FAKE_TIRION_EDIT_FILE;
+    if (typeof editFile === 'string' && editFile.trim() !== '') {
+      const target = path.resolve(cwd, editFile);
+      const backupDir = path.join(stateDir, 'edit-backup');
+      fs.mkdirSync(backupDir, { recursive: true });
+      const backupFile = path.join(backupDir, editFile.replace(/[\\/]/g, '__'));
+      if (counter === 1) {
+        let original = null;
+        try {
+          original = fs.readFileSync(target, 'utf8');
+        } catch {
+          original = null;
+        }
+        fs.writeFileSync(backupFile, original === null ? '\u0000MISSING' : original, 'utf8');
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(
+          target,
+          original === null ? 'edited\n' : `${original}\n// fake tirion edit\n`,
+          'utf8',
+        );
+      } else {
+        try {
+          const saved = fs.readFileSync(backupFile, 'utf8');
+          if (saved === '\u0000MISSING') fs.rmSync(target, { force: true });
+          else fs.writeFileSync(target, saved, 'utf8');
+        } catch {
+          // nothing to restore
+        }
+      }
+    }
   } else {
     fs.writeFileSync(path.join(cwd, 'src', 'fake-wip.txt'), `wip call ${counter}\n`, 'utf8');
   }

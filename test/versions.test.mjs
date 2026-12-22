@@ -50,6 +50,13 @@ test('parseReporterVersion returns null for hash, non-semver, missing', () => {
   assert.equal(parseReporterVersion(null), null);
 });
 
+test('parseReporterVersion rejects tarball-like versions', () => {
+  assert.equal(parseReporterVersion('**Prettier 3.0.0-alpha.tgz**'), null);
+  assert.equal(parseReporterVersion('**Prettier 3.0.0-alpha.tar**'), null);
+  assert.equal(parseReporterVersion('**Prettier 3.0.0-alpha.tar.gz**'), null);
+  assert.equal(parseReporterVersion('**Prettier 3.0.0+build.tgz**'), null);
+});
+
 test('loadPrettierVersion installs on demand with the expected npm args and loads the module', async (t) => {
   const cacheDir = makeTmp(t);
   const version = '1.2.3';
@@ -102,6 +109,26 @@ test('loadPrettierVersion skips install when the version is already cached', asy
   assert.equal(mod.version, version);
   assert.equal(mod.format(' x '), 'X');
   assert.equal(runCalls, 0);
+});
+
+test('loadPrettierVersion rejects tarball versions before installing', async (t) => {
+  const cacheDir = makeTmp(t);
+  let calls = 0;
+  await assert.rejects(
+    () =>
+      loadPrettierVersion('3.0.0-alpha.tgz', {
+        cacheDir,
+        run: async () => {
+          calls += 1;
+        },
+      }),
+    /invalid prettier version/,
+  );
+  await assert.rejects(
+    () => loadPrettierVersion('3.0.0-alpha.tar.gz', { cacheDir, run: async () => {} }),
+    /invalid prettier version/,
+  );
+  assert.equal(calls, 0);
 });
 
 test('loadPrettierVersion throws with the npm error message on install failure', async (t) => {

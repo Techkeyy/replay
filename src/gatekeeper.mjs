@@ -10,8 +10,17 @@ import {
   formatSonarIssue,
 } from './sonar-issues.mjs';
 import { fetchSonarDuplications, formatGateCondition } from './sonar-gate.mjs';
-import { commitAll, pushBranch, deleteRemoteBranch, removeWorktree } from './gitops.mjs';
+import {
+  commitAll,
+  pushBranch,
+  deleteRemoteBranch,
+  removeWorktree,
+  changedPathsSinceBase,
+  isIgnoredWorktreePath,
+} from './gitops.mjs';
 import { normalize } from './verdict.mjs';
+import { codeFence, sanitizeTitle } from './text.mjs';
+import { testFolderDigest } from './triager.mjs';
 
 const MAX_ATTEMPTS = 3;
 const TEXT_LIMIT = 2000;
@@ -205,7 +214,35 @@ function gateBFailureText(label, result, failedSuites) {
   ].join('\n');
 }
 
-async function evaluateGateB({ config, worktree, testDir }) {
+/**
+ * Return changed paths that are neither under src/ nor inside the issue's own
+ * generated test folder.
+ * @param {string[]} changedPaths
+ * @param {{worktree: string, testDir?: string}} options
+ * @returns {string[]}
+ */
+export function changedFilesOutsideAllowed(changedPaths, { worktree, testDir } = {}) {
+  const root = path.resolve(worktree || '.');
+  let testRel = null;
+  if (testDir) {
+    const abs = path.isAbsolute(testDir) ? path.resolve(testDir) : path.resolve(root, testDir);
+    const rel = path.relative(root, abs).split(path.sep).join('/');
+    if (rel && !rel.startsWith('..')) testRel = rel;
+  }
+  const outside = [];
+  for (const raw of Array.isArray(changedPaths) ? changedPaths : []) {
+    const rel = String(raw ?? '')
+      .replace(/\\/g, '/')
+      .replace(/^\.\//, '');
+    if (!rel || isIgnoredWorktreePath(rel)) continue;
+    if (rel.startsWith('src/')) continue;
+    if (testRel && (rel === testRel || rel.startsWith(`${testRel}/`))) continue;
+    if (!outside.includes(rel)) outside.push(rel);
+  }
+  return outside;
+}
+
+async function evaluateGateB({ config, worktree, testDir, testDigest }) {
   const resolvedWorktree = path.resolve(worktree);
   const resolvedTestDir = path.isAbsolute(testDir)
     ? path.resolve(testDir)
@@ -213,6 +250,77 @@ async function evaluateGateB({ config, worktree, testDir }) {
   const rel = path.relative(resolvedWorktree, resolvedTestDir).split(path.sep).join('/');
   const match = /^tests\/format\/([^/]+)\//.exec(rel);
   const lang = match ? match[1] : rel.split('/')[2] || 'js';
+
+  let changedPaths;
+  try {
+    changedPaths = await changedPathsSinceBase(resolvedWorktree, config && config.baseRef);
+  } catch (err) {
+    const detail = `git change check failed: ${errorMessage(err)}`;
+    return {
+      ok: false,
+      gateB: {
+        ok: false,
+        tests: { passed: 0, total: 0 },
+        suites: [],
+        detail,
+      },
+      failedSuites: [],
+      failure: gateBFailureText('changed files check failed', { tail: detail }, []),
+    };
+  }
+  const outside = changedFilesOutsideAllowed(changedPaths, {
+    worktree: resolvedWorktree,
+    testDir: resolvedTestDir,
+  });
+  if (outside.length > 0) {
+    const detail = `changed files outside src/: ${outside.join(', ')}`;
+    const files = outside.join(', ');
+    const failure = [
+      `Gate B failed (changed files outside src/).`,
+      detail,
+      `Restore those files with git checkout (for example: git checkout -- ${files}) and fix the bug in src/ without changing existing expected output.`,
+      'Do not commit. Summarise what you changed.',
+    ].join('\n');
+    return {
+      ok: false,
+      gateB: {
+        ok: false,
+        tests: { passed: 0, total: 0 },
+        suites: [],
+        detail,
+      },
+      failedSuites: outside,
+      failure,
+    };
+  }
+
+  if (typeof testDigest === 'string' && testDigest !== '') {
+    let actual = null;
+    try {
+      actual = testFolderDigest(resolvedTestDir);
+    } catch (err) {
+      actual = `error: ${errorMessage(err)}`;
+    }
+    if (actual !== testDigest) {
+      const detail = 'the generated test was modified';
+      const failure = [
+        'Gate B failed (the generated test was modified).',
+        detail,
+        'Restore the generated test folder and do not edit the generated test; fix the bug in src/ without changing existing expected output.',
+      ].join('\n');
+      return {
+        ok: false,
+        gateB: {
+          ok: false,
+          tests: { passed: 0, total: 0 },
+          suites: [],
+          detail,
+        },
+        failedSuites: [rel],
+        failure,
+      };
+    }
+  }
 
   const target = await runJest({
     cwd: worktree,
@@ -536,19 +644,14 @@ function buildPrBody({
     playground ? `Reporter's playground: \`${playground}\`` : "Reporter's playground: none",
     '',
     "### Reporter's input",
-    `\`\`\`${lang}`,
-    String(input ?? ''),
-    '```',
+    codeFence(String(input ?? ''), lang),
     '',
     "### Reporter's expected output",
-    `\`\`\`${lang}`,
-    String(expected ?? ''),
-    '```',
+    codeFence(String(expected ?? ''), lang),
     '',
     '### Verdicts',
     `- Still broken on latest Prettier ${info.prettierVersion ?? 'unknown'}.`,
     `- Reporter's Prettier version: ${info.reporterVersion ?? 'unknown'}.`,
-    `- Broken on ${info.brokenOn ?? 'unknown'}; fine on ${info.fineOn ?? 'unknown'}.`,
     '',
     '### Gate A — expected output',
     `${gateA.ok ? 'PASS' : 'FAIL'}: ${gateA.detail}`,
@@ -580,7 +683,7 @@ async function runGh({ config, args, run, cwd }) {
       ? config.ghCmd
       : resolveCommand(config.gh || 'gh');
   const prefix = Array.isArray(ghCmd.prefixArgs) ? ghCmd.prefixArgs : [];
-  return run(ghCmd.cmd, [...prefix, ...args], { cwd, timeoutMs: 60000 });
+  return run(ghCmd.cmd, [...prefix, ...args], { cwd, timeoutMs: 60000, env: process.env });
 }
 
 function ghOutput(result) {
@@ -766,6 +869,7 @@ export async function runGatekeeper({
 
   const issueObj = issue && typeof issue === 'object' ? issue : {};
   const issueTitle = issueObj.title ?? `issue ${n}`;
+  const safeIssueTitle = sanitizeTitle(issueTitle);
   const worktree = triage.worktree;
   const testDir = triage.testDir;
   const branch = triage.branch || `replay/${n}`;
@@ -773,6 +877,18 @@ export async function runGatekeeper({
     ? path.resolve(testDir)
     : path.resolve(worktree, testDir);
   const testRel = path.relative(path.resolve(worktree), resolvedTestDir).split(path.sep).join('/');
+  const storedTriage =
+    existing && existing.triage && typeof existing.triage === 'object' ? existing.triage : null;
+  const storedDigest =
+    storedTriage && typeof storedTriage.testDigest === 'string' && storedTriage.testDigest !== ''
+      ? storedTriage.testDigest
+      : existing && typeof existing.testDigest === 'string' && existing.testDigest !== ''
+        ? existing.testDigest
+        : null;
+  const testDigest =
+    triage && typeof triage === 'object' && typeof triage.testDigest === 'string' && triage.testDigest !== ''
+      ? triage.testDigest
+      : storedDigest;
 
   function logLine(message) {
     if (log && typeof log.agent === 'function') log.agent('gatekeeper', message);
@@ -825,6 +941,9 @@ export async function runGatekeeper({
           suites: Array.isArray(pendingRecord.gateB.suites)
             ? [...pendingRecord.gateB.suites]
             : [],
+          ...(pendingRecord.gateB.detail !== undefined
+            ? { detail: pendingRecord.gateB.detail }
+            : {}),
         }
       : { ok: false, tests: { passed: 0, total: 0 }, suites: [] };
   let gateC =
@@ -880,6 +999,7 @@ export async function runGatekeeper({
         ok: gateB.ok,
         tests: { passed: gateB.tests.passed, total: gateB.tests.total },
         suites: [...(gateB.suites || [])],
+        ...(gateB.detail !== undefined ? { detail: gateB.detail } : {}),
       },
       gateC: {
         status: gateC.status,
@@ -963,7 +1083,7 @@ export async function runGatekeeper({
         break;
       }
 
-      const resultB = await evaluateGateB({ config, worktree, testDir });
+      const resultB = await evaluateGateB({ config, worktree, testDir, testDigest });
       gateB = resultB.gateB;
       lastFailedSuites = resultB.failedSuites || [];
 
@@ -997,14 +1117,14 @@ export async function runGatekeeper({
         break;
       }
 
-      const headSha = await commitAll(config, n, `fix: ${issueTitle} (replay)`, { cwd: worktree });
+      const headSha = await commitAll(config, n, `fix: ${safeIssueTitle} (replay)`, { cwd: worktree });
       await pushBranch(config, n, { cwd: worktree });
       pushed = true;
       pushedHeadSha = String(headSha || '').trim();
 
       const ghCwd = config.forkDir || worktree;
       if (prNumber === null) {
-        const prTitle = `[replay] fix prettier#${n}: ${issueTitle}`;
+        const prTitle = `[replay] fix prettier#${n}: ${safeIssueTitle}`;
         const preliminaryBody = buildPrBody({
           n,
           issue: issueObj,
@@ -1190,6 +1310,7 @@ export async function runGatekeeper({
           ok: gateB.ok,
           tests: { passed: gateB.tests.passed, total: gateB.tests.total },
           suites: [...gateB.suites],
+          ...(gateB.detail !== undefined ? { detail: gateB.detail } : {}),
         },
         gateC: {
           status: gateC.status,
@@ -1253,6 +1374,7 @@ export async function runGatekeeper({
       ok: gateB.ok,
       tests: { passed: gateB.tests.passed, total: gateB.tests.total },
       suites: [...gateB.suites],
+      ...(gateB.detail !== undefined ? { detail: gateB.detail } : {}),
     },
     gateC: {
       status: gateC.status,

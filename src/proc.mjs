@@ -2,6 +2,23 @@ import { spawn, spawnSync } from 'node:child_process';
 import path from 'node:path';
 
 const MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
+const SECRET_ENV_RE = /(TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|API_?KEY|PRIVATE_?KEY)/i;
+
+/**
+ * Copy an environment without variables that look like credentials.
+ * @param {object} [source]
+ * @returns {object}
+ */
+export function childEnv(source = process.env) {
+  const env = {};
+  if (!source || typeof source !== 'object') return env;
+  for (const [key, value] of Object.entries(source)) {
+    if (value === undefined) continue;
+    if (SECRET_ENV_RE.test(key)) continue;
+    env[key] = value;
+  }
+  return env;
+}
 
 function collector(limit) {
   const chunks = [];
@@ -98,7 +115,7 @@ export function run(cmd, args = [], options = {}) {
     try {
       child = spawn(cmd, args, {
         cwd,
-        env: env === undefined ? process.env : env,
+        env: env === undefined ? childEnv() : env,
         shell,
         windowsHide: true,
         detached,

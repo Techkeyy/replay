@@ -4,6 +4,23 @@ import { assertForkRemote } from './config.mjs';
 import { run } from './proc.mjs';
 
 const GIT_TIMEOUT_MS = 120000;
+const IGNORED_WORKTREE_NAMES = ['node_modules', '.tirion', '.agents', '.claude'];
+
+/**
+ * Whether a worktree-relative path is one of the shared ignored names.
+ * @param {string} relPath
+ * @returns {boolean}
+ */
+export function isIgnoredWorktreePath(relPath) {
+  const norm = String(relPath ?? '')
+    .replace(/\\/g, '/')
+    .replace(/^\.\//, '');
+  if (!norm) return true;
+  for (const name of IGNORED_WORKTREE_NAMES) {
+    if (norm === name || norm.startsWith(`${name}/`)) return true;
+  }
+  return false;
+}
 
 export function worktreePath(config, n) {
   return path.join(config.worktreesDir, `replay-${n}`);
@@ -13,8 +30,8 @@ export function branchName(n) {
   return `replay/${n}`;
 }
 
-async function git(args, { cwd, allowFailure = false } = {}) {
-  const result = await run('git', args, { cwd, timeoutMs: GIT_TIMEOUT_MS });
+async function git(args, { cwd, allowFailure = false, env } = {}) {
+  const result = await run('git', args, { cwd, timeoutMs: GIT_TIMEOUT_MS, env });
   if (!allowFailure && result.code !== 0) {
     const detail = (result.stderr || result.stdout || '').trim();
     throw new Error(`git ${args.join(' ')} failed (code ${result.code})${detail ? `: ${detail}` : ''}`);
@@ -126,7 +143,11 @@ export async function ensureWorktree(config, n, { fetch = true } = {}) {
       .map((line) => line.trim())
       .includes('origin');
     if (hasOrigin) {
-      await git(['fetch', 'origin', 'main'], { cwd: config.forkDir, allowFailure: true });
+      await git(['fetch', 'origin', 'main'], {
+        cwd: config.forkDir,
+        allowFailure: true,
+        env: process.env,
+      });
     }
   }
 
@@ -199,25 +220,104 @@ function gitCwd(config, n, cwd) {
   return fs.existsSync(wt) ? wt : config.forkDir;
 }
 
+async function assertPushUrls(config, workdir) {
+  const result = await git(['remote', 'get-url', '--push', '--all', 'origin'], {
+    cwd: workdir,
+    allowFailure: true,
+  });
+  if (!result || result.code !== 0) {
+    const detail = (result && (result.stderr || result.stdout) || '').trim();
+    throw new Error(`could not read push URLs for origin${detail ? `: ${detail}` : ''}`);
+  }
+  const urls = String(result.stdout || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (urls.length === 0) {
+    throw new Error('could not read push URLs for origin: no push URL configured');
+  }
+  for (const url of urls) {
+    assertForkRemote(url, config);
+  }
+}
+
+/**
+ * List every path the worktree changes relative to the merge base of HEAD and
+ * the configured base ref: committed, staged, unstaged, untracked, deletions
+ * and both sides of renames, excluding the shared ignored names.
+ * @param {string} worktree
+ * @param {string} baseRef
+ * @returns {Promise<string[]>}
+ */
+export async function changedPathsSinceBase(worktree, baseRef) {
+  const cwd = worktree;
+  const base = String(baseRef ?? '').trim();
+  if (!base) throw new Error('baseRef is required to list changed files');
+  const baseResult = await git(['merge-base', 'HEAD', base], { cwd, allowFailure: true });
+  if (!baseResult || baseResult.code !== 0) {
+    const detail = (baseResult && (baseResult.stderr || baseResult.stdout) || '').trim();
+    throw new Error(`git merge-base HEAD ${base} failed${detail ? `: ${detail}` : ''}`);
+  }
+  const mergeBase = String(baseResult.stdout || '').trim();
+  if (!mergeBase) throw new Error(`git merge-base HEAD ${base} returned no commit`);
+  const diff = await git(['diff', '--name-status', '-z', '-M', mergeBase, '--'], {
+    cwd,
+    allowFailure: true,
+  });
+  if (!diff || diff.code !== 0) {
+    const detail = (diff && (diff.stderr || diff.stdout) || '').trim();
+    throw new Error(`git diff against ${mergeBase} failed${detail ? `: ${detail}` : ''}`);
+  }
+  const paths = new Set();
+  const tokens = String(diff.stdout || '').split('\0');
+  for (let i = 0; i < tokens.length; ) {
+    const status = tokens[i];
+    if (!status) {
+      i += 1;
+      continue;
+    }
+    if (status[0] === 'R' || status[0] === 'C') {
+      if (tokens[i + 1]) paths.add(tokens[i + 1]);
+      if (tokens[i + 2]) paths.add(tokens[i + 2]);
+      i += 3;
+    } else {
+      if (tokens[i + 1]) paths.add(tokens[i + 1]);
+      i += 2;
+    }
+  }
+  const others = await git(['ls-files', '--others', '--exclude-standard', '-z'], {
+    cwd,
+    allowFailure: true,
+  });
+  if (!others || others.code !== 0) {
+    const detail = (others && (others.stderr || others.stdout) || '').trim();
+    throw new Error(`git ls-files failed${detail ? `: ${detail}` : ''}`);
+  }
+  for (const rel of String(others.stdout || '').split('\0')) {
+    if (rel) paths.add(rel);
+  }
+  return [...paths]
+    .map((rel) => rel.replace(/\\/g, '/'))
+    .filter((rel) => !isIgnoredWorktreePath(rel))
+    .sort();
+}
+
 export async function pushBranch(config, n, { cwd } = {}) {
   const workdir = gitCwd(config, n, cwd);
-  const urlResult = await git(['remote', 'get-url', 'origin'], { cwd: workdir });
-  assertForkRemote(String(urlResult.stdout || '').trim());
+  await assertPushUrls(config, workdir);
   const branch = branchName(n);
-  const result = await git(['push', 'origin', branch], { cwd: workdir });
+  const result = await git(['push', 'origin', branch], { cwd: workdir, env: process.env });
   return result;
 }
 
 export async function deleteRemoteBranch(config, n, { cwd } = {}) {
   const workdir = gitCwd(config, n, cwd);
-  const urlResult = await git(['remote', 'get-url', 'origin'], { cwd: workdir, allowFailure: true });
-  if (urlResult.code === 0) {
-    assertForkRemote(String(urlResult.stdout || '').trim());
-  }
+  await assertPushUrls(config, workdir);
   const branch = branchName(n);
   const result = await git(['push', 'origin', '--delete', branch], {
     cwd: workdir,
     allowFailure: true,
+    env: process.env,
   });
   if (result.code !== 0) {
     const output = `${result.stdout || ''}\n${result.stderr || ''}`;

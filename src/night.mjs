@@ -17,6 +17,7 @@ import {
 import { functionModel } from '@future-agi/omega-core/testing';
 import { loadConfig } from './config.mjs';
 import { fetchOpenIssues, NotCheckedError } from './clerk.mjs';
+import { cleanFinishedIssue, ensureDiskSpace } from './disk-care.mjs';
 import { Ledger, writeJsonAtomic } from './ledger.mjs';
 import { createLogger } from './log.mjs';
 import { computeCounts, templateIntro, writeReports } from './reporter.mjs';
@@ -813,6 +814,8 @@ export async function runNight({
 
   const ledgerFactory = deps.Ledger || Ledger;
   const ledger = ledgerFactory.load(stateDir);
+  const cleanFinishedIssueFn = deps.cleanFinishedIssue || cleanFinishedIssue;
+  const ensureDiskSpaceFn = deps.ensureDiskSpace || ensureDiskSpace;
   const computeCountsFn = deps.computeCounts || computeCounts;
   const templateIntroFn = deps.templateIntro || templateIntro;
   const writeReportsFn = deps.writeReports || writeReports;
@@ -902,6 +905,7 @@ export async function runNight({
   writeProgressSnapshot();
 
   let queueRemaining = 0;
+  const cleanedIssues = new Set();
   const rawHeartbeat = sourceEnv.REPLAY_HEARTBEAT_SEC;
   let heartbeatMs = 600000;
   if (rawHeartbeat !== undefined && rawHeartbeat !== null && rawHeartbeat !== '') {
@@ -1005,6 +1009,33 @@ export async function runNight({
         endReason = 'time up';
         break;
       }
+      let diskOk = true;
+      try {
+        diskOk = await ensureDiskSpaceFn({
+          config: nightConfig,
+          finishedIssues: ledger
+            .all()
+            .filter(
+              (record) =>
+                record && record.final === true && record.number !== undefined && record.number !== null,
+            )
+            .map((record) => record.number),
+          log,
+          home: deps.home,
+          statfs: deps.statfs,
+          ledger,
+          cleanedIssues,
+        });
+      } catch (err) {
+        log.warn(`disk: warning: disk space check failed: ${safeErrorText(err, sourceEnv)}`, {
+          event: 'disk-warn',
+          error: safeErrorText(err, sourceEnv),
+        });
+      }
+      if (diskOk === false) {
+        endReason = 'low disk';
+        break;
+      }
       const item = queue[i];
       queueRemaining = queue.length - i - 1;
       try {
@@ -1025,6 +1056,28 @@ export async function runNight({
           });
         } catch {
           // ignore ledger update failure
+        }
+      }
+      if (ledger.isFinal(item.n)) {
+        const key = String(item.n);
+        if (!cleanedIssues.has(key)) {
+          try {
+            await cleanFinishedIssueFn({
+              config: nightConfig,
+              n: item.n,
+              log,
+              home: deps.home,
+              statfs: deps.statfs,
+              ledger,
+            });
+          } catch (err) {
+            log.warn(`disk: warning: clean #${item.n} failed: ${safeErrorText(err, sourceEnv)}`, {
+              event: 'disk-warn',
+              n: item.n,
+              error: safeErrorText(err, sourceEnv),
+            });
+          }
+          cleanedIssues.add(key);
         }
       }
       if (hasTirionAttempt(ledger, item.n)) {

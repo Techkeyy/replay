@@ -17,6 +17,7 @@ import {
   nonDefaultOptions,
   rankEligible,
   substituteSnapshotOutput,
+  testFolderDigest,
   triageIssue,
 } from '../src/triager.mjs';
 
@@ -239,6 +240,14 @@ test('makeFormatTestJs emits runFormatTest with optional options', () => {
     makeFormatTestJs('babel', { printWidth: 40, semi: false }),
     'runFormatTest(import.meta, ["babel"], {"printWidth":40,"semi":false});\n',
   );
+  assert.equal(
+    makeFormatTestJs('babel', {
+      printWidth: 40,
+      plugins: ['data:text/javascript,globalThis.__pwned=1'],
+      filepath: 'evil.ts',
+    }),
+    'runFormatTest(import.meta, ["babel"], {"printWidth":40});\n',
+  );
 });
 
 test('substituteSnapshotOutput rewrites output section and escapes template literals', () => {
@@ -286,6 +295,7 @@ test('triageIssue creates a failing snapshot test, records it and is idempotent'
     path.join(result.worktree, 'tests', 'format', 'typescript', 'replay-101'),
   );
   assert.equal(result.testMode, 'snapshot');
+  assert.match(result.testDigest, /^[0-9a-f]{64}$/);
   assert.equal(result.failingProof.failed, 1);
   assert.match(result.failingProof.tail, /Tests: 1 failed, 1 total/);
 
@@ -316,6 +326,8 @@ test('triageIssue creates a failing snapshot test, records it and is idempotent'
   assert.equal(saved.triage.status, 'ready');
   assert.equal(saved.triage.testMode, 'snapshot');
   assert.equal(saved.triage.testDir, result.testDir);
+  assert.equal(saved.triage.testDigest, result.testDigest);
+  assert.equal(saved.testDigest, result.testDigest);
   assert.equal(lines.length, 1);
   assert.equal(lines[0].name, 'triager');
   assert.equal(
@@ -442,6 +454,22 @@ test('triageIssue falls back to a plain test when snapshot scaffolding fails', a
   } finally {
     delete process.env.REPLAY_FAKE_JEST_SCAFFOLD_FAIL;
   }
+});
+
+test('testFolderDigest hashes sorted paths and normalises CRLF to LF', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-digest-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'nested'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'a.txt'), 'one\r\ntwo\r\n');
+  fs.writeFileSync(path.join(root, 'nested', 'b.txt'), 'three\n');
+  const digest = testFolderDigest(root);
+  assert.match(digest, /^[0-9a-f]{64}$/);
+  fs.writeFileSync(path.join(root, 'a.txt'), 'one\ntwo\n');
+  assert.equal(testFolderDigest(root), digest);
+  fs.writeFileSync(path.join(root, 'nested', 'b.txt'), 'four\n');
+  assert.notEqual(testFolderDigest(root), digest);
+  fs.renameSync(path.join(root, 'nested', 'b.txt'), path.join(root, 'nested', 'c.txt'));
+  assert.notEqual(testFolderDigest(root), digest);
 });
 
 test('removeWorktree deletes the worktree but never the shared node_modules target', async (t) => {

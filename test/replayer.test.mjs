@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import lzString from 'lz-string';
 import prettier from 'prettier';
+import { decodePlaygroundLink } from '../src/playground.mjs';
 import { replay, replayIssue } from '../src/replayer.mjs';
 
 const FIXTURE_DIR = new URL('./fixtures/issues/', import.meta.url);
@@ -92,6 +93,69 @@ test('replay catches a throwing fake prettier and never throws', async () => {
   assert.equal(partial.output, 'x');
   assert.equal(partial.secondOutput, null);
   assert.equal(partial.error, 'second pass failed');
+});
+
+test('replay of a hostile playground link never imports plugins or sets __pwned', async (t) => {
+  delete globalThis.__pwned;
+  t.after(() => {
+    delete globalThis.__pwned;
+  });
+  const payload = JSON.stringify({
+    content: 'const x=1',
+    options: JSON.parse(
+      '{"parser":"babel;globalThis.__pwned=1","plugins":["data:text/javascript,globalThis.__pwned=1"],"plugin":"evil","config":"evil","filepath":"file.ts","__proto__":{"polluted":true}}',
+    ),
+  });
+  const link = `https://prettier.io/playground/#${lzString.compressToEncodedURIComponent(payload)}`;
+  const state = decodePlaygroundLink(link);
+  assert.ok(state);
+
+  const seen = [];
+  await replay({
+    state,
+    prettier: {
+      version: '9.9.9',
+      format(text, options) {
+        seen.push(options);
+        return text;
+      },
+    },
+  });
+  assert.equal(seen.length, 2);
+  for (const key of ['parser', 'plugins', 'plugin', 'config', '__proto__']) {
+    assert.equal(Object.hasOwn(seen[0], key), false);
+  }
+  assert.equal(seen[0].filepath, 'file.js');
+  assert.equal(globalThis.__pwned, undefined);
+
+  const real = await replay({ state });
+  assert.equal(real.error, null);
+  assert.equal(globalThis.__pwned, undefined);
+});
+
+test('replay sanitizes options from older state records and never takes filepath', async () => {
+  const seen = [];
+  await replay({
+    state: {
+      content: 'const x=1',
+      options: JSON.parse(
+        '{"parser":"babel","plugins":["data:text/javascript,globalThis.__pwned=1"],"config":"evil","filepath":"evil.ts","printWidth":40}',
+      ),
+    },
+    prettier: {
+      version: '9.9.9',
+      format(text, options) {
+        seen.push(options);
+        return text;
+      },
+    },
+  });
+  assert.equal(seen.length, 2);
+  assert.equal(Object.hasOwn(seen[0], 'plugins'), false);
+  assert.equal(Object.hasOwn(seen[0], 'config'), false);
+  assert.equal(Object.hasOwn(seen[0], 'filepath'), false);
+  assert.equal(seen[0].parser, 'babel');
+  assert.equal(seen[0].printWidth, 40);
 });
 
 test('replay with installed prettier formats a tiny JS snippet idempotently', async () => {
