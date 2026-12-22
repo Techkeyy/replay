@@ -24,7 +24,9 @@ export class NotCheckedError extends Error {
 }
 
 async function defaultRunner(args) {
-  const { stdout } = await execFileAsync('gh', args, {
+  // REPLAY_GH_BIN allows tests and deployments to point at a different gh binary.
+  const ghBin = process.env.REPLAY_GH_BIN || 'gh';
+  const { stdout } = await execFileAsync(ghBin, args, {
     maxBuffer: 50 * 1024 * 1024,
     windowsHide: true,
   });

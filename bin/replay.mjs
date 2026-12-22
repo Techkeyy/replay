@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import { Ledger } from '../src/ledger.mjs';
 import { createLogger } from '../src/log.mjs';
 import { fetchOpenIssues, keepWithPlaygroundLink, NotCheckedError } from '../src/clerk.mjs';
@@ -12,7 +13,31 @@ const USAGE = `Usage: replay <command> [options]
 Commands:
   scan [--limit N] [--prettier-path P] [--force]   Replay open issues and record verdicts
   init | start | status | report | drill            Not implemented in phase 1
+
+Environment:
+  REPLAY_ISSUES_FILE=path.json   Replay issues from this JSON array instead of gh
+  REPLAY_GH_BIN=path             gh binary (default: gh)
+  REPLAY_STATE_DIR=dir           State directory (default: state)
 `;
+
+async function loadIssuesFile(file) {
+  let raw;
+  try {
+    raw = fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    throw new NotCheckedError(`cannot read issues file ${file}: ${err.message}`, { cause: err });
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    throw new NotCheckedError(`issues file ${file} is not valid JSON: ${err.message}`, { cause: err });
+  }
+  if (!Array.isArray(parsed)) {
+    throw new NotCheckedError(`issues file ${file} must contain a JSON array`);
+  }
+  return parsed;
+}
 
 function parseScanArgs(args) {
   const opts = { limit: undefined, prettierPath: undefined, force: false };
@@ -67,9 +92,11 @@ async function runScan(args) {
 
   let rawIssues;
   try {
-    rawIssues = await fetchOpenIssues(
-      parsedArgs.limit !== undefined ? { limit: parsedArgs.limit } : {},
-    );
+    rawIssues = process.env.REPLAY_ISSUES_FILE
+      ? await loadIssuesFile(process.env.REPLAY_ISSUES_FILE)
+      : await fetchOpenIssues(
+          parsedArgs.limit !== undefined ? { limit: parsedArgs.limit } : {},
+        );
   } catch (err) {
     if (err instanceof NotCheckedError || (err && err.name === 'NotCheckedError')) {
       const reason = err.message;
@@ -90,7 +117,10 @@ async function runScan(args) {
 
   for (const rawIssue of selected) {
     const n = rawIssue.number;
-    if (ledger.stageDone(n, 'replayer') && !parsedArgs.force) continue;
+    if (ledger.stageDone(n, 'replayer') && !parsedArgs.force) {
+      logger.agent('replayer', `#${n} skipped (already done)`);
+      continue;
+    }
 
     const parsed = linkedByNumber.get(String(n)) || parseIssue(rawIssue);
     let notReplayableReason = null;

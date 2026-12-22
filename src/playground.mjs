@@ -2,17 +2,18 @@ import lzString from 'lz-string';
 
 const { decompressFromEncodedURIComponent } = lzString;
 
-const PLAYGROUND_LINK_RE = /https:\/\/prettier\.io\/playground\/#([A-Za-z0-9+\-_$]+)/;
+const PLAYGROUND_LINK_RE = /https:\/\/prettier\.io\/playground\/?(?:\?[^#\s)]*)?#([A-Za-z0-9+\-_$%.!~*']+)/;
 
-const BOLD_HEADING_RE = /^\*\*[^*\n]+\*\*/;
+const BOLD_HEADING_RE = /^(?:\*\*[^*\n]+\*\*|#{1,6}\s+\S)/;
 const FENCE_RE = /^```/;
 const CLOSING_FENCE_RE = /^```\s*$/;
 const IGNORE_RE = /^\s*<!--\s*prettier-ignore\s*-->\s*$/;
+const HEADING_PREFIX = '(?:\\*\\*|#{1,6}\\s+)';
 
 const HEADINGS = {
-  output: /^\*\*output\b/i,
-  secondOutput: /^\*\*second output\b/i,
-  expected: /^\*\*expected (?:output|behavior)\b/i,
+  output: new RegExp(`^${HEADING_PREFIX}output\\b`, 'i'),
+  secondOutput: new RegExp(`^${HEADING_PREFIX}second output\\b`, 'i'),
+  expected: new RegExp(`^${HEADING_PREFIX}expected (?:output|behavior)\\b`, 'i'),
 };
 
 const STRIPPED_OPTIONS = ['cursorOffset', 'rangeStart', 'rangeEnd'];
@@ -39,13 +40,27 @@ export function decodePlaygroundLink(text) {
   const m = PLAYGROUND_LINK_RE.exec(text);
   if (!m) return null;
 
-  let json;
+  const candidates = [];
   try {
-    const decoded = decompressFromEncodedURIComponent(m[1]);
-    if (typeof decoded !== 'string') return null;
-    json = JSON.parse(decoded);
+    const decompressed = decompressFromEncodedURIComponent(m[1]);
+    if (typeof decompressed === 'string') candidates.push(decompressed);
   } catch {
-    return null;
+    // fall through to percent-decoding
+  }
+  try {
+    candidates.push(decodeURIComponent(m[1]));
+  } catch {
+    // ignore malformed percent-encoding
+  }
+
+  let json = null;
+  for (const candidate of candidates) {
+    try {
+      json = JSON.parse(candidate);
+      break;
+    } catch {
+      // try the next decoding
+    }
   }
 
   if (!json || typeof json !== 'object') return null;
