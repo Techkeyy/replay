@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeFileAtomicSync } from './atomic.mjs';
 
 export const STAGES = ['replayer', 'triager', 'fixer', 'gatekeeper'];
 export const STAGE_STATUSES = ['pending', 'running', 'done', 'skipped', 'failed'];
@@ -40,32 +41,7 @@ function buildStages(previousStages, patchStages, now) {
  * @param {any} data
  */
 export function writeJsonAtomic(filePath, data) {
-  const dir = path.dirname(filePath);
-  fs.mkdirSync(dir, { recursive: true });
-  const tmp = path.join(dir, `.${path.basename(filePath)}.${process.pid}.${Date.now()}.tmp`);
-  let fd;
-  try {
-    fd = fs.openSync(tmp, 'w');
-    fs.writeFileSync(fd, JSON.stringify(data, null, 2));
-    fs.fsyncSync(fd);
-    fs.closeSync(fd);
-    fd = undefined;
-    fs.renameSync(tmp, filePath);
-  } catch (err) {
-    if (fd !== undefined) {
-      try {
-        fs.closeSync(fd);
-      } catch {
-        // ignore close failure
-      }
-    }
-    try {
-      fs.rmSync(tmp, { force: true });
-    } catch {
-      // ignore cleanup failure
-    }
-    throw err;
-  }
+  writeFileAtomicSync(filePath, JSON.stringify(data, null, 2));
 }
 
 function resolveDir(dir) {

@@ -192,6 +192,7 @@ test('a full fast night over the fake world processes the queue, writes reports 
   const report = fs.readFileSync(path.join(ctx.runsDir, NIGHT, 'morning-report.md'), 'utf8');
   assert.match(report, /# Morning report — 2026-12-22/);
   assert.match(report, /PRs opened/);
+  assert.match(report, /Omega tool journal status: file \(state\/tool-journal\)\./);
 });
 
 test('--max-issues 1 works only the first queued issue and stops', async (t) => {
@@ -426,6 +427,8 @@ test('CLI: status without state, start/status/report in the fake world, and unkn
   assert.equal(report.status, 0, report.stderr);
   assert.match(report.stdout, /morning-report\.md/);
   assert.match(report.stdout, /morning-report\.html/);
+  const reportMd = fs.readFileSync(path.join(ctx.runsDir, NIGHT, 'morning-report.md'), 'utf8');
+  assert.match(reportMd, /Omega tool journal status: file \(state\/tool-journal\)\./);
 
   const bad = spawnSync(process.execPath, [BIN, 'start', '--bogus-flag'], {
     cwd: ctx.dir,

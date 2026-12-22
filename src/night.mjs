@@ -1038,6 +1038,7 @@ export async function runNight({
         night,
         ledger,
         introText: templateIntroFn(countsNow),
+        toolJournal: TOOL_JOURNAL_STATUS,
       });
     }
     if (!endReason) endReason = 'queue empty';
@@ -1102,6 +1103,7 @@ export async function runNight({
     night,
     ledger,
     introText,
+    toolJournal: TOOL_JOURNAL_STATUS,
   });
 
   const summaryLines = [

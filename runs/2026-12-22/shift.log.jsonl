@@ -1,0 +1,1170 @@
+{"event":"night-start","night":"2026-12-22","ts":"2026-12-22T03:36:58.101Z","level":"info","msg":"night 2026-12-22 started"}
+{"ts":"2026-12-22T03:37:09.368Z","level":"info","msg":"notes: using DeepSeek deepseek-chat"}
+{"ts":"2026-12-22T03:37:09.399Z","agent":"replayer","level":"agent","msg":"#20825 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:09.416Z","agent":"replayer","level":"agent","msg":"#20753 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:09.432Z","agent":"replayer","level":"agent","msg":"#20744 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:09.558Z","agent":"replayer","level":"agent","msg":"#20705 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:09.649Z","agent":"replayer","level":"agent","msg":"#20691 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:09.696Z","agent":"replayer","level":"agent","msg":"#20674 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:09.717Z","agent":"replayer","level":"agent","msg":"#20630 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:09.739Z","agent":"replayer","level":"agent","msg":"#20617 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:09.769Z","agent":"replayer","level":"agent","msg":"#20608 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:09.791Z","agent":"replayer","level":"agent","msg":"#20591 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:09.821Z","agent":"replayer","level":"agent","msg":"#20590 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:09.835Z","agent":"replayer","level":"agent","msg":"#20571 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:09.923Z","agent":"replayer","level":"agent","msg":"#20567 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:09.960Z","agent":"replayer","level":"agent","msg":"#20560 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:09.985Z","agent":"replayer","level":"agent","msg":"#20531 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:10.002Z","agent":"replayer","level":"agent","msg":"#20520 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:10.053Z","agent":"replayer","level":"agent","msg":"#20495 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:10.068Z","agent":"replayer","level":"agent","msg":"#20408 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:10.101Z","agent":"replayer","level":"agent","msg":"#20381 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.366Z","agent":"replayer","level":"agent","msg":"#20378 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.452Z","agent":"replayer","level":"agent","msg":"#20355 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.471Z","agent":"replayer","level":"agent","msg":"#20307 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:13.487Z","agent":"replayer","level":"agent","msg":"#20306 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:13.515Z","agent":"replayer","level":"agent","msg":"#20220 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.540Z","agent":"replayer","level":"agent","msg":"#20199 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.564Z","agent":"replayer","level":"agent","msg":"#20176 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.589Z","agent":"replayer","level":"agent","msg":"#20174 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.621Z","agent":"replayer","level":"agent","msg":"#20170 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.644Z","agent":"replayer","level":"agent","msg":"#20169 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.664Z","agent":"replayer","level":"agent","msg":"#20164 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.688Z","agent":"replayer","level":"agent","msg":"#20162 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.712Z","agent":"replayer","level":"agent","msg":"#20105 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.796Z","agent":"replayer","level":"agent","msg":"#20096 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:13.817Z","agent":"replayer","level":"agent","msg":"#20095 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:18.738Z","agent":"replayer","level":"agent","msg":"#20048 fixed (prettier 3.10.3, broken on 3.9.6, fine on 3.10.3)"}
+{"ts":"2026-12-22T03:37:18.761Z","agent":"replayer","level":"agent","msg":"#20047 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:18.787Z","agent":"replayer","level":"agent","msg":"#20046 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:18.806Z","agent":"replayer","level":"agent","msg":"#20022 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:18.842Z","agent":"replayer","level":"agent","msg":"#19968 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:18.875Z","agent":"replayer","level":"agent","msg":"#19955 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:18.909Z","agent":"replayer","level":"agent","msg":"#19847 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:18.933Z","agent":"replayer","level":"agent","msg":"#19733 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:18.960Z","agent":"replayer","level":"agent","msg":"#19727 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:18.980Z","agent":"replayer","level":"agent","msg":"#19670 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:19.007Z","agent":"replayer","level":"agent","msg":"#19582 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.041Z","agent":"replayer","level":"agent","msg":"#19533 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.072Z","agent":"replayer","level":"agent","msg":"#19530 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.100Z","agent":"replayer","level":"agent","msg":"#19510 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.136Z","agent":"replayer","level":"agent","msg":"#19485 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.163Z","agent":"replayer","level":"agent","msg":"#19427 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.317Z","agent":"replayer","level":"agent","msg":"#19420 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.350Z","agent":"replayer","level":"agent","msg":"#19339 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.377Z","agent":"replayer","level":"agent","msg":"#19271 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.437Z","agent":"replayer","level":"agent","msg":"#19224 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.456Z","agent":"replayer","level":"agent","msg":"#19203 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:19.492Z","agent":"replayer","level":"agent","msg":"#19140 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:19.527Z","agent":"replayer","level":"agent","msg":"#19137 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:37:19.553Z","agent":"replayer","level":"agent","msg":"#19136 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:19.575Z","agent":"replayer","level":"agent","msg":"#19116 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:19.607Z","agent":"replayer","level":"agent","msg":"#19113 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.629Z","agent":"replayer","level":"agent","msg":"#19085 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:19.654Z","agent":"replayer","level":"agent","msg":"#19078 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:19.686Z","agent":"replayer","level":"agent","msg":"#19067 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.717Z","agent":"replayer","level":"agent","msg":"#19047 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:19.763Z","agent":"replayer","level":"agent","msg":"#19040 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:19.790Z","agent":"replayer","level":"agent","msg":"#18965 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:23.423Z","agent":"replayer","level":"agent","msg":"#18952 fixed (prettier 3.10.3, broken on 3.8.1, fine on 3.10.3)"}
+{"ts":"2026-12-22T03:37:23.455Z","agent":"replayer","level":"agent","msg":"#18947 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:23.482Z","agent":"replayer","level":"agent","msg":"#18937 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:23.510Z","agent":"replayer","level":"agent","msg":"#18933 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:23.556Z","agent":"replayer","level":"agent","msg":"#18926 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:23.589Z","agent":"replayer","level":"agent","msg":"#18889 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:23.617Z","agent":"replayer","level":"agent","msg":"#18859 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:23.645Z","agent":"replayer","level":"agent","msg":"#18847 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:23.686Z","agent":"replayer","level":"agent","msg":"#18843 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:23.715Z","agent":"replayer","level":"agent","msg":"#18842 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:23.748Z","agent":"replayer","level":"agent","msg":"#18838 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:23.791Z","agent":"replayer","level":"agent","msg":"#18829 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:37:23.824Z","agent":"replayer","level":"agent","msg":"#18828 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:23.857Z","agent":"replayer","level":"agent","msg":"#18817 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:23.882Z","agent":"replayer","level":"agent","msg":"#18810 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:23.917Z","agent":"replayer","level":"agent","msg":"#18792 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:23.950Z","agent":"replayer","level":"agent","msg":"#18791 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:23.980Z","agent":"replayer","level":"agent","msg":"#18790 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.029Z","agent":"replayer","level":"agent","msg":"#18783 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.057Z","agent":"replayer","level":"agent","msg":"#18781 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:24.087Z","agent":"replayer","level":"agent","msg":"#18769 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:24.115Z","agent":"replayer","level":"agent","msg":"#18732 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.163Z","agent":"replayer","level":"agent","msg":"#18726 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.212Z","agent":"replayer","level":"agent","msg":"#18704 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.254Z","agent":"replayer","level":"agent","msg":"#18667 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.288Z","agent":"replayer","level":"agent","msg":"#18658 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:24.343Z","agent":"replayer","level":"agent","msg":"#18653 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.388Z","agent":"replayer","level":"agent","msg":"#18646 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.434Z","agent":"replayer","level":"agent","msg":"#18602 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.470Z","agent":"replayer","level":"agent","msg":"#18600 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.527Z","agent":"replayer","level":"agent","msg":"#18536 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:24.573Z","agent":"replayer","level":"agent","msg":"#18529 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.600Z","agent":"replayer","level":"agent","msg":"#18525 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:24.649Z","agent":"replayer","level":"agent","msg":"#18502 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.693Z","agent":"replayer","level":"agent","msg":"#18485 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.731Z","agent":"replayer","level":"agent","msg":"#18459 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:24.784Z","agent":"replayer","level":"agent","msg":"#18456 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:24.828Z","agent":"replayer","level":"agent","msg":"#18430 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:24.879Z","agent":"replayer","level":"agent","msg":"#18412 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:24.930Z","agent":"replayer","level":"agent","msg":"#18388 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:24.962Z","agent":"replayer","level":"agent","msg":"#18360 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:37:25.006Z","agent":"replayer","level":"agent","msg":"#18356 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:25.036Z","agent":"replayer","level":"agent","msg":"#18320 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:37:25.076Z","agent":"replayer","level":"agent","msg":"#18311 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.133Z","agent":"replayer","level":"agent","msg":"#18298 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.166Z","agent":"replayer","level":"agent","msg":"#18209 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:25.208Z","agent":"replayer","level":"agent","msg":"#18207 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.238Z","agent":"replayer","level":"agent","msg":"#18199 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:25.275Z","agent":"replayer","level":"agent","msg":"#18189 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:25.316Z","agent":"replayer","level":"agent","msg":"#18148 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.348Z","agent":"replayer","level":"agent","msg":"#18137 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:25.394Z","agent":"replayer","level":"agent","msg":"#18121 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.435Z","agent":"replayer","level":"agent","msg":"#18115 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.467Z","agent":"replayer","level":"agent","msg":"#18089 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:25.502Z","agent":"replayer","level":"agent","msg":"#18088 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:25.534Z","agent":"replayer","level":"agent","msg":"#18085 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:25.587Z","agent":"replayer","level":"agent","msg":"#18080 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.628Z","agent":"replayer","level":"agent","msg":"#18078 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:25.684Z","agent":"replayer","level":"agent","msg":"#18068 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.723Z","agent":"replayer","level":"agent","msg":"#18067 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.768Z","agent":"replayer","level":"agent","msg":"#18066 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.810Z","agent":"replayer","level":"agent","msg":"#18005 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.858Z","agent":"replayer","level":"agent","msg":"#18000 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.905Z","agent":"replayer","level":"agent","msg":"#17997 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:25.942Z","agent":"replayer","level":"agent","msg":"#17985 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:25.972Z","agent":"replayer","level":"agent","msg":"#17984 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:26.009Z","agent":"replayer","level":"agent","msg":"#17917 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:26.047Z","agent":"replayer","level":"agent","msg":"#17907 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:26.117Z","agent":"replayer","level":"agent","msg":"#17904 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:26.172Z","agent":"replayer","level":"agent","msg":"#17883 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:26.213Z","agent":"replayer","level":"agent","msg":"#17855 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:26.275Z","agent":"replayer","level":"agent","msg":"#17849 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:26.313Z","agent":"replayer","level":"agent","msg":"#17846 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:37:26.390Z","agent":"replayer","level":"agent","msg":"#17816 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:26.461Z","agent":"replayer","level":"agent","msg":"#17803 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:26.515Z","agent":"replayer","level":"agent","msg":"#17796 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:26.575Z","agent":"replayer","level":"agent","msg":"#17791 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:26.613Z","agent":"replayer","level":"agent","msg":"#17790 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:26.665Z","agent":"replayer","level":"agent","msg":"#17776 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:26.710Z","agent":"replayer","level":"agent","msg":"#17763 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:26.752Z","agent":"replayer","level":"agent","msg":"#17761 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:26.802Z","agent":"replayer","level":"agent","msg":"#17759 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:26.845Z","agent":"replayer","level":"agent","msg":"#17748 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:26.892Z","agent":"replayer","level":"agent","msg":"#17741 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:26.924Z","agent":"replayer","level":"agent","msg":"#17737 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:26.975Z","agent":"replayer","level":"agent","msg":"#17734 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:27.029Z","agent":"replayer","level":"agent","msg":"#17732 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:27.083Z","agent":"replayer","level":"agent","msg":"#17731 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:27.189Z","agent":"replayer","level":"agent","msg":"#17713 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:29.918Z","agent":"replayer","level":"agent","msg":"#17703 fixed (prettier 3.10.3, broken on 3.6.2, fine on 3.10.3)"}
+{"ts":"2026-12-22T03:37:29.953Z","agent":"replayer","level":"agent","msg":"#17700 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:37:29.993Z","agent":"replayer","level":"agent","msg":"#17698 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:30.031Z","agent":"replayer","level":"agent","msg":"#17697 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:37:30.075Z","agent":"replayer","level":"agent","msg":"#17694 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:30.204Z","agent":"replayer","level":"agent","msg":"#17690 fixed (prettier 3.10.3, broken on 3.6.2, fine on 3.10.3)"}
+{"ts":"2026-12-22T03:37:30.241Z","agent":"replayer","level":"agent","msg":"#17688 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:30.279Z","agent":"replayer","level":"agent","msg":"#17669 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:30.316Z","agent":"replayer","level":"agent","msg":"#17664 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:30.355Z","agent":"replayer","level":"agent","msg":"#17657 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:30.391Z","agent":"replayer","level":"agent","msg":"#17615 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:30.432Z","agent":"replayer","level":"agent","msg":"#17597 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:30.472Z","agent":"replayer","level":"agent","msg":"#17565 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:30.509Z","agent":"replayer","level":"agent","msg":"#17521 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:30.549Z","agent":"replayer","level":"agent","msg":"#17514 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:30.599Z","agent":"replayer","level":"agent","msg":"#17487 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:30.645Z","agent":"replayer","level":"agent","msg":"#17464 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:30.699Z","agent":"replayer","level":"agent","msg":"#17450 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:30.753Z","agent":"replayer","level":"agent","msg":"#17445 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:30.808Z","agent":"replayer","level":"agent","msg":"#17443 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:30.885Z","agent":"replayer","level":"agent","msg":"#17428 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:30.943Z","agent":"replayer","level":"agent","msg":"#17427 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:30.989Z","agent":"replayer","level":"agent","msg":"#17425 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:31.044Z","agent":"replayer","level":"agent","msg":"#17422 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:31.088Z","agent":"replayer","level":"agent","msg":"#17415 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:31.141Z","agent":"replayer","level":"agent","msg":"#17405 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:31.194Z","agent":"replayer","level":"agent","msg":"#17399 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:31.241Z","agent":"replayer","level":"agent","msg":"#17387 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:31.292Z","agent":"replayer","level":"agent","msg":"#17380 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:31.343Z","agent":"replayer","level":"agent","msg":"#17353 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:31.397Z","agent":"replayer","level":"agent","msg":"#17303 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:31.447Z","agent":"replayer","level":"agent","msg":"#17297 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:35.084Z","agent":"replayer","level":"agent","msg":"#17296 fixed (prettier 3.10.3, broken on 3.5.3, fine on 3.10.3)"}
+{"ts":"2026-12-22T03:37:35.129Z","agent":"replayer","level":"agent","msg":"#17290 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:35.177Z","agent":"replayer","level":"agent","msg":"#17289 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:35.223Z","agent":"replayer","level":"agent","msg":"#17260 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:35.283Z","agent":"replayer","level":"agent","msg":"#17255 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:35.334Z","agent":"replayer","level":"agent","msg":"#17213 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:35.389Z","agent":"replayer","level":"agent","msg":"#17201 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:35.442Z","agent":"replayer","level":"agent","msg":"#17185 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:37:35.495Z","agent":"replayer","level":"agent","msg":"#17148 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:35.546Z","agent":"replayer","level":"agent","msg":"#17144 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:35.631Z","agent":"replayer","level":"agent","msg":"#17142 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:35.679Z","agent":"replayer","level":"agent","msg":"#17110 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:35.777Z","agent":"replayer","level":"agent","msg":"#17104 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:35.846Z","agent":"replayer","level":"agent","msg":"#17103 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:35.920Z","agent":"replayer","level":"agent","msg":"#17099 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:35.975Z","agent":"replayer","level":"agent","msg":"#17097 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:36.057Z","agent":"replayer","level":"agent","msg":"#17096 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:39.760Z","agent":"replayer","level":"agent","msg":"#17048 fixed (prettier 3.10.3, broken on 3.4.2, fine on 3.10.3)"}
+{"ts":"2026-12-22T03:37:39.815Z","agent":"replayer","level":"agent","msg":"#17046 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:39.882Z","agent":"replayer","level":"agent","msg":"#17042 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:39.949Z","agent":"replayer","level":"agent","msg":"#17022 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:40.008Z","agent":"replayer","level":"agent","msg":"#17015 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:40.060Z","agent":"replayer","level":"agent","msg":"#17013 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:40.115Z","agent":"replayer","level":"agent","msg":"#16968 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:40.169Z","agent":"replayer","level":"agent","msg":"#16967 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:40.228Z","agent":"replayer","level":"agent","msg":"#16960 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:40.281Z","agent":"replayer","level":"agent","msg":"#16959 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:40.340Z","agent":"replayer","level":"agent","msg":"#16955 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:40.403Z","agent":"replayer","level":"agent","msg":"#16954 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:40.507Z","agent":"replayer","level":"agent","msg":"#16939 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:40.561Z","agent":"replayer","level":"agent","msg":"#16936 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:40.620Z","agent":"replayer","level":"agent","msg":"#16935 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:40.675Z","agent":"replayer","level":"agent","msg":"#16929 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:40.740Z","agent":"replayer","level":"agent","msg":"#16926 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:40.849Z","agent":"replayer","level":"agent","msg":"#16925 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:40.907Z","agent":"replayer","level":"agent","msg":"#16924 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:41.002Z","agent":"replayer","level":"agent","msg":"#16915 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:41.065Z","agent":"replayer","level":"agent","msg":"#16909 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:41.187Z","agent":"replayer","level":"agent","msg":"#16908 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:41.253Z","agent":"replayer","level":"agent","msg":"#16900 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:41.317Z","agent":"replayer","level":"agent","msg":"#16898 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:41.390Z","agent":"replayer","level":"agent","msg":"#16896 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:41.458Z","agent":"replayer","level":"agent","msg":"#16858 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:41.531Z","agent":"replayer","level":"agent","msg":"#16848 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:41.601Z","agent":"replayer","level":"agent","msg":"#16847 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:41.666Z","agent":"replayer","level":"agent","msg":"#16846 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:41.731Z","agent":"replayer","level":"agent","msg":"#16839 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:41.799Z","agent":"replayer","level":"agent","msg":"#16837 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:41.889Z","agent":"replayer","level":"agent","msg":"#16836 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:41.961Z","agent":"replayer","level":"agent","msg":"#16824 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:42.044Z","agent":"replayer","level":"agent","msg":"#16819 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:42.112Z","agent":"replayer","level":"agent","msg":"#16813 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:42.171Z","agent":"replayer","level":"agent","msg":"#16788 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:42.245Z","agent":"replayer","level":"agent","msg":"#16782 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:42.317Z","agent":"replayer","level":"agent","msg":"#16777 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:42.397Z","agent":"replayer","level":"agent","msg":"#16773 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:42.459Z","agent":"replayer","level":"agent","msg":"#16770 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:42.521Z","agent":"replayer","level":"agent","msg":"#16767 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:42.661Z","agent":"replayer","level":"agent","msg":"#16759 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:42.724Z","agent":"replayer","level":"agent","msg":"#16755 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:42.788Z","agent":"replayer","level":"agent","msg":"#16744 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:42.853Z","agent":"replayer","level":"agent","msg":"#16743 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:42.931Z","agent":"replayer","level":"agent","msg":"#16737 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:42.997Z","agent":"replayer","level":"agent","msg":"#16732 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:43.074Z","agent":"replayer","level":"agent","msg":"#16724 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:43.142Z","agent":"replayer","level":"agent","msg":"#16721 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:47.739Z","agent":"replayer","level":"agent","msg":"#16712 fixed (prettier 3.10.3, broken on 3.3.3, fine on 3.10.3)"}
+{"ts":"2026-12-22T03:37:47.806Z","agent":"replayer","level":"agent","msg":"#16709 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:47.874Z","agent":"replayer","level":"agent","msg":"#16688 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:47.933Z","agent":"replayer","level":"agent","msg":"#16685 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:37:47.993Z","agent":"replayer","level":"agent","msg":"#16681 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:48.049Z","agent":"replayer","level":"agent","msg":"#16659 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:48.109Z","agent":"replayer","level":"agent","msg":"#16658 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:48.188Z","agent":"replayer","level":"agent","msg":"#16655 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:48.267Z","agent":"replayer","level":"agent","msg":"#16654 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:48.329Z","agent":"replayer","level":"agent","msg":"#16620 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:48.378Z","agent":"replayer","level":"agent","msg":"#16616 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:37:48.440Z","agent":"replayer","level":"agent","msg":"#16612 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:48.485Z","agent":"replayer","level":"agent","msg":"#16598 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:37:48.548Z","agent":"replayer","level":"agent","msg":"#16589 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:48.599Z","agent":"replayer","level":"agent","msg":"#16587 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:48.659Z","agent":"replayer","level":"agent","msg":"#16577 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:48.724Z","agent":"replayer","level":"agent","msg":"#16576 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:48.777Z","agent":"replayer","level":"agent","msg":"#16531 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:48.829Z","agent":"replayer","level":"agent","msg":"#16565 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:48.884Z","agent":"replayer","level":"agent","msg":"#16505 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:48.939Z","agent":"replayer","level":"agent","msg":"#16503 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:48.993Z","agent":"replayer","level":"agent","msg":"#16501 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:49.047Z","agent":"replayer","level":"agent","msg":"#16490 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:49.099Z","agent":"replayer","level":"agent","msg":"#16463 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:49.148Z","agent":"replayer","level":"agent","msg":"#16460 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:49.200Z","agent":"replayer","level":"agent","msg":"#16456 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:53.368Z","agent":"replayer","level":"agent","msg":"#16454 fixed (prettier 3.10.3, broken on 3.3.2, fine on 3.10.3)"}
+{"ts":"2026-12-22T03:37:53.447Z","agent":"replayer","level":"agent","msg":"#16441 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:53.511Z","agent":"replayer","level":"agent","msg":"#16439 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:37:53.580Z","agent":"replayer","level":"agent","msg":"#16437 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:53.647Z","agent":"replayer","level":"agent","msg":"#16433 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:53.720Z","agent":"replayer","level":"agent","msg":"#16418 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:53.797Z","agent":"replayer","level":"agent","msg":"#16401 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:53.856Z","agent":"replayer","level":"agent","msg":"#16336 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:53.925Z","agent":"replayer","level":"agent","msg":"#16334 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:54.003Z","agent":"replayer","level":"agent","msg":"#16330 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:54.074Z","agent":"replayer","level":"agent","msg":"#16329 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:54.153Z","agent":"replayer","level":"agent","msg":"#16303 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:54.212Z","agent":"replayer","level":"agent","msg":"#16292 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:54.303Z","agent":"replayer","level":"agent","msg":"#16256 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:54.391Z","agent":"replayer","level":"agent","msg":"#16252 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:54.446Z","agent":"replayer","level":"agent","msg":"#16235 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:54.530Z","agent":"replayer","level":"agent","msg":"#16234 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:54.628Z","agent":"replayer","level":"agent","msg":"#16232 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:54.746Z","agent":"replayer","level":"agent","msg":"#16230 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:54.850Z","agent":"replayer","level":"agent","msg":"#16218 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:54.972Z","agent":"replayer","level":"agent","msg":"#16205 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:55.077Z","agent":"replayer","level":"agent","msg":"#16183 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:55.217Z","agent":"replayer","level":"agent","msg":"#16168 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:55.322Z","agent":"replayer","level":"agent","msg":"#16167 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:55.504Z","agent":"replayer","level":"agent","msg":"#16140 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:55.700Z","agent":"replayer","level":"agent","msg":"#16137 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:55.820Z","agent":"replayer","level":"agent","msg":"#16132 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:55.954Z","agent":"replayer","level":"agent","msg":"#16126 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:37:56.085Z","agent":"replayer","level":"agent","msg":"#16115 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:56.173Z","agent":"replayer","level":"agent","msg":"#16111 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:37:56.247Z","agent":"replayer","level":"agent","msg":"#16099 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:01.322Z","agent":"replayer","level":"agent","msg":"#16094 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:01.440Z","agent":"replayer","level":"agent","msg":"#16080 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:01.517Z","agent":"replayer","level":"agent","msg":"#16077 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:01.582Z","agent":"replayer","level":"agent","msg":"#16037 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:01.650Z","agent":"replayer","level":"agent","msg":"#16025 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:01.719Z","agent":"replayer","level":"agent","msg":"#16002 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:01.812Z","agent":"replayer","level":"agent","msg":"#15999 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:01.884Z","agent":"replayer","level":"agent","msg":"#15998 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:01.958Z","agent":"replayer","level":"agent","msg":"#15986 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:02.027Z","agent":"replayer","level":"agent","msg":"#15978 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:02.090Z","agent":"replayer","level":"agent","msg":"#15976 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:02.141Z","agent":"replayer","level":"agent","msg":"#15974 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:02.230Z","agent":"replayer","level":"agent","msg":"#15970 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:02.311Z","agent":"replayer","level":"agent","msg":"#15964 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:02.361Z","agent":"replayer","level":"agent","msg":"#15956 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:02.420Z","agent":"replayer","level":"agent","msg":"#15922 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:02.491Z","agent":"replayer","level":"agent","msg":"#15921 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:02.565Z","agent":"replayer","level":"agent","msg":"#15918 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:02.621Z","agent":"replayer","level":"agent","msg":"#15905 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:02.697Z","agent":"replayer","level":"agent","msg":"#15899 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:02.777Z","agent":"replayer","level":"agent","msg":"#15878 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:02.862Z","agent":"replayer","level":"agent","msg":"#15876 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:02.937Z","agent":"replayer","level":"agent","msg":"#15875 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:03.002Z","agent":"replayer","level":"agent","msg":"#15872 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:03.092Z","agent":"replayer","level":"agent","msg":"#15846 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:03.168Z","agent":"replayer","level":"agent","msg":"#15843 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:03.232Z","agent":"replayer","level":"agent","msg":"#15840 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:38:03.286Z","agent":"replayer","level":"agent","msg":"#15794 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:03.365Z","agent":"replayer","level":"agent","msg":"#15793 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:03.442Z","agent":"replayer","level":"agent","msg":"#15783 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:03.543Z","agent":"replayer","level":"agent","msg":"#15779 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:03.630Z","agent":"replayer","level":"agent","msg":"#15776 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:03.706Z","agent":"replayer","level":"agent","msg":"#15735 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:03.775Z","agent":"replayer","level":"agent","msg":"#15733 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:03.867Z","agent":"replayer","level":"agent","msg":"#15724 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:03.949Z","agent":"replayer","level":"agent","msg":"#15720 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:04.038Z","agent":"replayer","level":"agent","msg":"#15716 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:04.125Z","agent":"replayer","level":"agent","msg":"#15713 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:04.218Z","agent":"replayer","level":"agent","msg":"#15700 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:04.295Z","agent":"replayer","level":"agent","msg":"#15671 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:04.374Z","agent":"replayer","level":"agent","msg":"#15665 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:04.451Z","agent":"replayer","level":"agent","msg":"#15611 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:04.522Z","agent":"replayer","level":"agent","msg":"#15600 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:04.597Z","agent":"replayer","level":"agent","msg":"#15573 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:08.320Z","agent":"replayer","level":"agent","msg":"#15572 fixed (prettier 3.10.3, broken on 3.0.3, fine on 3.10.3)"}
+{"ts":"2026-12-22T03:38:08.399Z","agent":"replayer","level":"agent","msg":"#15550 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:08.483Z","agent":"replayer","level":"agent","msg":"#15546 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:08.559Z","agent":"replayer","level":"agent","msg":"#15537 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:08.625Z","agent":"replayer","level":"agent","msg":"#15529 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:08.712Z","agent":"replayer","level":"agent","msg":"#15528 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:08.799Z","agent":"replayer","level":"agent","msg":"#15523 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:08.876Z","agent":"replayer","level":"agent","msg":"#15515 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:08.953Z","agent":"replayer","level":"agent","msg":"#15512 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:09.008Z","agent":"replayer","level":"agent","msg":"#15510 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:09.066Z","agent":"replayer","level":"agent","msg":"#15513 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:09.171Z","agent":"replayer","level":"agent","msg":"#15505 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:09.271Z","agent":"replayer","level":"agent","msg":"#15496 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:09.332Z","agent":"replayer","level":"agent","msg":"#15482 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:09.391Z","agent":"replayer","level":"agent","msg":"#15481 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:09.456Z","agent":"replayer","level":"agent","msg":"#15480 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:09.521Z","agent":"replayer","level":"agent","msg":"#15479 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:09.583Z","agent":"replayer","level":"agent","msg":"#15477 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:09.642Z","agent":"replayer","level":"agent","msg":"#15470 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:09.700Z","agent":"replayer","level":"agent","msg":"#15461 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:09.760Z","agent":"replayer","level":"agent","msg":"#15443 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:09.824Z","agent":"replayer","level":"agent","msg":"#15442 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:09.886Z","agent":"replayer","level":"agent","msg":"#15438 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:09.972Z","agent":"replayer","level":"agent","msg":"#15432 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:10.058Z","agent":"replayer","level":"agent","msg":"#15431 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:10.132Z","agent":"replayer","level":"agent","msg":"#15428 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:10.229Z","agent":"replayer","level":"agent","msg":"#15407 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:10.315Z","agent":"replayer","level":"agent","msg":"#15402 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:10.402Z","agent":"replayer","level":"agent","msg":"#15401 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:10.507Z","agent":"replayer","level":"agent","msg":"#15395 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:10.588Z","agent":"replayer","level":"agent","msg":"#15393 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:10.757Z","agent":"replayer","level":"agent","msg":"#15359 fixed (prettier 3.10.3, broken on 3.0.3, fine on 3.10.3)"}
+{"ts":"2026-12-22T03:38:10.844Z","agent":"replayer","level":"agent","msg":"#15356 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:10.927Z","agent":"replayer","level":"agent","msg":"#15353 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:11.009Z","agent":"replayer","level":"agent","msg":"#15340 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:11.095Z","agent":"replayer","level":"agent","msg":"#15339 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:11.181Z","agent":"replayer","level":"agent","msg":"#15336 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:11.271Z","agent":"replayer","level":"agent","msg":"#15262 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:11.353Z","agent":"replayer","level":"agent","msg":"#15259 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:11.434Z","agent":"replayer","level":"agent","msg":"#15257 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:11.519Z","agent":"replayer","level":"agent","msg":"#15255 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:11.612Z","agent":"replayer","level":"agent","msg":"#15250 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:11.701Z","agent":"replayer","level":"agent","msg":"#15231 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:11.799Z","agent":"replayer","level":"agent","msg":"#15228 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:11.876Z","agent":"replayer","level":"agent","msg":"#15226 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:11.964Z","agent":"replayer","level":"agent","msg":"#15205 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:12.054Z","agent":"replayer","level":"agent","msg":"#15203 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:38:12.120Z","agent":"replayer","level":"agent","msg":"#15192 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:12.188Z","agent":"replayer","level":"agent","msg":"#15166 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:12.298Z","agent":"replayer","level":"agent","msg":"#15163 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:12.385Z","agent":"replayer","level":"agent","msg":"#15141 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:16.285Z","agent":"replayer","level":"agent","msg":"#15140 fixed (prettier 3.10.3, broken on 3.0.0, fine on 3.10.3)"}
+{"ts":"2026-12-22T03:38:16.379Z","agent":"replayer","level":"agent","msg":"#15138 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:16.455Z","agent":"replayer","level":"agent","msg":"#15092 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:16.553Z","agent":"replayer","level":"agent","msg":"#15089 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:16.637Z","agent":"replayer","level":"agent","msg":"#15080 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:16.721Z","agent":"replayer","level":"agent","msg":"#15070 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:16.808Z","agent":"replayer","level":"agent","msg":"#15030 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:16.896Z","agent":"replayer","level":"agent","msg":"#15027 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:17.015Z","agent":"replayer","level":"agent","msg":"#15026 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:17.098Z","agent":"replayer","level":"agent","msg":"#15025 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:17.176Z","agent":"replayer","level":"agent","msg":"#15019 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:17.261Z","agent":"replayer","level":"agent","msg":"#14989 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:17.365Z","agent":"replayer","level":"agent","msg":"#14965 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:17.469Z","agent":"replayer","level":"agent","msg":"#14957 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:17.598Z","agent":"replayer","level":"agent","msg":"#14944 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:17.679Z","agent":"replayer","level":"agent","msg":"#14936 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:17.768Z","agent":"replayer","level":"agent","msg":"#14887 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:17.852Z","agent":"replayer","level":"agent","msg":"#14884 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:17.953Z","agent":"replayer","level":"agent","msg":"#14881 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:18.057Z","agent":"replayer","level":"agent","msg":"#14877 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:18.150Z","agent":"replayer","level":"agent","msg":"#14853 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:18.229Z","agent":"replayer","level":"agent","msg":"#14834 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:18.313Z","agent":"replayer","level":"agent","msg":"#14832 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:18.382Z","agent":"replayer","level":"agent","msg":"#14880 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:18.480Z","agent":"replayer","level":"agent","msg":"#14817 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:18.586Z","agent":"replayer","level":"agent","msg":"#14816 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:18.671Z","agent":"replayer","level":"agent","msg":"#14814 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:18.763Z","agent":"replayer","level":"agent","msg":"#14795 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:18.847Z","agent":"replayer","level":"agent","msg":"#14791 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:18.972Z","agent":"replayer","level":"agent","msg":"#14789 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:19.048Z","agent":"replayer","level":"agent","msg":"#14776 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:19.144Z","agent":"replayer","level":"agent","msg":"#14773 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:19.236Z","agent":"replayer","level":"agent","msg":"#14764 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:19.331Z","agent":"replayer","level":"agent","msg":"#14754 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:19.414Z","agent":"replayer","level":"agent","msg":"#14734 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:19.499Z","agent":"replayer","level":"agent","msg":"#14726 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:19.589Z","agent":"replayer","level":"agent","msg":"#14722 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:19.672Z","agent":"replayer","level":"agent","msg":"#14700 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:19.775Z","agent":"replayer","level":"agent","msg":"#14696 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:19.866Z","agent":"replayer","level":"agent","msg":"#14695 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:19.952Z","agent":"replayer","level":"agent","msg":"#14693 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:20.066Z","agent":"replayer","level":"agent","msg":"#14692 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:20.151Z","agent":"replayer","level":"agent","msg":"#14671 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:20.234Z","agent":"replayer","level":"agent","msg":"#14668 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:20.312Z","agent":"replayer","level":"agent","msg":"#14655 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:20.379Z","agent":"replayer","level":"agent","msg":"#14628 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:20.475Z","agent":"replayer","level":"agent","msg":"#14624 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:20.562Z","agent":"replayer","level":"agent","msg":"#14617 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:20.652Z","agent":"replayer","level":"agent","msg":"#14574 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:20.740Z","agent":"replayer","level":"agent","msg":"#14527 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:20.843Z","agent":"replayer","level":"agent","msg":"#14508 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:20.933Z","agent":"replayer","level":"agent","msg":"#14482 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:21.019Z","agent":"replayer","level":"agent","msg":"#14444 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:21.104Z","agent":"replayer","level":"agent","msg":"#14405 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:21.198Z","agent":"replayer","level":"agent","msg":"#14397 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:21.310Z","agent":"replayer","level":"agent","msg":"#14385 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:21.399Z","agent":"replayer","level":"agent","msg":"#14368 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:21.495Z","agent":"replayer","level":"agent","msg":"#14366 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:21.599Z","agent":"replayer","level":"agent","msg":"#14363 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:21.692Z","agent":"replayer","level":"agent","msg":"#14350 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:21.774Z","agent":"replayer","level":"agent","msg":"#14321 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:38:26.060Z","agent":"replayer","level":"agent","msg":"#14315 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:26.151Z","agent":"replayer","level":"agent","msg":"#14293 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:26.241Z","agent":"replayer","level":"agent","msg":"#14291 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:26.346Z","agent":"replayer","level":"agent","msg":"#14270 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:26.435Z","agent":"replayer","level":"agent","msg":"#14260 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:38:26.532Z","agent":"replayer","level":"agent","msg":"#14244 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:26.622Z","agent":"replayer","level":"agent","msg":"#14230 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:26.719Z","agent":"replayer","level":"agent","msg":"#14209 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:26.818Z","agent":"replayer","level":"agent","msg":"#14172 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:26.909Z","agent":"replayer","level":"agent","msg":"#14164 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:27.002Z","agent":"replayer","level":"agent","msg":"#14160 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:27.085Z","agent":"replayer","level":"agent","msg":"#14155 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:27.176Z","agent":"replayer","level":"agent","msg":"#14152 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:38:27.275Z","agent":"replayer","level":"agent","msg":"#14149 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:27.366Z","agent":"replayer","level":"agent","msg":"#14147 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:27.457Z","agent":"replayer","level":"agent","msg":"#14146 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:38:27.542Z","agent":"replayer","level":"agent","msg":"#14107 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:27.631Z","agent":"replayer","level":"agent","msg":"#14090 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:27.709Z","agent":"replayer","level":"agent","msg":"#14084 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:27.791Z","agent":"replayer","level":"agent","msg":"#13961 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:32.032Z","agent":"replayer","level":"agent","msg":"#13953 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:32.128Z","agent":"replayer","level":"agent","msg":"#13932 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:32.211Z","agent":"replayer","level":"agent","msg":"#13914 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:32.288Z","agent":"replayer","level":"agent","msg":"#13912 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:32.376Z","agent":"replayer","level":"agent","msg":"#13827 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:32.487Z","agent":"replayer","level":"agent","msg":"#13782 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:32.597Z","agent":"replayer","level":"agent","msg":"#13779 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:32.689Z","agent":"replayer","level":"agent","msg":"#13692 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:32.785Z","agent":"replayer","level":"agent","msg":"#13674 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:37.192Z","agent":"replayer","level":"agent","msg":"#13634 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:37.380Z","agent":"replayer","level":"agent","msg":"#13580 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:37.675Z","agent":"replayer","level":"agent","msg":"#13553 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:37.827Z","agent":"replayer","level":"agent","msg":"#13540 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:37.974Z","agent":"replayer","level":"agent","msg":"#13539 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:38.150Z","agent":"replayer","level":"agent","msg":"#13538 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:38.357Z","agent":"replayer","level":"agent","msg":"#13533 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:38.475Z","agent":"replayer","level":"agent","msg":"#13518 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:38.642Z","agent":"replayer","level":"agent","msg":"#13515 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:38.780Z","agent":"replayer","level":"agent","msg":"#13500 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:38.925Z","agent":"replayer","level":"agent","msg":"#13498 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:39.100Z","agent":"replayer","level":"agent","msg":"#13481 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:39.260Z","agent":"replayer","level":"agent","msg":"#13480 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:39.417Z","agent":"replayer","level":"agent","msg":"#13479 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:39.582Z","agent":"replayer","level":"agent","msg":"#13477 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:39.748Z","agent":"replayer","level":"agent","msg":"#13443 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:40.076Z","agent":"replayer","level":"agent","msg":"#13413 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:40.235Z","agent":"replayer","level":"agent","msg":"#13354 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:40.403Z","agent":"replayer","level":"agent","msg":"#13318 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:40.735Z","agent":"replayer","level":"agent","msg":"#13310 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:40.902Z","agent":"replayer","level":"agent","msg":"#13291 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:41.042Z","agent":"replayer","level":"agent","msg":"#13271 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:41.187Z","agent":"replayer","level":"agent","msg":"#13263 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:41.325Z","agent":"replayer","level":"agent","msg":"#13259 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:41.618Z","agent":"replayer","level":"agent","msg":"#13219 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:41.785Z","agent":"replayer","level":"agent","msg":"#13215 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:42.027Z","agent":"replayer","level":"agent","msg":"#13213 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:42.304Z","agent":"replayer","level":"agent","msg":"#13188 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:42.458Z","agent":"replayer","level":"agent","msg":"#13175 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:42.585Z","agent":"replayer","level":"agent","msg":"#13160 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:42.778Z","agent":"replayer","level":"agent","msg":"#13150 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:38:42.967Z","agent":"replayer","level":"agent","msg":"#13145 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:43.118Z","agent":"replayer","level":"agent","msg":"#13135 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:43.267Z","agent":"replayer","level":"agent","msg":"#13134 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:43.421Z","agent":"replayer","level":"agent","msg":"#13114 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:38:43.579Z","agent":"replayer","level":"agent","msg":"#13113 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:38:43.741Z","agent":"replayer","level":"agent","msg":"#13108 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:43.867Z","agent":"replayer","level":"agent","msg":"#13101 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:44.010Z","agent":"replayer","level":"agent","msg":"#13094 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:44.223Z","agent":"replayer","level":"agent","msg":"#13084 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:44.378Z","agent":"replayer","level":"agent","msg":"#13082 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:44.520Z","agent":"replayer","level":"agent","msg":"#13076 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:44.655Z","agent":"replayer","level":"agent","msg":"#13057 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:44.930Z","agent":"replayer","level":"agent","msg":"#13041 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:45.089Z","agent":"replayer","level":"agent","msg":"#13037 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:45.245Z","agent":"replayer","level":"agent","msg":"#13033 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:45.433Z","agent":"replayer","level":"agent","msg":"#13014 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:45.595Z","agent":"replayer","level":"agent","msg":"#13012 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:45.806Z","agent":"replayer","level":"agent","msg":"#13008 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:45.953Z","agent":"replayer","level":"agent","msg":"#12992 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:46.119Z","agent":"replayer","level":"agent","msg":"#12991 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:46.314Z","agent":"replayer","level":"agent","msg":"#12986 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:46.501Z","agent":"replayer","level":"agent","msg":"#12985 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:46.640Z","agent":"replayer","level":"agent","msg":"#12981 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:46.797Z","agent":"replayer","level":"agent","msg":"#12960 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:46.978Z","agent":"replayer","level":"agent","msg":"#12958 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:47.156Z","agent":"replayer","level":"agent","msg":"#12951 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:47.307Z","agent":"replayer","level":"agent","msg":"#12929 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:47.439Z","agent":"replayer","level":"agent","msg":"#12925 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:47.592Z","agent":"replayer","level":"agent","msg":"#12923 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:47.736Z","agent":"replayer","level":"agent","msg":"#12922 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:47.912Z","agent":"replayer","level":"agent","msg":"#12920 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:48.071Z","agent":"replayer","level":"agent","msg":"#12887 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:48.198Z","agent":"replayer","level":"agent","msg":"#12886 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:48.313Z","agent":"replayer","level":"agent","msg":"#12880 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:48.415Z","agent":"replayer","level":"agent","msg":"#12865 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:48.518Z","agent":"replayer","level":"agent","msg":"#12863 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:48.604Z","agent":"replayer","level":"agent","msg":"#12807 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:48.701Z","agent":"replayer","level":"agent","msg":"#12806 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:48.819Z","agent":"replayer","level":"agent","msg":"#12755 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:48.931Z","agent":"replayer","level":"agent","msg":"#12708 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:49.033Z","agent":"replayer","level":"agent","msg":"#12679 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:49.142Z","agent":"replayer","level":"agent","msg":"#12668 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:49.269Z","agent":"replayer","level":"agent","msg":"#12649 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:49.396Z","agent":"replayer","level":"agent","msg":"#12647 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:49.505Z","agent":"replayer","level":"agent","msg":"#12631 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:49.613Z","agent":"replayer","level":"agent","msg":"#12613 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:49.729Z","agent":"replayer","level":"agent","msg":"#12601 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:49.852Z","agent":"replayer","level":"agent","msg":"#12600 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:49.987Z","agent":"replayer","level":"agent","msg":"#12596 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:38:50.093Z","agent":"replayer","level":"agent","msg":"#12593 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:50.214Z","agent":"replayer","level":"agent","msg":"#12576 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:50.333Z","agent":"replayer","level":"agent","msg":"#12556 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:50.441Z","agent":"replayer","level":"agent","msg":"#12553 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:50.558Z","agent":"replayer","level":"agent","msg":"#12534 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:50.679Z","agent":"replayer","level":"agent","msg":"#12529 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:50.790Z","agent":"replayer","level":"agent","msg":"#12521 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:50.914Z","agent":"replayer","level":"agent","msg":"#12518 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:51.033Z","agent":"replayer","level":"agent","msg":"#12517 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:51.143Z","agent":"replayer","level":"agent","msg":"#12510 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:51.257Z","agent":"replayer","level":"agent","msg":"#12509 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:51.366Z","agent":"replayer","level":"agent","msg":"#12494 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:51.485Z","agent":"replayer","level":"agent","msg":"#12478 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:51.606Z","agent":"replayer","level":"agent","msg":"#12433 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:51.727Z","agent":"replayer","level":"agent","msg":"#12408 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:51.831Z","agent":"replayer","level":"agent","msg":"#12385 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:51.916Z","agent":"replayer","level":"agent","msg":"#12368 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:52.024Z","agent":"replayer","level":"agent","msg":"#12364 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:52.135Z","agent":"replayer","level":"agent","msg":"#12360 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:38:52.235Z","agent":"replayer","level":"agent","msg":"#12326 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:52.328Z","agent":"replayer","level":"agent","msg":"#12325 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:52.430Z","agent":"replayer","level":"agent","msg":"#12218 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:52.546Z","agent":"replayer","level":"agent","msg":"#12212 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:52.647Z","agent":"replayer","level":"agent","msg":"#12209 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:52.735Z","agent":"replayer","level":"agent","msg":"#12174 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:52.823Z","agent":"replayer","level":"agent","msg":"#12163 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:52.928Z","agent":"replayer","level":"agent","msg":"#12144 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:53.034Z","agent":"replayer","level":"agent","msg":"#12143 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:53.146Z","agent":"replayer","level":"agent","msg":"#12111 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:53.270Z","agent":"replayer","level":"agent","msg":"#12078 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:53.367Z","agent":"replayer","level":"agent","msg":"#12077 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:53.482Z","agent":"replayer","level":"agent","msg":"#12074 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:53.612Z","agent":"replayer","level":"agent","msg":"#12051 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:53.720Z","agent":"replayer","level":"agent","msg":"#12038 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:53.857Z","agent":"replayer","level":"agent","msg":"#12004 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:53.983Z","agent":"replayer","level":"agent","msg":"#11982 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:54.108Z","agent":"replayer","level":"agent","msg":"#11948 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:54.228Z","agent":"replayer","level":"agent","msg":"#11944 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:54.348Z","agent":"replayer","level":"agent","msg":"#11942 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:54.449Z","agent":"replayer","level":"agent","msg":"#11923 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:54.550Z","agent":"replayer","level":"agent","msg":"#11908 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:54.687Z","agent":"replayer","level":"agent","msg":"#11889 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:54.933Z","agent":"replayer","level":"agent","msg":"#11881 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:55.115Z","agent":"replayer","level":"agent","msg":"#11866 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:55.230Z","agent":"replayer","level":"agent","msg":"#11834 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:55.351Z","agent":"replayer","level":"agent","msg":"#11833 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:38:55.511Z","agent":"replayer","level":"agent","msg":"#11811 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:55.641Z","agent":"replayer","level":"agent","msg":"#11798 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:38:55.754Z","agent":"replayer","level":"agent","msg":"#11793 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:01.197Z","agent":"replayer","level":"agent","msg":"#11782 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:01.322Z","agent":"replayer","level":"agent","msg":"#11777 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:01.436Z","agent":"replayer","level":"agent","msg":"#11757 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:01.552Z","agent":"replayer","level":"agent","msg":"#11747 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:01.682Z","agent":"replayer","level":"agent","msg":"#11720 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:01.801Z","agent":"replayer","level":"agent","msg":"#11665 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:01.947Z","agent":"replayer","level":"agent","msg":"#11663 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:02.072Z","agent":"replayer","level":"agent","msg":"#11661 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:02.188Z","agent":"replayer","level":"agent","msg":"#11659 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:02.334Z","agent":"replayer","level":"agent","msg":"#11638 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:02.478Z","agent":"replayer","level":"agent","msg":"#11633 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:02.601Z","agent":"replayer","level":"agent","msg":"#11601 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:02.739Z","agent":"replayer","level":"agent","msg":"#11572 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:02.871Z","agent":"replayer","level":"agent","msg":"#11568 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:02.990Z","agent":"replayer","level":"agent","msg":"#11567 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:03.119Z","agent":"replayer","level":"agent","msg":"#11562 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:03.243Z","agent":"replayer","level":"agent","msg":"#11558 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:03.464Z","agent":"replayer","level":"agent","msg":"#11491 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:03.597Z","agent":"replayer","level":"agent","msg":"#11484 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:03.722Z","agent":"replayer","level":"agent","msg":"#11474 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:03.845Z","agent":"replayer","level":"agent","msg":"#11467 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:04.048Z","agent":"replayer","level":"agent","msg":"#11459 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:04.209Z","agent":"replayer","level":"agent","msg":"#11455 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:04.381Z","agent":"replayer","level":"agent","msg":"#11410 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:04.507Z","agent":"replayer","level":"agent","msg":"#11406 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:39:04.727Z","agent":"replayer","level":"agent","msg":"#11368 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:04.917Z","agent":"replayer","level":"agent","msg":"#11362 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:05.045Z","agent":"replayer","level":"agent","msg":"#11358 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:05.166Z","agent":"replayer","level":"agent","msg":"#11337 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:05.296Z","agent":"replayer","level":"agent","msg":"#11333 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:05.426Z","agent":"replayer","level":"agent","msg":"#11332 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:05.565Z","agent":"replayer","level":"agent","msg":"#11306 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:05.700Z","agent":"replayer","level":"agent","msg":"#11303 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:05.824Z","agent":"replayer","level":"agent","msg":"#11283 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:05.933Z","agent":"replayer","level":"agent","msg":"#11281 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:06.050Z","agent":"replayer","level":"agent","msg":"#11276 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:06.166Z","agent":"replayer","level":"agent","msg":"#11244 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:06.289Z","agent":"replayer","level":"agent","msg":"#11223 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:06.399Z","agent":"replayer","level":"agent","msg":"#11178 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:06.508Z","agent":"replayer","level":"agent","msg":"#11174 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:06.632Z","agent":"replayer","level":"agent","msg":"#11169 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:06.758Z","agent":"replayer","level":"agent","msg":"#11136 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:06.881Z","agent":"replayer","level":"agent","msg":"#11134 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:07.006Z","agent":"replayer","level":"agent","msg":"#11101 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:07.149Z","agent":"replayer","level":"agent","msg":"#11080 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:07.277Z","agent":"replayer","level":"agent","msg":"#11078 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:07.423Z","agent":"replayer","level":"agent","msg":"#11073 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:07.579Z","agent":"replayer","level":"agent","msg":"#11037 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:07.682Z","agent":"replayer","level":"agent","msg":"#11032 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:07.806Z","agent":"replayer","level":"agent","msg":"#11010 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:07.946Z","agent":"replayer","level":"agent","msg":"#11001 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:08.080Z","agent":"replayer","level":"agent","msg":"#10963 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:08.198Z","agent":"replayer","level":"agent","msg":"#10962 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:08.319Z","agent":"replayer","level":"agent","msg":"#10928 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:08.460Z","agent":"replayer","level":"agent","msg":"#10925 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:08.588Z","agent":"replayer","level":"agent","msg":"#10915 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:08.695Z","agent":"replayer","level":"agent","msg":"#10880 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:08.809Z","agent":"replayer","level":"agent","msg":"#10866 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:08.930Z","agent":"replayer","level":"agent","msg":"#10865 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:09.036Z","agent":"replayer","level":"agent","msg":"#10851 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:09.146Z","agent":"replayer","level":"agent","msg":"#10847 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:09.254Z","agent":"replayer","level":"agent","msg":"#10831 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:09.361Z","agent":"replayer","level":"agent","msg":"#10803 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:09.497Z","agent":"replayer","level":"agent","msg":"#10785 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:09.617Z","agent":"replayer","level":"agent","msg":"#10783 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:09.728Z","agent":"replayer","level":"agent","msg":"#10782 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:09.866Z","agent":"replayer","level":"agent","msg":"#10780 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:10.009Z","agent":"replayer","level":"agent","msg":"#10761 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:10.167Z","agent":"replayer","level":"agent","msg":"#10756 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:10.278Z","agent":"replayer","level":"agent","msg":"#10738 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:10.395Z","agent":"replayer","level":"agent","msg":"#10737 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:10.554Z","agent":"replayer","level":"agent","msg":"#10705 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:10.694Z","agent":"replayer","level":"agent","msg":"#10701 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:10.831Z","agent":"replayer","level":"agent","msg":"#10667 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:10.970Z","agent":"replayer","level":"agent","msg":"#10663 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:11.135Z","agent":"replayer","level":"agent","msg":"#10662 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:11.265Z","agent":"replayer","level":"agent","msg":"#10641 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:11.412Z","agent":"replayer","level":"agent","msg":"#10638 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:11.526Z","agent":"replayer","level":"agent","msg":"#10616 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:11.631Z","agent":"replayer","level":"agent","msg":"#10561 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:11.747Z","agent":"replayer","level":"agent","msg":"#10518 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:11.857Z","agent":"replayer","level":"agent","msg":"#10507 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:11.977Z","agent":"replayer","level":"agent","msg":"#10395 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:12.093Z","agent":"replayer","level":"agent","msg":"#10325 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:12.225Z","agent":"replayer","level":"agent","msg":"#10182 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:12.338Z","agent":"replayer","level":"agent","msg":"#10178 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:12.511Z","agent":"replayer","level":"agent","msg":"#10166 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:12.658Z","agent":"replayer","level":"agent","msg":"#10163 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:12.790Z","agent":"replayer","level":"agent","msg":"#10155 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:12.938Z","agent":"replayer","level":"agent","msg":"#10153 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:13.049Z","agent":"replayer","level":"agent","msg":"#10128 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:13.159Z","agent":"replayer","level":"agent","msg":"#10127 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:13.307Z","agent":"replayer","level":"agent","msg":"#10121 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:13.436Z","agent":"replayer","level":"agent","msg":"#10100 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:13.558Z","agent":"replayer","level":"agent","msg":"#10096 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:13.675Z","agent":"replayer","level":"agent","msg":"#10094 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:39:13.801Z","agent":"replayer","level":"agent","msg":"#10087 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:13.939Z","agent":"replayer","level":"agent","msg":"#10049 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:14.067Z","agent":"replayer","level":"agent","msg":"#10046 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:14.154Z","agent":"replayer","level":"agent","msg":"#10008 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:14.264Z","agent":"replayer","level":"agent","msg":"#9981 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:14.378Z","agent":"replayer","level":"agent","msg":"#9979 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:14.492Z","agent":"replayer","level":"agent","msg":"#9955 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:14.600Z","agent":"replayer","level":"agent","msg":"#9953 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:18.563Z","agent":"replayer","level":"agent","msg":"#9913 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:18.674Z","agent":"replayer","level":"agent","msg":"#9879 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:18.796Z","agent":"replayer","level":"agent","msg":"#9876 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:18.895Z","agent":"replayer","level":"agent","msg":"#9853 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:19.008Z","agent":"replayer","level":"agent","msg":"#9800 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:19.123Z","agent":"replayer","level":"agent","msg":"#9732 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:19.247Z","agent":"replayer","level":"agent","msg":"#9719 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:19.368Z","agent":"replayer","level":"agent","msg":"#9673 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:19.488Z","agent":"replayer","level":"agent","msg":"#9643 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:19.614Z","agent":"replayer","level":"agent","msg":"#9619 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:19.741Z","agent":"replayer","level":"agent","msg":"#9613 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:19.843Z","agent":"replayer","level":"agent","msg":"#9574 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:19.949Z","agent":"replayer","level":"agent","msg":"#9573 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:20.073Z","agent":"replayer","level":"agent","msg":"#9570 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:20.166Z","agent":"replayer","level":"agent","msg":"#9561 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:20.334Z","agent":"replayer","level":"agent","msg":"#9554 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:20.454Z","agent":"replayer","level":"agent","msg":"#9547 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:20.579Z","agent":"replayer","level":"agent","msg":"#9537 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:20.727Z","agent":"replayer","level":"agent","msg":"#9513 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:20.871Z","agent":"replayer","level":"agent","msg":"#9493 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:21.065Z","agent":"replayer","level":"agent","msg":"#9492 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:21.187Z","agent":"replayer","level":"agent","msg":"#9474 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:21.334Z","agent":"replayer","level":"agent","msg":"#9390 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:21.492Z","agent":"replayer","level":"agent","msg":"#9380 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:21.631Z","agent":"replayer","level":"agent","msg":"#9379 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:21.756Z","agent":"replayer","level":"agent","msg":"#9370 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:21.888Z","agent":"replayer","level":"agent","msg":"#9353 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:21.997Z","agent":"replayer","level":"agent","msg":"#9342 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:22.136Z","agent":"replayer","level":"agent","msg":"#9327 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:22.351Z","agent":"replayer","level":"agent","msg":"#9310 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:22.507Z","agent":"replayer","level":"agent","msg":"#9299 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:22.674Z","agent":"replayer","level":"agent","msg":"#9296 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:22.827Z","agent":"replayer","level":"agent","msg":"#9287 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:23.006Z","agent":"replayer","level":"agent","msg":"#9276 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:23.129Z","agent":"replayer","level":"agent","msg":"#9261 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:23.323Z","agent":"replayer","level":"agent","msg":"#9256 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:23.509Z","agent":"replayer","level":"agent","msg":"#9232 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:23.671Z","agent":"replayer","level":"agent","msg":"#9224 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:23.791Z","agent":"replayer","level":"agent","msg":"#9204 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:23.938Z","agent":"replayer","level":"agent","msg":"#9196 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:27.953Z","agent":"replayer","level":"agent","msg":"#9192 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:28.171Z","agent":"replayer","level":"agent","msg":"#9150 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:28.566Z","agent":"replayer","level":"agent","msg":"#9128 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:28.721Z","agent":"replayer","level":"agent","msg":"#9114 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:28.925Z","agent":"replayer","level":"agent","msg":"#9112 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:29.152Z","agent":"replayer","level":"agent","msg":"#9099 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:29.315Z","agent":"replayer","level":"agent","msg":"#8915 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:29.602Z","agent":"replayer","level":"agent","msg":"#8897 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:29.896Z","agent":"replayer","level":"agent","msg":"#8879 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:30.108Z","agent":"replayer","level":"agent","msg":"#8877 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:39:30.318Z","agent":"replayer","level":"agent","msg":"#8851 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:30.483Z","agent":"replayer","level":"agent","msg":"#8832 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:30.662Z","agent":"replayer","level":"agent","msg":"#8809 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:30.818Z","agent":"replayer","level":"agent","msg":"#8801 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:30.989Z","agent":"replayer","level":"agent","msg":"#8792 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:31.131Z","agent":"replayer","level":"agent","msg":"#8785 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:31.362Z","agent":"replayer","level":"agent","msg":"#8782 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:31.518Z","agent":"replayer","level":"agent","msg":"#8766 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:31.733Z","agent":"replayer","level":"agent","msg":"#8763 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:31.900Z","agent":"replayer","level":"agent","msg":"#8755 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:32.077Z","agent":"replayer","level":"agent","msg":"#8741 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:32.247Z","agent":"replayer","level":"agent","msg":"#8709 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:32.381Z","agent":"replayer","level":"agent","msg":"#8708 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:32.522Z","agent":"replayer","level":"agent","msg":"#8705 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:32.660Z","agent":"replayer","level":"agent","msg":"#8679 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:32.801Z","agent":"replayer","level":"agent","msg":"#8655 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:32.933Z","agent":"replayer","level":"agent","msg":"#8654 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:33.069Z","agent":"replayer","level":"agent","msg":"#8640 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:33.178Z","agent":"replayer","level":"agent","msg":"#8604 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:33.296Z","agent":"replayer","level":"agent","msg":"#8603 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:33.410Z","agent":"replayer","level":"agent","msg":"#8602 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:33.525Z","agent":"replayer","level":"agent","msg":"#8594 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:33.691Z","agent":"replayer","level":"agent","msg":"#8553 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:39.246Z","agent":"replayer","level":"agent","msg":"#8481 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:39.555Z","agent":"replayer","level":"agent","msg":"#8480 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:39.812Z","agent":"replayer","level":"agent","msg":"#8463 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:40.065Z","agent":"replayer","level":"agent","msg":"#8397 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:40.432Z","agent":"replayer","level":"agent","msg":"#8395 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:40.606Z","agent":"replayer","level":"agent","msg":"#8342 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:40.829Z","agent":"replayer","level":"agent","msg":"#8338 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:41.022Z","agent":"replayer","level":"agent","msg":"#8322 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:41.232Z","agent":"replayer","level":"agent","msg":"#8303 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:41.477Z","agent":"replayer","level":"agent","msg":"#8302 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:41.688Z","agent":"replayer","level":"agent","msg":"#8258 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:41.912Z","agent":"replayer","level":"agent","msg":"#8234 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:42.081Z","agent":"replayer","level":"agent","msg":"#8210 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:42.215Z","agent":"replayer","level":"agent","msg":"#8207 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:42.391Z","agent":"replayer","level":"agent","msg":"#8192 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:42.571Z","agent":"replayer","level":"agent","msg":"#8182 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:42.740Z","agent":"replayer","level":"agent","msg":"#8180 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:42.918Z","agent":"replayer","level":"agent","msg":"#8171 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:43.091Z","agent":"replayer","level":"agent","msg":"#8170 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:43.260Z","agent":"replayer","level":"agent","msg":"#8169 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:43.426Z","agent":"replayer","level":"agent","msg":"#8156 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:43.550Z","agent":"replayer","level":"agent","msg":"#8122 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:43.681Z","agent":"replayer","level":"agent","msg":"#8079 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:43.871Z","agent":"replayer","level":"agent","msg":"#8057 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:44.024Z","agent":"replayer","level":"agent","msg":"#8055 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:44.197Z","agent":"replayer","level":"agent","msg":"#8015 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:44.438Z","agent":"replayer","level":"agent","msg":"#8003 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:44.691Z","agent":"replayer","level":"agent","msg":"#7976 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:48.626Z","agent":"replayer","level":"agent","msg":"#7968 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:48.827Z","agent":"replayer","level":"agent","msg":"#7940 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:48.974Z","agent":"replayer","level":"agent","msg":"#7927 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:49.180Z","agent":"replayer","level":"agent","msg":"#7917 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:49.374Z","agent":"replayer","level":"agent","msg":"#7884 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:49.533Z","agent":"replayer","level":"agent","msg":"#7863 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:49.712Z","agent":"replayer","level":"agent","msg":"#7795 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:49.893Z","agent":"replayer","level":"agent","msg":"#7790 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:50.072Z","agent":"replayer","level":"agent","msg":"#7752 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:50.214Z","agent":"replayer","level":"agent","msg":"#7746 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:50.356Z","agent":"replayer","level":"agent","msg":"#7745 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:50.484Z","agent":"replayer","level":"agent","msg":"#7711 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:50.617Z","agent":"replayer","level":"agent","msg":"#7639 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:50.781Z","agent":"replayer","level":"agent","msg":"#7604 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:50.902Z","agent":"replayer","level":"agent","msg":"#7598 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:51.032Z","agent":"replayer","level":"agent","msg":"#7595 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:51.204Z","agent":"replayer","level":"agent","msg":"#7590 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:51.376Z","agent":"replayer","level":"agent","msg":"#7573 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:51.536Z","agent":"replayer","level":"agent","msg":"#7562 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:51.670Z","agent":"replayer","level":"agent","msg":"#7503 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:51.875Z","agent":"replayer","level":"agent","msg":"#7487 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:52.034Z","agent":"replayer","level":"agent","msg":"#7475 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:52.185Z","agent":"replayer","level":"agent","msg":"#7467 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:39:52.340Z","agent":"replayer","level":"agent","msg":"#7397 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:52.475Z","agent":"replayer","level":"agent","msg":"#7393 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:52.635Z","agent":"replayer","level":"agent","msg":"#7243 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:52.775Z","agent":"replayer","level":"agent","msg":"#7165 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:52.905Z","agent":"replayer","level":"agent","msg":"#7155 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:53.090Z","agent":"replayer","level":"agent","msg":"#7153 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:53.334Z","agent":"replayer","level":"agent","msg":"#7133 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:53.535Z","agent":"replayer","level":"agent","msg":"#7132 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:58.402Z","agent":"replayer","level":"agent","msg":"#7110 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:58.743Z","agent":"replayer","level":"agent","msg":"#7089 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:59.039Z","agent":"replayer","level":"agent","msg":"#7073 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:59.263Z","agent":"replayer","level":"agent","msg":"#7064 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:39:59.485Z","agent":"replayer","level":"agent","msg":"#7040 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:59.653Z","agent":"replayer","level":"agent","msg":"#7033 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:39:59.854Z","agent":"replayer","level":"agent","msg":"#7019 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:00.065Z","agent":"replayer","level":"agent","msg":"#7007 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:00.236Z","agent":"replayer","level":"agent","msg":"#7006 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:40:00.407Z","agent":"replayer","level":"agent","msg":"#6961 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:00.577Z","agent":"replayer","level":"agent","msg":"#6951 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:00.744Z","agent":"replayer","level":"agent","msg":"#6948 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:00.901Z","agent":"replayer","level":"agent","msg":"#6945 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:01.075Z","agent":"replayer","level":"agent","msg":"#6921 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:01.294Z","agent":"replayer","level":"agent","msg":"#6885 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:01.469Z","agent":"replayer","level":"agent","msg":"#6790 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:40:01.678Z","agent":"replayer","level":"agent","msg":"#6767 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:01.850Z","agent":"replayer","level":"agent","msg":"#6729 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:02.014Z","agent":"replayer","level":"agent","msg":"#6703 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:02.200Z","agent":"replayer","level":"agent","msg":"#6679 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:02.374Z","agent":"replayer","level":"agent","msg":"#6573 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:02.541Z","agent":"replayer","level":"agent","msg":"#6522 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:02.753Z","agent":"replayer","level":"agent","msg":"#6517 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:02.977Z","agent":"replayer","level":"agent","msg":"#6511 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:03.154Z","agent":"replayer","level":"agent","msg":"#6477 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:03.303Z","agent":"replayer","level":"agent","msg":"#6476 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:03.442Z","agent":"replayer","level":"agent","msg":"#6468 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:03.599Z","agent":"replayer","level":"agent","msg":"#6461 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:03.767Z","agent":"replayer","level":"agent","msg":"#6444 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:03.909Z","agent":"replayer","level":"agent","msg":"#6443 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:04.177Z","agent":"replayer","level":"agent","msg":"#6437 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:04.356Z","agent":"replayer","level":"agent","msg":"#6425 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:04.534Z","agent":"replayer","level":"agent","msg":"#6419 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:04.750Z","agent":"replayer","level":"agent","msg":"#6392 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:04.980Z","agent":"replayer","level":"agent","msg":"#6380 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:05.141Z","agent":"replayer","level":"agent","msg":"#6352 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:40:05.295Z","agent":"replayer","level":"agent","msg":"#6347 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:05.454Z","agent":"replayer","level":"agent","msg":"#6345 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:05.597Z","agent":"replayer","level":"agent","msg":"#6338 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:05.745Z","agent":"replayer","level":"agent","msg":"#6286 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:05.886Z","agent":"replayer","level":"agent","msg":"#6274 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:06.007Z","agent":"replayer","level":"agent","msg":"#6266 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:10.626Z","agent":"replayer","level":"agent","msg":"#6175 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:10.802Z","agent":"replayer","level":"agent","msg":"#6160 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:11.006Z","agent":"replayer","level":"agent","msg":"#6145 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:11.235Z","agent":"replayer","level":"agent","msg":"#6142 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:11.597Z","agent":"replayer","level":"agent","msg":"#6098 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:11.848Z","agent":"replayer","level":"agent","msg":"#6092 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:12.132Z","agent":"replayer","level":"agent","msg":"#6091 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:12.421Z","agent":"replayer","level":"agent","msg":"#6074 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:12.829Z","agent":"replayer","level":"agent","msg":"#6047 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:13.066Z","agent":"replayer","level":"agent","msg":"#6043 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:13.295Z","agent":"replayer","level":"agent","msg":"#6022 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:13.469Z","agent":"replayer","level":"agent","msg":"#6003 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:13.646Z","agent":"replayer","level":"agent","msg":"#5995 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:13.840Z","agent":"replayer","level":"agent","msg":"#5994 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:14.033Z","agent":"replayer","level":"agent","msg":"#5976 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:14.235Z","agent":"replayer","level":"agent","msg":"#5973 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:40:14.473Z","agent":"replayer","level":"agent","msg":"#5967 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:14.689Z","agent":"replayer","level":"agent","msg":"#5953 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:14.886Z","agent":"replayer","level":"agent","msg":"#5948 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:15.082Z","agent":"replayer","level":"agent","msg":"#5939 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:15.261Z","agent":"replayer","level":"agent","msg":"#5936 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:15.432Z","agent":"replayer","level":"agent","msg":"#5931 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:15.608Z","agent":"replayer","level":"agent","msg":"#5924 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:15.792Z","agent":"replayer","level":"agent","msg":"#5922 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:15.972Z","agent":"replayer","level":"agent","msg":"#5919 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:16.128Z","agent":"replayer","level":"agent","msg":"#5903 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:16.248Z","agent":"replayer","level":"agent","msg":"#5900 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:16.369Z","agent":"replayer","level":"agent","msg":"#5899 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:16.507Z","agent":"replayer","level":"agent","msg":"#5885 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:16.688Z","agent":"replayer","level":"agent","msg":"#5870 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:16.864Z","agent":"replayer","level":"agent","msg":"#5864 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:17.078Z","agent":"replayer","level":"agent","msg":"#5851 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:17.250Z","agent":"replayer","level":"agent","msg":"#5830 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:17.461Z","agent":"replayer","level":"agent","msg":"#5828 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:17.664Z","agent":"replayer","level":"agent","msg":"#5820 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:17.860Z","agent":"replayer","level":"agent","msg":"#5816 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:18.025Z","agent":"replayer","level":"agent","msg":"#5815 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:18.177Z","agent":"replayer","level":"agent","msg":"#5811 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:18.341Z","agent":"replayer","level":"agent","msg":"#5809 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:18.495Z","agent":"replayer","level":"agent","msg":"#5807 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:18.642Z","agent":"replayer","level":"agent","msg":"#5795 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:18.742Z","agent":"replayer","level":"agent","msg":"#5792 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:18.871Z","agent":"replayer","level":"agent","msg":"#5786 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:40:18.982Z","agent":"replayer","level":"agent","msg":"#5751 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:19.095Z","agent":"replayer","level":"agent","msg":"#5736 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:19.205Z","agent":"replayer","level":"agent","msg":"#5733 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:19.362Z","agent":"replayer","level":"agent","msg":"#5719 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:19.494Z","agent":"replayer","level":"agent","msg":"#5707 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:23.716Z","agent":"replayer","level":"agent","msg":"#5686 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:23.880Z","agent":"replayer","level":"agent","msg":"#5682 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:24.053Z","agent":"replayer","level":"agent","msg":"#5681 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:24.267Z","agent":"replayer","level":"agent","msg":"#5667 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:24.479Z","agent":"replayer","level":"agent","msg":"#5665 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:24.697Z","agent":"replayer","level":"agent","msg":"#5661 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:24.933Z","agent":"replayer","level":"agent","msg":"#5659 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:25.124Z","agent":"replayer","level":"agent","msg":"#5655 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:25.371Z","agent":"replayer","level":"agent","msg":"#5635 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:25.549Z","agent":"replayer","level":"agent","msg":"#5630 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:25.727Z","agent":"replayer","level":"agent","msg":"#5610 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:25.912Z","agent":"replayer","level":"agent","msg":"#5588 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:26.087Z","agent":"replayer","level":"agent","msg":"#5578 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:26.230Z","agent":"replayer","level":"agent","msg":"#5569 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:26.355Z","agent":"replayer","level":"agent","msg":"#5557 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:26.495Z","agent":"replayer","level":"agent","msg":"#5537 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:26.609Z","agent":"replayer","level":"agent","msg":"#5531 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:26.726Z","agent":"replayer","level":"agent","msg":"#5508 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:26.879Z","agent":"replayer","level":"agent","msg":"#5495 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:27.027Z","agent":"replayer","level":"agent","msg":"#5484 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:27.186Z","agent":"replayer","level":"agent","msg":"#5482 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:31.620Z","agent":"replayer","level":"agent","msg":"#5479 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:32.200Z","agent":"replayer","level":"agent","msg":"#5464 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:32.519Z","agent":"replayer","level":"agent","msg":"#5463 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:32.780Z","agent":"replayer","level":"agent","msg":"#5439 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:33.107Z","agent":"replayer","level":"agent","msg":"#5438 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:33.309Z","agent":"replayer","level":"agent","msg":"#5415 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:33.507Z","agent":"replayer","level":"agent","msg":"#5411 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:33.653Z","agent":"replayer","level":"agent","msg":"#5407 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:33.843Z","agent":"replayer","level":"agent","msg":"#5399 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:34.025Z","agent":"replayer","level":"agent","msg":"#5378 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:34.220Z","agent":"replayer","level":"agent","msg":"#5350 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:34.349Z","agent":"replayer","level":"agent","msg":"#5322 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:34.506Z","agent":"replayer","level":"agent","msg":"#5317 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:34.710Z","agent":"replayer","level":"agent","msg":"#5299 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:34.866Z","agent":"replayer","level":"agent","msg":"#5292 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:35.020Z","agent":"replayer","level":"agent","msg":"#5287 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:35.186Z","agent":"replayer","level":"agent","msg":"#5253 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:35.341Z","agent":"replayer","level":"agent","msg":"#5249 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:35.480Z","agent":"replayer","level":"agent","msg":"#5246 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:35.623Z","agent":"replayer","level":"agent","msg":"#5198 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:35.786Z","agent":"replayer","level":"agent","msg":"#5184 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:35.918Z","agent":"replayer","level":"agent","msg":"#5145 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:36.122Z","agent":"replayer","level":"agent","msg":"#5126 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:36.387Z","agent":"replayer","level":"agent","msg":"#5087 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:36.736Z","agent":"replayer","level":"agent","msg":"#5086 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:36.994Z","agent":"replayer","level":"agent","msg":"#5065 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:37.228Z","agent":"replayer","level":"agent","msg":"#5058 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:37.524Z","agent":"replayer","level":"agent","msg":"#5047 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:37.734Z","agent":"replayer","level":"agent","msg":"#5012 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:37.934Z","agent":"replayer","level":"agent","msg":"#5008 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:38.134Z","agent":"replayer","level":"agent","msg":"#5004 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:38.329Z","agent":"replayer","level":"agent","msg":"#4997 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:38.518Z","agent":"replayer","level":"agent","msg":"#4989 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:38.707Z","agent":"replayer","level":"agent","msg":"#4980 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:38.895Z","agent":"replayer","level":"agent","msg":"#4958 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:39.097Z","agent":"replayer","level":"agent","msg":"#4870 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:39.298Z","agent":"replayer","level":"agent","msg":"#4851 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:39.571Z","agent":"replayer","level":"agent","msg":"#4840 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:39.898Z","agent":"replayer","level":"agent","msg":"#4827 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:40.229Z","agent":"replayer","level":"agent","msg":"#4814 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:40.512Z","agent":"replayer","level":"agent","msg":"#4796 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:40.794Z","agent":"replayer","level":"agent","msg":"#4776 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:41.043Z","agent":"replayer","level":"agent","msg":"#4774 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:41.250Z","agent":"replayer","level":"agent","msg":"#4754 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:41.465Z","agent":"replayer","level":"agent","msg":"#4746 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:41.695Z","agent":"replayer","level":"agent","msg":"#4737 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:41.999Z","agent":"replayer","level":"agent","msg":"#4726 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:42.299Z","agent":"replayer","level":"agent","msg":"#4719 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:42.559Z","agent":"replayer","level":"agent","msg":"#4716 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:42.855Z","agent":"replayer","level":"agent","msg":"#4708 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:43.104Z","agent":"replayer","level":"agent","msg":"#4700 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:43.342Z","agent":"replayer","level":"agent","msg":"#4678 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:43.553Z","agent":"replayer","level":"agent","msg":"#4675 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:49.249Z","agent":"replayer","level":"agent","msg":"#4666 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:49.439Z","agent":"replayer","level":"agent","msg":"#4660 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:40:49.635Z","agent":"replayer","level":"agent","msg":"#4639 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:49.854Z","agent":"replayer","level":"agent","msg":"#4638 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:50.200Z","agent":"replayer","level":"agent","msg":"#4618 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:50.390Z","agent":"replayer","level":"agent","msg":"#4584 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:50.589Z","agent":"replayer","level":"agent","msg":"#4566 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:50.801Z","agent":"replayer","level":"agent","msg":"#4549 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:50.989Z","agent":"replayer","level":"agent","msg":"#4547 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:51.174Z","agent":"replayer","level":"agent","msg":"#4534 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:51.328Z","agent":"replayer","level":"agent","msg":"#4524 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:51.487Z","agent":"replayer","level":"agent","msg":"#4523 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:51.659Z","agent":"replayer","level":"agent","msg":"#4485 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:51.809Z","agent":"replayer","level":"agent","msg":"#4480 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:51.964Z","agent":"replayer","level":"agent","msg":"#4465 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:52.163Z","agent":"replayer","level":"agent","msg":"#4428 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:52.337Z","agent":"replayer","level":"agent","msg":"#4424 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:52.501Z","agent":"replayer","level":"agent","msg":"#4422 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:52.647Z","agent":"replayer","level":"agent","msg":"#4420 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:52.823Z","agent":"replayer","level":"agent","msg":"#4404 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:53.001Z","agent":"replayer","level":"agent","msg":"#4401 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:53.170Z","agent":"replayer","level":"agent","msg":"#4400 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:53.343Z","agent":"replayer","level":"agent","msg":"#4398 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:53.487Z","agent":"replayer","level":"agent","msg":"#4355 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:53.629Z","agent":"replayer","level":"agent","msg":"#4303 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:53.773Z","agent":"replayer","level":"agent","msg":"#4286 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:53.955Z","agent":"replayer","level":"agent","msg":"#4281 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:54.080Z","agent":"replayer","level":"agent","msg":"#4277 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:54.199Z","agent":"replayer","level":"agent","msg":"#4260 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:54.334Z","agent":"replayer","level":"agent","msg":"#4238 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:54.509Z","agent":"replayer","level":"agent","msg":"#4203 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:54.709Z","agent":"replayer","level":"agent","msg":"#4198 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:54.899Z","agent":"replayer","level":"agent","msg":"#4184 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:55.144Z","agent":"replayer","level":"agent","msg":"#4169 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:55.317Z","agent":"replayer","level":"agent","msg":"#4157 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:55.499Z","agent":"replayer","level":"agent","msg":"#4155 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:55.690Z","agent":"replayer","level":"agent","msg":"#4129 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:55.878Z","agent":"replayer","level":"agent","msg":"#4118 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:56.081Z","agent":"replayer","level":"agent","msg":"#4103 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:56.245Z","agent":"replayer","level":"agent","msg":"#4102 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:56.440Z","agent":"replayer","level":"agent","msg":"#4100 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:56.562Z","agent":"replayer","level":"agent","msg":"#4092 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:56.682Z","agent":"replayer","level":"agent","msg":"#4081 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:56.804Z","agent":"replayer","level":"agent","msg":"#4061 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:56.922Z","agent":"replayer","level":"agent","msg":"#4050 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:57.056Z","agent":"replayer","level":"agent","msg":"#3986 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:57.240Z","agent":"replayer","level":"agent","msg":"#3953 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:57.423Z","agent":"replayer","level":"agent","msg":"#3913 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:57.613Z","agent":"replayer","level":"agent","msg":"#3905 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:57.814Z","agent":"replayer","level":"agent","msg":"#3891 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:57.970Z","agent":"replayer","level":"agent","msg":"#3876 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:58.179Z","agent":"replayer","level":"agent","msg":"#3850 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:58.357Z","agent":"replayer","level":"agent","msg":"#3834 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:58.510Z","agent":"replayer","level":"agent","msg":"#3827 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:40:58.709Z","agent":"replayer","level":"agent","msg":"#3805 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:58.876Z","agent":"replayer","level":"agent","msg":"#3716 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:58.991Z","agent":"replayer","level":"agent","msg":"#3714 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:40:59.131Z","agent":"replayer","level":"agent","msg":"#3687 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:59.276Z","agent":"replayer","level":"agent","msg":"#3686 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:59.520Z","agent":"replayer","level":"agent","msg":"#3678 still-broken (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:59.679Z","agent":"replayer","level":"agent","msg":"#3656 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:40:59.898Z","agent":"replayer","level":"agent","msg":"#3645 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:00.060Z","agent":"replayer","level":"agent","msg":"#3623 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:00.292Z","agent":"replayer","level":"agent","msg":"#3594 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:00.482Z","agent":"replayer","level":"agent","msg":"#3593 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:41:00.669Z","agent":"replayer","level":"agent","msg":"#3555 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:00.834Z","agent":"replayer","level":"agent","msg":"#3551 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:01.038Z","agent":"replayer","level":"agent","msg":"#3538 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:01.216Z","agent":"replayer","level":"agent","msg":"#3530 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:01.382Z","agent":"replayer","level":"agent","msg":"#3512 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:01.550Z","agent":"replayer","level":"agent","msg":"#3465 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:01.717Z","agent":"replayer","level":"agent","msg":"#3460 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:01.838Z","agent":"replayer","level":"agent","msg":"#3386 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:01.970Z","agent":"replayer","level":"agent","msg":"#3380 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:02.102Z","agent":"replayer","level":"agent","msg":"#3361 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:02.237Z","agent":"replayer","level":"agent","msg":"#3240 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:02.360Z","agent":"replayer","level":"agent","msg":"#3227 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:02.527Z","agent":"replayer","level":"agent","msg":"#3108 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:02.692Z","agent":"replayer","level":"agent","msg":"#3089 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:41:02.930Z","agent":"replayer","level":"agent","msg":"#3049 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:41:03.133Z","agent":"replayer","level":"agent","msg":"#3014 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:03.312Z","agent":"replayer","level":"agent","msg":"#3004 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:41:03.462Z","agent":"replayer","level":"agent","msg":"#2966 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:41:03.647Z","agent":"replayer","level":"agent","msg":"#2945 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:03.819Z","agent":"replayer","level":"agent","msg":"#2918 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:03.983Z","agent":"replayer","level":"agent","msg":"#2898 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:41:04.169Z","agent":"replayer","level":"agent","msg":"#2889 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:04.324Z","agent":"replayer","level":"agent","msg":"#2886 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:04.455Z","agent":"replayer","level":"agent","msg":"#2878 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:04.582Z","agent":"replayer","level":"agent","msg":"#2867 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:41:04.727Z","agent":"replayer","level":"agent","msg":"#2856 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:41:04.853Z","agent":"replayer","level":"agent","msg":"#2846 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:04.979Z","agent":"replayer","level":"agent","msg":"#2807 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:05.128Z","agent":"replayer","level":"agent","msg":"#2803 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:41:05.341Z","agent":"replayer","level":"agent","msg":"#2766 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:05.530Z","agent":"replayer","level":"agent","msg":"#2734 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:41:05.750Z","agent":"replayer","level":"agent","msg":"#2716 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:05.968Z","agent":"replayer","level":"agent","msg":"#2699 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:41:06.130Z","agent":"replayer","level":"agent","msg":"#2553 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:41:06.313Z","agent":"replayer","level":"agent","msg":"#2551 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:06.520Z","agent":"replayer","level":"agent","msg":"#2550 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:06.684Z","agent":"replayer","level":"agent","msg":"#2548 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:41:06.885Z","agent":"replayer","level":"agent","msg":"#2522 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:07.056Z","agent":"replayer","level":"agent","msg":"#2513 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:07.204Z","agent":"replayer","level":"agent","msg":"#2392 not-replayable (no Output or Expected block)"}
+{"ts":"2026-12-22T03:41:07.393Z","agent":"replayer","level":"agent","msg":"#2391 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:07.539Z","agent":"replayer","level":"agent","msg":"#2300 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:07.677Z","agent":"replayer","level":"agent","msg":"#2281 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:07.831Z","agent":"replayer","level":"agent","msg":"#2076 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:08.023Z","agent":"replayer","level":"agent","msg":"#1872 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:08.241Z","agent":"replayer","level":"agent","msg":"#1811 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:08.452Z","agent":"replayer","level":"agent","msg":"#1516 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:08.665Z","agent":"replayer","level":"agent","msg":"#1401 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:08.866Z","agent":"replayer","level":"agent","msg":"#1359 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:09.079Z","agent":"replayer","level":"agent","msg":"#1209 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:09.279Z","agent":"replayer","level":"agent","msg":"#1207 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:09.458Z","agent":"replayer","level":"agent","msg":"#1204 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:09.638Z","agent":"replayer","level":"agent","msg":"#1013 unclear (prettier 3.10.3)"}
+{"ts":"2026-12-22T03:41:09.788Z","agent":"replayer","level":"agent","msg":"#875 not-replayable (no decodable state)"}
+{"ts":"2026-12-22T03:41:09.948Z","agent":"replayer","level":"agent","msg":"#265 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:41:10.075Z","agent":"replayer","level":"agent","msg":"#187 not-replayable (no playground link)"}
+{"ts":"2026-12-22T03:42:09.404Z","agent":"triager","level":"agent","msg":"#17104 unclear (generated test passes on main)"}
+{"ts":"2026-12-22T03:42:09.575Z","agent":"fixer","level":"agent","msg":"#17104 skipped (triager unclear)"}
+{"ts":"2026-12-22T03:42:09.766Z","agent":"gatekeeper","level":"agent","msg":"#17104 skipped (no fixer attempt)"}
+{"ts":"2026-12-22T03:42:10.723Z","agent":"notes","level":"agent","msg":"#17104 Issue 17104 was skipped by the gatekeeper, with no fixer attempt made."}
+{"ts":"2026-12-22T03:43:43.060Z","agent":"triager","level":"agent","msg":"#17353 unclear (generated test passes on main)"}
+{"ts":"2026-12-22T03:43:43.204Z","agent":"fixer","level":"agent","msg":"#17353 skipped (triager unclear)"}
+{"ts":"2026-12-22T03:43:43.401Z","agent":"gatekeeper","level":"agent","msg":"#17353 skipped (no fixer attempt)"}
+{"ts":"2026-12-22T03:43:44.432Z","agent":"notes","level":"agent","msg":"#17353 Issue 17353 was skipped by the gatekeeper with no fixer attempt."}
+{"ts":"2026-12-22T03:44:29.902Z","agent":"triager","level":"agent","msg":"#13057 failing test ready (tests/format/markdown/replay-13057, snapshot, fails on main)"}
+{"ts":"2026-12-22T03:44:30.062Z","agent":"fixer","level":"agent","msg":"#13057 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T03:47:09.394Z","level":"info","msg":"still working: issue #13057, fixer attempt 1, 10 min into the night"}
+{"ts":"2026-12-22T03:55:44.665Z","agent":"fixer","level":"agent","msg":"#13057 attempt 1 done (tirion sess_4b6e2308c658fc5e, $0.030197, 1 files changed)"}
+{"event":"issue-error","n":13057,"role":"gatekeeper","error":"git add -A -- . :!node_modules :!.tirion :!.agents :!.claude failed (code 1): The following paths are ignored by one of your .gitignore files:\nnode_modules\nhint: Use -f if you really want to add them.\nhint: Disable this message with \"git config set advice.addIgnoredFile false\"","ts":"2026-12-22T03:57:07.135Z","level":"error","msg":"issue-error #13057 gatekeeper: git add -A -- . :!node_modules :!.tirion :!.agents :!.claude failed (code 1): The following paths are ignored by one of your .gitignore files:\nnode_modules\nhint: Use -f if you really want to add them.\nhint: Disable this message with \"git config set advice.addIgnoredFile false\""}
+{"ts":"2026-12-22T03:57:08.548Z","agent":"notes","level":"agent","msg":"#13057 I don't have any facts to work from — the \"Facts:\" section of your message is empty, so there's nothing for me to summarize. Please paste the facts and I'll write the one or two plain sentences using only the numbers and IDs they contain."}
+{"event":"night-end","reason":"max-issues","night":"2026-12-22","ts":"2026-12-22T03:57:08.622Z","level":"info","msg":"night ended (max-issues)"}
+{"event":"night-start","night":"2026-12-22","ts":"2026-12-22T04:06:50.392Z","level":"info","msg":"night 2026-12-22 started"}
+{"ts":"2026-12-22T04:08:40.433Z","level":"info","msg":"notes: using DeepSeek deepseek-chat"}
+{"ts":"2026-12-22T04:09:23.200Z","agent":"gatekeeper","level":"agent","msg":"#13057 gates a+b passed, pushed replay/13057 to the fork, waiting for SonarQube (up to 20 min)"}
+{"event":"heartbeat","ts":"2026-12-22T04:18:40.467Z","level":"info","msg":"still working: issue #13057, gatekeeper attempt 1, 11 min into the night"}
+{"event":"heartbeat","ts":"2026-12-22T04:28:40.506Z","level":"info","msg":"still working: issue #13057, gatekeeper attempt 1, 21 min into the night"}
+{"ts":"2026-12-22T04:29:34.750Z","agent":"gatekeeper","level":"agent","msg":"#13057 GAVE UP sonar timeout"}
+{"ts":"2026-12-22T04:29:37.092Z","agent":"notes","level":"agent","msg":"#13057 Issue 13057 passed gate a with tests 1514/1514, but SonarQube timed out with no PR and Tirion session sess_4b6e2308c658fc5e, so the outcome was gave-up (sonar timeout)."}
+{"event":"night-end","reason":"max-issues","night":"2026-12-22","ts":"2026-12-22T04:29:37.151Z","level":"info","msg":"night ended (max-issues)"}

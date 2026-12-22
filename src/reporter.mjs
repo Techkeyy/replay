@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeFileAtomicSync } from './atomic.mjs';
 
 const ISSUE_BASE_URL = 'https://github.com/prettier/prettier/issues/';
 const CRASH_EVENT_TYPES = new Set([
@@ -979,33 +980,9 @@ export function renderHtml(params = {}) {
 }
 
 function writeTextAtomic(filePath, text) {
-  const dir = path.dirname(filePath);
-  fs.mkdirSync(dir, { recursive: true });
-  const tmp = path.join(
-    dir,
-    `.${path.basename(filePath)}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp`,
-  );
-  let fd;
   try {
-    fd = fs.openSync(tmp, 'w');
-    fs.writeFileSync(fd, text);
-    fs.fsyncSync(fd);
-    fs.closeSync(fd);
-    fd = undefined;
-    fs.renameSync(tmp, filePath);
+    writeFileAtomicSync(filePath, text);
   } catch (err) {
-    if (fd !== undefined) {
-      try {
-        fs.closeSync(fd);
-      } catch {
-        // ignore close failure
-      }
-    }
-    try {
-      fs.rmSync(tmp, { force: true });
-    } catch {
-      // ignore cleanup failure
-    }
     throw new Error(`Cannot write ${filePath}: ${errorMessage(err)}`);
   }
 }

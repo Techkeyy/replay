@@ -8,7 +8,7 @@ import { createLogger } from '../src/log.mjs';
 import { fetchOpenIssues, NotCheckedError } from '../src/clerk.mjs';
 import { replayIssue } from '../src/replayer.mjs';
 import { computeCounts, writeReports } from '../src/reporter.mjs';
-import { planNightQueue, runNight } from '../src/night.mjs';
+import { TOOL_JOURNAL_STATUS, planNightQueue, runNight } from '../src/night.mjs';
 import { runDrill } from '../src/drill.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -459,7 +459,7 @@ async function runReport(args) {
     return;
   }
   const ledger = Ledger.load(stateDir);
-  const result = await writeReports({ runsDir, night, ledger });
+  const result = await writeReports({ runsDir, night, ledger, toolJournal: TOOL_JOURNAL_STATUS });
   console.log(`report: ${result.mdPath}`);
   console.log(`report: ${result.htmlPath}`);
 }

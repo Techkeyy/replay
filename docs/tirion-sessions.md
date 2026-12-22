@@ -18,3 +18,4 @@ sess_0498f8596364d064 | fix false fixed verdicts (range options, prose before fe
 | sess_050d6e7fd65a084c | Phase 2F: night driver, start/status/report CLI, human log format, heartbeat | completed (one follow-up to a test) |
 | sess_c5605df184eccc17 | Phase 2H: replay drill (pull-the-plug test with fakes), plus follow-up on the kill point | completed |
 | sess_fe35ef693ead2bd5 (resumed) | Fix after the first real night: commit with ignored node_modules, non-empty facts, per-run tool-journal id | completed |
+| sess_30fe698e4169a572 | Retry atomic renames on Windows EPERM (found by the drill); tool-journal status in the report | completed (flagged incomplete only because its sandbox cannot spawn) |
