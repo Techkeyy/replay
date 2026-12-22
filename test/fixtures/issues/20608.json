@@ -1,0 +1,19 @@
+{
+  "body": "**Prettier 3.10.1**\nAlso on `main` at `cbfe542870d8f40bdf1638e70b7633833f68e3c3`.\n[Playground link](https://prettier.io/playground/#%7B%22content%22%3A%22See%20%5BRFC%26nbsp%3B9111%5D%5B%5D.%5Cn%5Cn%5BRFC%26nbsp%3B9111%5D%3A%20https%3A%2F%2Fexample.com%2F%5Cn%22%2C%22options%22%3A%7B%22parser%22%3A%22markdown%22%7D%7D)\n\n<!-- prettier-ignore -->\n```sh\n--parser markdown\n```\n\n**Input:**\n<!-- prettier-ignore -->\n```markdown\nSee [RFC&nbsp;9111][].\n\n[RFC&nbsp;9111]: https://example.com/\n```\n\n**Output:**\n<!-- prettier-ignore -->\n```markdown\nSee [RFC&nbsp;9111][].\n\n[RFC 9111]: https://example.com/\n```\n\n**Expected output:**\n<!-- prettier-ignore -->\n```markdown\nSee [RFC&nbsp;9111][].\n\n[RFC&nbsp;9111]: https://example.com/\n```\n\n**Why?**\n\nCommonMark matches reference labels on the raw text, without decoding character references or backslash escapes. After formatting, the definition label becomes `[RFC 9111]` (a normal space) while the reference is still `[RFC&nbsp;9111][]`, so they no longer match.\n\nRendered with markdown-it (commonmark) and with commonmark.py, the input is a link to `https://example.com/`. The formatted output is the literal text `[RFC 9111][]`.\n\n3.8.0 prints the definition label as written. 3.9.0, 3.10.1, and current `main` all decode it.\n\nThe same split happens with `&amp;` (`[A&amp;B]` vs `[A&B]`) and with backslash escapes (`[foo\\*bar][]` vs `[foo*bar]`). Full references (`[x][A&amp;B]`) and footnotes (`[^a&amp;b]`) decode both sides, so the link still works but the source changes. Ordinary labels such as `[Foo Bar]` and a literal `&` (`[A&B]`) are unchanged.\n\n`printLinkReference` prints `node.label`. After the micromark upgrade in #18277, that field is the decoded label (from `mdast-util-from-markdown`), not the original source text.\n",
+  "createdAt": "2026-11-25T06:30:17Z",
+  "labels": [
+    {
+      "id": "MDU6TGFiZWw0OTExMTU4MDY=",
+      "name": "help wanted",
+      "description": "We're a small group who can't get to every issue promptly. We’d appreciate help fixing this issue!",
+      "color": "bbff77"
+    },
+    {
+      "id": "MDU6TGFiZWw3MTc0MjQ0ODU=",
+      "name": "lang:markdown",
+      "description": "Issues affecting Markdown",
+      "color": "006b75"
+    }
+  ],
+  "number": 20608
+}

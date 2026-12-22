@@ -1,0 +1,6 @@
+{
+  "body": "### Experimental Operator Position\n\n- \"end\" - Default behavior; when binary expressions wrap lines, print operators at the end of previous lines.\n\n### Experimental Ternaries\n\n- true - Use curious ternaries, with the question mark after the condition.\n\n\n## Proposal\n\n- The behaviour for the binary expressions could/should apply to the ternaries as well\n- `\"end\"` for Operator Position should also apply to `:`\n\n```js\ncondition ? exprIfTrue : exprIfFalse;\n\ncondition ? \n  exprIfTrue : \n  exprIfFalse;\n```",
+  "createdAt": "2026-12-19T15:41:38Z",
+  "labels": [],
+  "number": 20825
+}

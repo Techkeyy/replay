@@ -1,0 +1,73 @@
+# Replay — director log
+
+Director: Claude (Opus 5.5), following `Desktop/skill/master director skill.txt`.
+Builders: Sonnet and Haiku sub-agents, which **drive Tirion** (`tirion --prompt`). The rules require Tirion to be the main build tool, so every product source file is written by Tirion. Claude directs, reviews and verifies. Every other tool used is listed in the README.
+
+Research: `Desktop/skill/idea-research/nightshift-idea-research.md`.
+
+## Deadline
+
+**Wed 2026-12-23 23:59 IST = 18:29 UTC.**
+
+The 6 h unattended run must start by **2026-12-23 00:00 UTC** at the latest. Target: 2026-12-22 20:00 UTC.
+
+## Product promise (primary acceptance test)
+
+- **Product:** Replay.
+- **Intended user:** a maintainer of a developer tool whose bug reports carry playground links. First target: Prettier, through a fork we are allowed to use.
+- **Core problem:** hundreds of open bug reports. Nobody knows which are still real on the latest release, and re-checking them by hand is boring.
+- **Core promise:** each night Replay replays every report's own input on the latest release and sorts the reports into still-broken, changed, or not-checkable. It hands the still-broken ones to Tirion. A fix branch opens only when three checks pass: the reporter's expected output appears, the existing format tests stay green, and SonarQube passes. A morning report tells the truth about all of it.
+
+**Real user journey:**
+
+1. Set up once: `replay init` with the repo, the fork and a GitHub token (`.env`).
+2. `replay start`, or the nightly schedule. Go to bed.
+3. Clerk collects open bug issues with a playground link.
+4. Replayer re-runs each one on latest (and next) and records the verdict.
+5. For still-broken, small-diff bugs, Fixer (Tirion) attempts a fix in a worktree of the fork.
+6. Verifier checks the expected output, the folder tests and the SonarQube gate, then pushes the branch and opens a draft PR on the fork. On failure it gives Tirion up to 2 retries, then gives up honestly.
+7. The process can be killed at any moment. `replay start` resumes and does not redo finished work.
+8. Reporter writes `runs/<night>/morning-report.md` plus an HTML page.
+9. The maintainer opens the report, clicks any verdict to re-check it, and reviews the draft PRs.
+
+**Final outcome:** a morning report whose every line links to checkable evidence, plus gated draft PRs.
+
+## What must be real
+
+| Thing | Requirement |
+|---|---|
+| Input | Real GitHub issues (prettier/prettier), read-only |
+| Replays | Real Prettier versions from npm |
+| Fixes | Real Tirion runs |
+| Tests | Real jest runs on the fork |
+| Gate | Real SonarQube Cloud gate status through the API |
+| Durability | Real Omega checkpoints; a real SIGKILL in the plug test |
+
+Writes go only to our own fork and our own repo. No comments or PRs upstream without the owner's explicit OK.
+
+## Claim → mechanism → proof ledger
+
+| Claim | Mechanism | Proof | Status |
+|---|---|---|---|
+| Verdict is a replay, not AI opinion | Replayer is deterministic code | Tests plus a verdict link per issue | pending |
+| Fix opens only if all 3 checks pass | Verifier enforces it in code before push | Adversarial test: a failing check means no push | pending |
+| A restart redoes no finished work | Omega checkpoint, ledger, idempotency key | SIGKILL drill log | pending |
+| Silence ≠ all clear | Down dependency → "not checked" | Test with a mocked GitHub outage | pending |
+| 6 h unattended | runs/ log with timestamps | Committed log | pending |
+
+## Owner actions needed (Claude cannot do these)
+
+- [ ] Install Tirion and sign in (Copilot or ChatGPT): `tirion auth login --setup`
+- [ ] Create a SonarQube Cloud account through GitHub. Import the repos `replay` and `prettier` (fork) once they exist.
+- [ ] Approve: create the public GitHub repo `Techkeyy/replay` and the fork `Techkeyy/prettier`.
+- [ ] Machine for the 6 h run: this laptop kept awake, or the VPS.
+
+## Checkpoint log
+
+- 2026-12-21 23:40 UTC: folder created, director.md written. Waiting on the Tirion install.
+- 2026-12-22 00:15 UTC:
+  - Repos Techkeyy/replay and Techkeyy/prettier (fork) created.
+  - Tirion 0.6.0.998 installed on the laptop; sign-in still to do.
+  - Prettier fork cloned to Desktop/replay-work/prettier; `yarn install` OK in 206 s.
+  - **Run machine: canned-vps**, the owner's choice: 1 vCPU, 2 GB RAM plus 1 GB swap, 2.6 GB free after the owner-approved cleanup (removed prior, villa, checker-merchant, clinch, callout-keeper, shoptill; journal trimmed to 200 MB). Kept: hermes-agent, demo-studio, onescan.
+  - Risk: the host powers off under sustained 100% CPU. So run jest with `--maxWorkers=1`, use `nice`, and pause between attempts.

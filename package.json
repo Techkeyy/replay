@@ -1,0 +1,23 @@
+{
+  "name": "replay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "replay": "bin/replay.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "scan": "node bin/replay.mjs scan"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.9.0",
+    "@future-agi/omega-memory": "^1.9.0",
+    "@future-agi/omega-sdk": "^1.9.0",
+    "lz-string": "^1.5.0",
+    "prettier": "^3.10.3"
+  }
+}

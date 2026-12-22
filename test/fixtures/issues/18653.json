@@ -1,0 +1,13 @@
+{
+  "body": "**Prettier 3.8.0**\n[Playground link](https://prettier.io/playground/#N4Igxg9gdgLgprEAucAbAhgZ0wAgII5wAe8UAJrgBTAC+AlAHQBiEEOtIANCBAA4wBLaJmSh0AJ3EQA7gAUJCESnSpp6AJ4juAI3HowAazgwAyugC2cADICocZADMVmONwjaAVnDAwA6nt5kEF5xOBdxADd7HT1DYxNefVsAc2QYcQBXVxAXcwE0zOziXjhxAUtYFQB5Er0YCHFZCEwBQWgghDIuEGLS8oQYFQAVUqgJATDHZ2yWqGTUOABFDIh4KdQXbg9MIhMUheXV+yQnDeyARxX4WSleJRAsAFo7ODJX7vT0AVQUgGEIczmdBBFSobqzeZwPAwdICbQZa6lGx2dabEAACxg5lQvnRrTCiTAcBMilaAgirXUQTA2G6ESyAElyAMTGAyvw8OQTDB1AtUdkQs04P50IEUCEwqUot1OlUHMjjiBUA5urZwjAbuhkkD+dxEuJwkEeSVMGyBPxuiFbH4BGQYOjkAAOAAM3FClwEoU12uBJ2m3EG2l8tvtyAATNwMi4huhtEpTmi4OZtK83mQrOg5hktXAWOIgTCUiCERAQDQaEA)\n<!-- prettier-ignore -->\n```sh\n--parser typescript\n```\n\n**Input:**\n<!-- prettier-ignore -->\n```tsx\nclass A extends ({}).Foo {}\n```\n\n**Output:**\n<!-- prettier-ignore -->\n```tsx\nclass A extends {}.Foo {}\n\n```\n\n**Second Output:**\n<!-- prettier-ignore -->\n```tsx\nSyntaxError: Declaration or statement expected. (1:19)\n> 1 | class A extends {}.Foo {}\n    |                   ^\n  2 |\n```\n\n**Expected output:**\n<!-- prettier-ignore -->\n```tsx\nclass A extends ({}).Foo {}\n```\n\nOr\n\n\n```tsx\nclass A extends ({}.Foo) {}\n```\n\n**Why?**\n\nTypeScript can't parse it, even for other parsers that can correctly parse, it still confusing.\n\nThis looks like a class property access \n\n```js\nclass A extends {\n  Foo\n}.Foo\n\n{}\n```\n\n<!-- short explanation of expected output -->",
+  "createdAt": "2026-01-16T02:54:00Z",
+  "labels": [
+    {
+      "id": "MDU6TGFiZWw3MDc3NDg2ODc=",
+      "name": "lang:javascript",
+      "description": "Issues affecting JS",
+      "color": "006b75"
+    }
+  ],
+  "number": 18653
+}
