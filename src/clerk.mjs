@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { resolveCommand } from './config.mjs';
 import { parseIssue } from './playground.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -25,8 +26,8 @@ export class NotCheckedError extends Error {
 
 async function defaultRunner(args) {
   // REPLAY_GH_BIN allows tests and deployments to point at a different gh binary.
-  const ghBin = process.env.REPLAY_GH_BIN || 'gh';
-  const { stdout } = await execFileAsync(ghBin, args, {
+  const ghCmd = resolveCommand(process.env.REPLAY_GH_BIN || 'gh');
+  const { stdout } = await execFileAsync(ghCmd.cmd, [...ghCmd.prefixArgs, ...args], {
     maxBuffer: 50 * 1024 * 1024,
     windowsHide: true,
   });

@@ -1,0 +1,471 @@
+import path from 'node:path';
+import { resolveCommand } from './config.mjs';
+import { run as procRun } from './proc.mjs';
+import { buildCliArgs } from './replayer.mjs';
+import { getAttempts, recordAttempt } from './attempts.mjs';
+
+const FAILURE_TAIL_CHARS = 6000;
+const FINAL_TEXT_CHARS = 4000;
+const STDERR_TAIL_CHARS = 4000;
+const SONAR_ISSUE_LIMIT = 20;
+
+function shellSingleQuote(text) {
+  return `'${String(text ?? '').replace(/'/g, "'\\''")}'`;
+}
+
+/**
+ * Build a shell command that reproduces the issue through the fork's
+ * bin/prettier.cjs with the issue's options.
+ * @param {string|null|undefined} parser
+ * @param {string} input
+ * @param {object} [options]
+ * @returns {string}
+ */
+export function buildRepro(parser, input, options) {
+  const opts = options && typeof options === 'object' ? { ...options } : {};
+  if (parser !== undefined && parser !== null && parser !== '') {
+    opts.parser = String(parser);
+  } else {
+    delete opts.parser;
+  }
+  const args = buildCliArgs(opts);
+  return `printf '%s' ${shellSingleQuote(input)} | node bin/prettier.cjs ${args.join(' ')}`;
+}
+
+/**
+ * Build the prompt sent to Tirion for one fixer attempt.
+ * @param {object} params
+ * @returns {string}
+ */
+export function buildPrompt({
+  n,
+  title,
+  url,
+  link,
+  parser,
+  options,
+  input,
+  current,
+  expected,
+  testDir,
+  repro,
+  attempt,
+  failure,
+  sonarIssues,
+} = {}) {
+  if (typeof failure === 'string' && failure.length > 0) {
+    const tail = failure.length > FAILURE_TAIL_CHARS ? failure.slice(-FAILURE_TAIL_CHARS) : failure;
+    return (
+      `The Gatekeeper ran the format tests against your change. ${tail}. ` +
+      'Refine the fix so both the target test and the previously failing existing tests pass. ' +
+      'Do not update existing snapshots; they are correct. Keep the change minimal. ' +
+      'Do not commit. Summarise what you changed.'
+    );
+  }
+
+  if (Array.isArray(sonarIssues) && sonarIssues.length > 0) {
+    const lines = sonarIssues.slice(0, SONAR_ISSUE_LIMIT).map((issue) => {
+      const rule = issue && issue.rule !== undefined ? issue.rule : 'unknown-rule';
+      const severity = issue && issue.severity !== undefined ? issue.severity : 'UNKNOWN';
+      const component = issue && issue.component !== undefined ? issue.component : '';
+      const line =
+        issue && issue.line !== undefined && issue.line !== null ? `:${issue.line}` : '';
+      const message = issue && issue.message !== undefined ? issue.message : '';
+      return `- [${severity}] ${rule} ${component}${line}: ${message}`;
+    });
+    return [
+      'SonarQube reported issues against your change:',
+      ...lines,
+      '',
+      'Resolve exactly these SonarQube issues without changing behaviour. Keep the change minimal. ' +
+        'Do not touch unrelated files. Do not commit. Summarise what you changed.',
+    ].join('\n');
+  }
+
+  const bugUrl =
+    url || link || `https://github.com/prettier/prettier/issues/${n === undefined ? '' : n}`;
+  const reproText =
+    typeof repro === 'string' && repro.length > 0 ? repro : buildRepro(parser, input, options);
+  return [
+    `You are fixing a real, open Prettier bug: ${bugUrl}`,
+    `Reproduce: ${reproText}`,
+    `Current output:  ${current ?? ''}`,
+    `Expected output: ${expected ?? ''}`,
+    `Why it matters: ${title ?? ''}`,
+    `A failing regression test already exists: ${testDir ?? ''} (generated from the reporter's input and expected output; do not edit its snapshot or input).`,
+    'Do this:',
+    '1. Find where Prettier makes this decision and make a minimal change so the output equals the expected output, and formatting the expected output again leaves it unchanged.',
+    `2. Run: node node_modules/jest/bin/jest.js ${testDir ?? ''} --maxWorkers=2 and make sure it passes, then run the nearby existing format tests of the language folder.`,
+    '3. Keep the change minimal. Do not touch unrelated files or other snapshots. Do NOT commit.',
+    'Finish with a short summary: files changed, before/after output, test results.',
+  ].join('\n');
+}
+
+function truncateStart(text, max) {
+  const value = String(text ?? '');
+  return value.length > max ? value.slice(0, max) : value;
+}
+
+function truncateEnd(text, max) {
+  const value = String(text ?? '');
+  return value.length > max ? value.slice(-max) : value;
+}
+
+/**
+ * Run the Tirion CLI for one fixer attempt and parse its result JSON.
+ * Never throws for a non-zero exit or unparseable output.
+ * @param {{config: object, cwd: string, prompt: string, resumeSession?: string, timeoutSec?: number, run?: Function}} params
+ * @returns {Promise<{sessionId: string|null, exitClassification: string, exitCode: number|null, costUsd: number, finalText: string, timedOut: boolean, stderrTail: string}>}
+ */
+export async function runTirion({
+  config,
+  cwd,
+  prompt,
+  resumeSession,
+  timeoutSec,
+  run = procRun,
+} = {}) {
+  const tirionCmd =
+    config && config.tirionCmd && typeof config.tirionCmd === 'object' && config.tirionCmd.cmd
+      ? config.tirionCmd
+      : resolveCommand((config && config.tirionBin) || 'tirion');
+  const requestedSec = Number(timeoutSec);
+  const seconds =
+    Number.isFinite(requestedSec) && requestedSec > 0
+      ? requestedSec
+      : Number.isFinite(Number(config && config.tirionTimeoutSec))
+        ? Number(config.tirionTimeoutSec)
+        : 1200;
+
+  const args = [
+    ...(Array.isArray(tirionCmd.prefixArgs) ? tirionCmd.prefixArgs : []),
+    '--prompt',
+    String(prompt ?? ''),
+    '--mode',
+    'build',
+    '--format',
+    'result-json',
+    '--timeout',
+    String(seconds),
+  ];
+  if (resumeSession) args.push('--resume', String(resumeSession));
+
+  let result;
+  try {
+    result = await run(tirionCmd.cmd, args, {
+      cwd,
+      timeoutMs: (seconds + 120) * 1000,
+    });
+  } catch (err) {
+    return {
+      sessionId: null,
+      exitClassification: 'unparseable',
+      exitCode: null,
+      costUsd: 0,
+      finalText: '',
+      timedOut: false,
+      stderrTail: truncateEnd(err && err.message ? err.message : String(err), STDERR_TAIL_CHARS),
+    };
+  }
+
+  const stdoutText = String((result && result.stdout) || '').trim();
+  const stderrTail = truncateEnd((result && result.stderr) || '', STDERR_TAIL_CHARS);
+  const timedOut = Boolean(result && result.timedOut);
+  const exitCode = result && result.code !== undefined ? result.code : null;
+
+  let json = null;
+  if (stdoutText.length > 0) {
+    try {
+      json = JSON.parse(stdoutText);
+    } catch {
+      json = null;
+    }
+  }
+  if (!json || typeof json !== 'object' || Array.isArray(json)) {
+    return {
+      sessionId: null,
+      exitClassification: 'unparseable',
+      exitCode,
+      costUsd: 0,
+      finalText: truncateStart(stdoutText, FINAL_TEXT_CHARS),
+      timedOut,
+      stderrTail,
+    };
+  }
+
+  const micros = Number(json.usage && json.usage.turn && json.usage.turn.estimated_usd_micros);
+  const costUsd = Number.isFinite(micros) ? micros / 1e6 : 0;
+  const sessionId =
+    typeof json.session_id === 'string'
+      ? json.session_id
+      : json.session_id !== undefined && json.session_id !== null
+        ? String(json.session_id)
+        : null;
+  const exitClassification =
+    typeof json.exit_classification === 'string' ? json.exit_classification : 'unparseable';
+
+  return {
+    sessionId,
+    exitClassification,
+    exitCode,
+    costUsd,
+    finalText: truncateStart(json.final_text ?? '', FINAL_TEXT_CHARS),
+    timedOut,
+    stderrTail,
+  };
+}
+
+function parsePorcelainStatus(text) {
+  const entries = [];
+  for (const rawLine of String(text || '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n')) {
+    if (rawLine.trim() === '') continue;
+    const line = rawLine.replace(/[ \t]+$/, '');
+    let filePart = line.length > 3 ? line.slice(3) : line.slice(2).trim();
+    if (filePart.includes(' -> ')) filePart = filePart.split(' -> ').pop();
+    if (filePart.startsWith('"') && filePart.endsWith('"')) {
+      try {
+        filePart = JSON.parse(filePart);
+      } catch {
+        filePart = filePart.slice(1, -1);
+      }
+    }
+    entries.push({ line, path: filePart.replace(/\\/g, '/') });
+  }
+  return entries;
+}
+
+function buildIgnoreFilter(worktree, testDir) {
+  let testRel = null;
+  if (testDir) {
+    const abs = path.isAbsolute(testDir) ? testDir : path.resolve(worktree, testDir);
+    const rel = path.relative(path.resolve(worktree), abs).split(path.sep).join('/');
+    if (rel && !rel.startsWith('..')) testRel = rel.replace(/\/+$/, '');
+  }
+  const ignoredNames = ['node_modules', '.tirion', '.agents', '.claude'];
+  return (filePath) => {
+    if (!filePath) return true;
+    const norm = filePath.replace(/^\.\//, '').replace(/\/+$/, '');
+    if (testRel && (norm === testRel || norm.startsWith(`${testRel}/`))) return true;
+    for (const name of ignoredNames) {
+      if (norm === name || norm.startsWith(`${name}/`)) return true;
+    }
+    return false;
+  };
+}
+
+async function readWorktreeStatus(worktree, ignore) {
+  const result = await procRun('git', ['status', '--porcelain', '--untracked-files=all'], {
+    cwd: worktree,
+    timeoutMs: 60000,
+  });
+  if (!result || result.code !== 0) return [];
+  return parsePorcelainStatus(result.stdout).filter((entry) => !ignore(entry.path));
+}
+
+async function resetWorktreeSources(worktree) {
+  await procRun('git', ['checkout', '--', '.'], { cwd: worktree, timeoutMs: 60000 });
+  await procRun('git', ['clean', '-fd', '--', 'src'], { cwd: worktree, timeoutMs: 60000 });
+}
+
+function lastKnownSessionId(ledger, n, attemptNo) {
+  const attempts = getAttempts(ledger, n)
+    .filter((entry) => typeof entry.sessionId === 'string' && entry.sessionId.length > 0)
+    .sort((a, b) => {
+      const currentA = String(a.attempt) === String(attemptNo) ? 1 : 0;
+      const currentB = String(b.attempt) === String(attemptNo) ? 1 : 0;
+      if (Number(a.attempt) !== Number(b.attempt)) return Number(a.attempt) - Number(b.attempt);
+      return currentA - currentB;
+    });
+  return attempts.length > 0 ? attempts[attempts.length - 1].sessionId : undefined;
+}
+
+/**
+ * Run one Fixer/Tirion attempt in a fork worktree.
+ * @param {object} params
+ * @returns {Promise<{status: string, sessionId: string|null, costUsd: number, changedFiles: string[], finalText: string, reason?: string}>}
+ */
+export async function runFixer({
+  config,
+  n,
+  issue,
+  worktree,
+  testDir,
+  input,
+  parser,
+  options,
+  current,
+  expected,
+  attempt,
+  failure,
+  sonarIssues,
+  resumeSession,
+  ledger,
+  log,
+  run = procRun,
+} = {}) {
+  const issueObj = issue && typeof issue === 'object' ? issue : {};
+  const ledgerRecord = ledger && typeof ledger.get === 'function' ? ledger.get(n) : null;
+  const issueData = { ...(ledgerRecord || {}), ...issueObj };
+  const attemptNo = attempt === undefined || attempt === null ? 1 : attempt;
+  const attempts = getAttempts(ledger, n);
+  const existing =
+    attempts.find((entry) => String(entry.attempt) === String(attemptNo)) || null;
+
+  if (existing && existing.status === 'done') {
+    return {
+      status: 'done',
+      sessionId: existing.sessionId ?? null,
+      costUsd: Number.isFinite(Number(existing.costUsd)) ? Number(existing.costUsd) : 0,
+      changedFiles: Array.isArray(existing.changedFiles) ? [...existing.changedFiles] : [],
+      finalText: existing.finalText ?? '',
+    };
+  }
+
+  let reruns = existing && Number.isFinite(Number(existing.reruns)) ? Number(existing.reruns) : 0;
+  let effectiveResume = resumeSession;
+
+  if (existing && existing.status === 'in-flight') {
+    if (reruns >= 1) {
+      recordAttempt(ledger, n, attemptNo, {
+        status: 'failed',
+        note: 'crashed twice',
+        endedAt: new Date().toISOString(),
+      });
+      if (ledger && typeof ledger.setStage === 'function') {
+        ledger.setStage(n, 'fixer', 'failed', 'crashed twice');
+      }
+      if (log && typeof log.agent === 'function') {
+        log.agent('fixer', `#${n} attempt ${attemptNo} failed (crashed twice)`);
+      }
+      return { status: 'failed', reason: 'crashed twice' };
+    }
+    if (log && typeof log.agent === 'function') {
+      log.agent('fixer', `#${n} re-running attempt ${attemptNo} (was in flight at crash)`);
+    }
+    reruns += 1;
+    if (Number(attemptNo) > 1 && !effectiveResume) {
+      effectiveResume = lastKnownSessionId(ledger, n, attemptNo);
+    }
+  } else if (Number(attemptNo) > 1 && !effectiveResume) {
+    effectiveResume = lastKnownSessionId(ledger, n, attemptNo);
+  }
+
+  // Persist the in-flight state before spawning Tirion so a crash is visible.
+  recordAttempt(ledger, n, attemptNo, {
+    status: 'in-flight',
+    startedAt: new Date().toISOString(),
+    reruns,
+  });
+  if (ledger && typeof ledger.setStage === 'function') {
+    ledger.setStage(n, 'fixer', 'running');
+  }
+  if (log && typeof log.agent === 'function') {
+    log.agent(
+      'fixer',
+      `#${n} attempt ${attemptNo} started (tirion${effectiveResume ? ', resume' : ''})`,
+    );
+  }
+
+  const title = issueData.title ?? `issue ${n}`;
+  const upstreamRepo = process.env.REPLAY_UPSTREAM || 'prettier/prettier';
+  const url =
+    issueData.url ||
+    issueData.html_url ||
+    `https://github.com/${upstreamRepo}/issues/${n}`;
+  const link = issueData.playgroundLink ?? issueData.link ?? null;
+  const repro = buildRepro(parser, input, options);
+  const prompt = buildPrompt({
+    n,
+    title,
+    url,
+    link,
+    parser,
+    options,
+    input,
+    current,
+    expected,
+    testDir,
+    repro,
+    attempt: attemptNo,
+    failure,
+    sonarIssues,
+  });
+
+  if (existing && existing.status === 'in-flight' && Number(attemptNo) === 1) {
+    await resetWorktreeSources(worktree);
+  }
+
+  const ignore = buildIgnoreFilter(worktree, testDir);
+  const before = await readWorktreeStatus(worktree, ignore);
+
+  const tirion = await runTirion({
+    config,
+    cwd: worktree,
+    prompt,
+    resumeSession: effectiveResume,
+    timeoutSec: config && config.tirionTimeoutSec,
+    run,
+  });
+
+  const after = await readWorktreeStatus(worktree, ignore);
+  const beforeLines = new Set(before.map((entry) => entry.line));
+  const afterLines = new Set(after.map((entry) => entry.line));
+  const hasChanges =
+    beforeLines.size !== afterLines.size ||
+    [...beforeLines].some((line) => !afterLines.has(line));
+  const changedFiles = [];
+  const seenFiles = new Set();
+  for (const entry of after) {
+    if (!beforeLines.has(entry.line) && !seenFiles.has(entry.path)) {
+      seenFiles.add(entry.path);
+      changedFiles.push(entry.path);
+    }
+  }
+  for (const entry of before) {
+    if (!afterLines.has(entry.line) && !seenFiles.has(entry.path)) {
+      seenFiles.add(entry.path);
+      changedFiles.push(entry.path);
+    }
+  }
+
+  let status;
+  if (tirion.timedOut) {
+    status = 'timeout';
+  } else if (tirion.exitCode !== 0 || tirion.exitClassification !== 'success') {
+    status = 'failed';
+  } else if (!hasChanges) {
+    status = 'no-change';
+  } else {
+    status = 'done';
+  }
+
+  const endedAt = new Date().toISOString();
+  recordAttempt(ledger, n, attemptNo, {
+    status,
+    endedAt,
+    sessionId: tirion.sessionId,
+    exitClassification: tirion.exitClassification,
+    costUsd: tirion.costUsd,
+    changedFiles,
+  });
+  if (ledger && typeof ledger.setStage === 'function') {
+    ledger.setStage(n, 'fixer', status === 'done' ? 'done' : 'failed');
+  }
+  if (log && typeof log.agent === 'function') {
+    const sessionText = tirion.sessionId === null || tirion.sessionId === undefined ? 'none' : tirion.sessionId;
+    log.agent(
+      'fixer',
+      `#${n} attempt ${attemptNo} ${status} (tirion ${sessionText}, $${tirion.costUsd}, ${changedFiles.length} files changed)`,
+    );
+  }
+
+  return {
+    status,
+    sessionId: tirion.sessionId,
+    costUsd: tirion.costUsd,
+    changedFiles,
+    finalText: tirion.finalText,
+  };
+}

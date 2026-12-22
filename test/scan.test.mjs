@@ -4,13 +4,10 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const BIN = fileURLToPath(new URL('../bin/replay.mjs', import.meta.url));
-const REAL_PRETTIER_PACKAGE = fileURLToPath(new URL('../node_modules/prettier/package.json', import.meta.url));
-const REAL_PRETTIER_INDEX_URL = pathToFileURL(
-  fileURLToPath(new URL('../node_modules/prettier/index.mjs', import.meta.url)),
-).href;
+const FAKE_NPM = fileURLToPath(new URL('../src/fakes/npm.mjs', import.meta.url));
 const FIXTURE_DIR = new URL('./fixtures/issues/', import.meta.url);
 
 function makeTmp(t) {
@@ -25,49 +22,6 @@ function loadFixtures() {
     .filter((f) => f.endsWith('.json'))
     .sort()
     .map((f) => JSON.parse(fs.readFileSync(new URL(f, FIXTURE_DIR), 'utf8')));
-}
-
-function writeFakeNpm(dir) {
-  const scriptPath = path.join(dir, 'fake-npm.mjs');
-  const script = `import fs from 'node:fs';
-import path from 'node:path';
-const args = process.argv.slice(2);
-const spec = args.find((a) => a.startsWith('prettier@'));
-if (!spec) {
-  console.error('missing prettier@ spec');
-  process.exit(1);
-}
-const version = spec.slice('prettier@'.length);
-const prefixIndex = args.indexOf('--prefix');
-const prefix = prefixIndex === -1 ? null : args[prefixIndex + 1];
-if (!prefix) {
-  console.error('missing --prefix');
-  process.exit(1);
-}
-const target = path.join(prefix, 'node_modules', 'prettier');
-fs.mkdirSync(target, { recursive: true });
-const pkg = JSON.parse(fs.readFileSync(${JSON.stringify(REAL_PRETTIER_PACKAGE)}, 'utf8'));
-pkg.version = version;
-fs.writeFileSync(path.join(target, 'package.json'), JSON.stringify(pkg, null, 2));
-const lines = [
-  'import real from ' + JSON.stringify(${JSON.stringify(REAL_PRETTIER_INDEX_URL)}) + ';',
-  'export const version = ' + JSON.stringify(version) + ';',
-  'export function format(text, options) { return real.format(text, options); }',
-  'export default { version, format };',
-  '',
-];
-fs.writeFileSync(path.join(target, 'index.mjs'), lines.join('\\n'));
-`;
-  fs.writeFileSync(scriptPath, script);
-  if (process.platform === 'win32') {
-    const wrapper = path.join(dir, 'fake-npm.cmd');
-    fs.writeFileSync(wrapper, `@echo off\r\n"${process.execPath}" "${scriptPath}" %*\r\n`);
-    return wrapper;
-  }
-  const wrapper = path.join(dir, 'fake-npm');
-  fs.writeFileSync(wrapper, `#!/bin/sh\nexec "${process.execPath}" "${scriptPath}" "$@"\n`);
-  fs.chmodSync(wrapper, 0o755);
-  return wrapper;
 }
 
 function parseCounts(stdout) {
@@ -102,7 +56,7 @@ test('scan replays fixtures, writes ledger, and second run skips finished issues
   const env = {
     REPLAY_ISSUES_FILE: issuesFile,
     REPLAY_STATE_DIR: stateDir,
-    REPLAY_NPM_BIN: writeFakeNpm(dir),
+    REPLAY_NPM_BIN: FAKE_NPM,
   };
 
   const first = runScan(dir, env);

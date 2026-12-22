@@ -150,7 +150,10 @@ export async function removeWorktree(config, n, { deleteLocalBranch = true } = {
 
 export async function commitAll(config, n, message, { cwd } = {}) {
   const workdir = cwd || worktreePath(config, n);
-  await git(['add', '-A', '--', '.', ':!node_modules'], { cwd: workdir });
+  await git(
+    ['add', '-A', '--', '.', ':!node_modules', ':!.tirion', ':!.agents', ':!.claude'],
+    { cwd: workdir },
+  );
 
   let email = '';
   if (config.forkDir) {

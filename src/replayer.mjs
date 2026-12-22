@@ -19,7 +19,7 @@ function withTimeout(promise, ms, label) {
   return Promise.race([Promise.resolve(promise), timeout]).finally(() => clearTimeout(timer));
 }
 
-function kebabCase(name) {
+export function kebabCase(name) {
   return name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 }
 
@@ -31,7 +31,7 @@ function buildModuleOptions(options) {
   return opts;
 }
 
-function buildCliArgs(options) {
+export function buildCliArgs(options) {
   const opts = options && typeof options === 'object' ? options : {};
   const args = [];
   if (opts.parser !== undefined && opts.parser !== null && opts.parser !== '') {

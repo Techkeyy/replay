@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { resolveCommand } from './config.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -32,7 +33,13 @@ export function parseReporterVersion(body) {
 
 async function defaultRun(cmd, args) {
   const options = { windowsHide: true, maxBuffer: 10 * 1024 * 1024 };
-  if (process.platform === 'win32') options.shell = true;
+  if (process.platform === 'win32') {
+    const isNode = cmd.toLowerCase() === process.execPath.toLowerCase();
+    // npm and .cmd shims need the shell on Windows; node itself does not.
+    if (!isNode && (!path.isAbsolute(cmd) || /\.(?:cmd|bat)$/i.test(cmd))) {
+      options.shell = true;
+    }
+  }
   await execFileAsync(cmd, args, options);
 }
 
@@ -50,7 +57,7 @@ function installedVersion(prefixDir) {
   }
 }
 
-async function loadVersion(version, cacheDir, npmBin, run) {
+async function loadVersion(version, cacheDir, npmCommand, run) {
   const prefixDir = path.join(cacheDir, version);
   if (installedVersion(prefixDir) !== version) {
     const args = [
@@ -62,11 +69,12 @@ async function loadVersion(version, cacheDir, npmBin, run) {
       '--no-fund',
       '--ignore-scripts',
     ];
+    const fullArgs = [...npmCommand.prefixArgs, ...args];
     try {
       if (typeof run === 'function') {
-        await run(npmBin, args);
+        await run(npmCommand.cmd, fullArgs);
       } else {
-        await defaultRun(npmBin, args);
+        await defaultRun(npmCommand.cmd, fullArgs);
       }
     } catch (err) {
       throw new Error(`failed to install prettier@${version}: ${errorMessage(err)}`);
@@ -98,11 +106,12 @@ export async function loadPrettierVersion(version, options = {}) {
     process.env.REPLAY_PRETTIER_CACHE ||
     path.join(process.env.REPLAY_STATE_DIR || 'state', 'prettier-cache');
   const npmBin = options.npmBin || process.env.REPLAY_NPM_BIN || 'npm';
+  const npmCommand = resolveCommand(npmBin);
   const run = options.run;
 
   if (loadedModules.has(version)) return loadedModules.get(version);
 
-  const pending = loadVersion(version, cacheDir, npmBin, run);
+  const pending = loadVersion(version, cacheDir, npmCommand, run);
   loadedModules.set(version, pending);
   try {
     return await pending;
