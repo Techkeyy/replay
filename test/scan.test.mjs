@@ -49,7 +49,7 @@ test('scan replays fixtures, writes ledger, and second run skips finished issues
   const dir = makeTmp(t);
   const stateDir = path.join(dir, 'state');
   const issues = loadFixtures();
-  assert.equal(issues.length, 8);
+  assert.equal(issues.length, 10);
   const issuesFile = path.join(dir, 'issues.json');
   fs.writeFileSync(issuesFile, JSON.stringify(issues));
   const env = { REPLAY_ISSUES_FILE: issuesFile, REPLAY_STATE_DIR: stateDir };
@@ -74,7 +74,7 @@ test('scan replays fixtures, writes ledger, and second run skips finished issues
   assert.equal(Object.keys(ledger.issues).length, issues.length);
   assert.equal(ledger.issues['20825'].status, 'not-replayable');
   assert.equal(ledger.issues['20825'].stages.replayer.status, 'skipped');
-  for (const n of [17353, 18653, 20591, 20608, 20674, 20691, 20705]) {
+  for (const n of [17353, 18653, 20164, 20378, 20591, 20608, 20674, 20691, 20705]) {
     const record = ledger.issues[String(n)];
     assert.ok(record, `ledger missing issue ${n}`);
     assert.ok(

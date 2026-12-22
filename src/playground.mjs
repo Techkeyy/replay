@@ -4,10 +4,10 @@ const { decompressFromEncodedURIComponent } = lzString;
 
 const PLAYGROUND_LINK_RE = /https:\/\/prettier\.io\/playground\/?(?:\?[^#\s)]*)?#([A-Za-z0-9+\-_$%.!~*']+)/;
 
-const BOLD_HEADING_RE = /^(?:\*\*[^*\n]+\*\*|#{1,6}\s+\S)/;
+const BOLD_HEADING_RE = /^(?:\*\*|#{1,6}\s+\S)/;
 const FENCE_RE = /^```/;
 const CLOSING_FENCE_RE = /^```\s*$/;
-const IGNORE_RE = /^\s*<!--\s*prettier-ignore\s*-->\s*$/;
+const MAX_NON_FENCE_LINES = 3;
 const HEADING_PREFIX = '(?:\\*\\*|#{1,6}\\s+)';
 
 const HEADINGS = {
@@ -16,7 +16,7 @@ const HEADINGS = {
   expected: new RegExp(`^${HEADING_PREFIX}expected (?:output|behavior)\\b`, 'i'),
 };
 
-const STRIPPED_OPTIONS = ['cursorOffset', 'rangeStart', 'rangeEnd'];
+const STRIPPED_OPTIONS = ['cursorOffset'];
 
 /**
  * Find the first prettier playground URL in a string.
@@ -69,6 +69,19 @@ export function decodePlaygroundLink(text) {
   const options = json.options && typeof json.options === 'object' ? { ...json.options } : {};
   for (const key of STRIPPED_OPTIONS) delete options[key];
 
+  const rangeStart = options.rangeStart;
+  const rangeEnd = options.rangeEnd;
+  const hasFiniteRange =
+    typeof rangeStart === 'number' &&
+    Number.isFinite(rangeStart) &&
+    typeof rangeEnd === 'number' &&
+    Number.isFinite(rangeEnd);
+  const coversWholeInput = hasFiniteRange && rangeStart === 0 && rangeEnd >= json.content.length;
+  if (!hasFiniteRange || coversWholeInput) {
+    delete options.rangeStart;
+    delete options.rangeEnd;
+  }
+
   return { content: json.content, options };
 }
 
@@ -80,10 +93,10 @@ export function decodePlaygroundLink(text) {
  * @returns {string|null}
  */
 function blockAfterHeading(lines, start) {
+  let nonFenceLines = 0;
   for (let i = start; i < lines.length; i++) {
     const line = lines[i];
     if (line.trim() === '') continue;
-    if (IGNORE_RE.test(line)) continue;
     if (BOLD_HEADING_RE.test(line)) return null;
     if (FENCE_RE.test(line)) {
       const body = [];
@@ -93,8 +106,8 @@ function blockAfterHeading(lines, start) {
       }
       return body.join('\n');
     }
-    // Non-blank, non-fence text before any fence: stop looking for this block.
-    return null;
+    nonFenceLines += 1;
+    if (nonFenceLines > MAX_NON_FENCE_LINES) return null;
   }
   return null;
 }

@@ -72,7 +72,7 @@ test('keepWithPlaygroundLink drops issues with no link (fixture 20825)', () => {
   const kept = keepWithPlaygroundLink(issues);
   const keptNumbers = kept.map((issue) => issue.number);
   assert.equal(keptNumbers.includes(20825), false);
-  assert.deepEqual(keptNumbers, [17353, 18653, 20591, 20608, 20674, 20691, 20705]);
+  assert.deepEqual(keptNumbers, [17353, 18653, 20164, 20378, 20591, 20608, 20674, 20691, 20705]);
   for (const issue of kept) {
     assert.ok(issue.link);
     assert.ok(issue.state);

@@ -43,14 +43,17 @@ export function computeVerdict({ output, expected, secondOutput, replay } = {}) 
   if (!hasOutput && !hasExpected) {
     return notReplayable('no output or expected block');
   }
+  if (!hasOutput) {
+    return { verdict: 'unclear', reason: 'no reported output to compare' };
+  }
 
-  const O = hasOutput ? normalize(output) : null;
+  const O = normalize(output);
   const E = hasExpected ? normalize(expected) : null;
   const S = secondOutput === null || secondOutput === undefined ? null : normalize(secondOutput);
   const R = normalize(replay.output);
   const R2 = replay.secondOutput === null || replay.secondOutput === undefined ? R : normalize(replay.secondOutput);
 
-  if (E !== null && R === E && R2 === R) {
+  if (O !== null && R !== O && E !== null && R === E && R2 === R) {
     return { verdict: 'fixed', reason: 'replay matches expected and is stable' };
   }
 

@@ -71,7 +71,7 @@ test('decodePlaygroundLink decodes real query-string and percent-encoded JSON li
   assert.equal(decodePlaygroundLink(loadFixture(20674).body).options.printWidth, 15);
 });
 
-test('decodePlaygroundLink strips cursorOffset, rangeStart and rangeEnd', () => {
+test('decodePlaygroundLink strips cursorOffset but keeps partial ranges', () => {
   const payload = JSON.stringify({
     content: 'const x = 1',
     options: {
@@ -86,8 +86,32 @@ test('decodePlaygroundLink strips cursorOffset, rangeStart and rangeEnd', () => 
   assert.ok(findPlaygroundLink(link));
   assert.deepEqual(decodePlaygroundLink(link), {
     content: 'const x = 1',
-    options: { parser: 'babel', singleQuote: true },
+    options: { parser: 'babel', singleQuote: true, rangeStart: 0, rangeEnd: 5 },
   });
+});
+
+test('decodePlaygroundLink drops missing, non-finite and whole-input ranges', () => {
+  const ranges = [
+    { rangeStart: 0, rangeEnd: 12 },
+    { rangeStart: 0, rangeEnd: 99 },
+    { rangeStart: 0 },
+    { rangeEnd: 5 },
+    { rangeStart: '0', rangeEnd: 5 },
+    { rangeStart: 0, rangeEnd: Infinity },
+    { rangeStart: 0, rangeEnd: null },
+  ];
+
+  for (const range of ranges) {
+    const payload = JSON.stringify({
+      content: 'const x = 1',
+      options: { parser: 'babel', ...range },
+    });
+    const link = `https://prettier.io/playground/#${lzString.compressToEncodedURIComponent(payload)}`;
+    const decoded = decodePlaygroundLink(link);
+    assert.ok(decoded);
+    assert.equal(Object.hasOwn(decoded.options, 'rangeStart'), false);
+    assert.equal(Object.hasOwn(decoded.options, 'rangeEnd'), false);
+  }
 });
 
 test('decodePlaygroundLink returns null for no link and garbage hashes', () => {
