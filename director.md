@@ -96,3 +96,8 @@ Writes go only to our own fork and our own repo. No comments or PRs upstream wit
   - Before it: VPS trials opened Techkeyy/prettier#3 (#18005, Sonar OK). An old gh 2.45 failed on `pr edit` (Projects classic), so it was upgraded to 2.108. The drill passed on the VPS. The second trial resumed #18005 from its checkpoint with no duplicate PR.
   - Tirion fixed all 34 SonarQube issues on replay main (sess_c87bc3eb9f443146); 160/160 tests run by the director; pushed f2b59e1.
   - Known: test 73 fails only as root (chmod doesn't bind root); not a product bug.
+- 2026-12-22 13:53 UTC: **pull-the-plug test done for real during the night**, recorded with asciinema (docs/evidence/kill-resume.cast).
+  - SIGKILL landed while the Gatekeeper waited on SonarQube for #5736. systemd restarted the unit; at 13:53:41 it logged "resuming #5736 from checkpoint (next: gatekeeper)" and PASSED onto the SAME PR #6, with no duplicate. NRestarts=1.
+- Real Sonar ERROR path exercised twice (#20096, #5635): the gate failed on new_duplicated_lines_density (86.7% on #5635). The retry got only the issue list (S2187 false positive), not the failing condition, so Tirion made no change and the Gatekeeper gave up. The gate is correct, but the retry prompt is weak.
+  - POST-NIGHT fixes (do not touch the running night): include failing gate conditions plus duplication blocks in the retry prompt; close the draft PR and delete the branch on give-up (PRs #4 and #5 were left open as drafts).
+- Disk: Tirion workspaces were growing about 125 MB per issue (search cache). The replay-prune timer (every 10 min) removes caches of finished issues, keeps session state, and skips the active worktree. Deleting system logs was refused by the safety classifier and not done.
