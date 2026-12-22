@@ -1,4 +1,5 @@
 import lzString from 'lz-string';
+import { parseReporterVersion } from './versions.mjs';
 
 const { decompressFromEncodedURIComponent } = lzString;
 
@@ -14,6 +15,7 @@ const HEADINGS = {
   output: new RegExp(`^${HEADING_PREFIX}output\\b`, 'i'),
   secondOutput: new RegExp(`^${HEADING_PREFIX}second output\\b`, 'i'),
   expected: new RegExp(`^${HEADING_PREFIX}expected (?:output|behavior)\\b`, 'i'),
+  input: new RegExp(`^${HEADING_PREFIX}input\\b`, 'i'),
 };
 
 const STRIPPED_OPTIONS = ['cursorOffset'];
@@ -124,6 +126,7 @@ export function extractBlocks(body) {
   const result = { output: null, expected: null, secondOutput: null };
 
   for (const [key, pattern] of Object.entries(HEADINGS)) {
+    if (key === 'input') continue;
     for (let i = 0; i < lines.length; i++) {
       if (pattern.test(lines[i])) {
         result[key] = blockAfterHeading(lines, i + 1);
@@ -136,9 +139,25 @@ export function extractBlocks(body) {
 }
 
 /**
+ * Extract the first fenced block following a bold or heading Input header.
+ * @param {string} body
+ * @returns {string|null}
+ */
+export function extractInput(body) {
+  const normalized = typeof body === 'string' ? body.replace(/\r\n/g, '\n') : '';
+  const lines = normalized.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    if (HEADINGS.input.test(lines[i])) {
+      return blockAfterHeading(lines, i + 1);
+    }
+  }
+  return null;
+}
+
+/**
  * Turn a GitHub issue into the fields the pipeline needs.
  * @param {{number: number, body?: string, labels?: Array<string|{name?: string}>, createdAt?: string}} issue
- * @returns {{number: number, labels: string[], link: string|null, state: {content: string, options: object}|null, output: string|null, expected: string|null, secondOutput: string|null}}
+ * @returns {{number: number, labels: string[], link: string|null, state: {content: string, options: object}|null, output: string|null, expected: string|null, secondOutput: string|null, inputBlock: string|null, reporterVersion: string|null}}
  */
 export function parseIssue(issue) {
   const body = typeof issue?.body === 'string' ? issue.body : '';
@@ -158,5 +177,7 @@ export function parseIssue(issue) {
     output: blocks.output,
     expected: blocks.expected,
     secondOutput: blocks.secondOutput,
+    inputBlock: extractInput(body),
+    reporterVersion: parseReporterVersion(body),
   };
 }

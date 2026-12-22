@@ -9,3 +9,4 @@ Every product source file in this repo was written by Tirion. One line per sessi
 | sess_916c2bd7410b0b2c | Phase 1: rename to fixed/still-broken/unclear, ledger stages, logger agent lines, clerk.mjs, replayer.mjs, bin/replay.mjs scan | completed |
 | sess_0968be2f76fa7670 | Phase 1 tests (40 tests) plus REPLAY_ISSUES_FILE/REPLAY_GH_BIN hooks, wider playground link/heading parsing | completed |
 sess_0498f8596364d064 | fix false fixed verdicts (range options, prose before fence, fixed needs Output)
+| sess_24cc3cac6f9faec2 | Phase 2A: reporter-version rule (versions.mjs, replayIssue, applyReporterVersionRule, inputMismatch) | completed |

@@ -1,4 +1,8 @@
 import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
+import { parseIssue } from './playground.mjs';
+import { applyReporterVersionRule, computeVerdict, normalize } from './verdict.mjs';
+import { loadPrettierVersion } from './versions.mjs';
 
 const FORMAT_TIMEOUT_MS = 30000;
 
@@ -166,4 +170,138 @@ export async function replay({ state, prettier, prettierPath } = {}) {
   } catch (err) {
     return { output: null, secondOutput: null, version, error: errorMessage(err) };
   }
+}
+
+function inputHash(content) {
+  return crypto.createHash('sha256').update(content).digest('hex');
+}
+
+/**
+ * Replay one raw GitHub issue on the latest Prettier and, for fixed candidates,
+ * also on the reporter's Prettier version. Returns the ledger record, log label
+ * and latest prettier version.
+ * @param {object} rawIssue
+ * @param {{latest?: {prettier?: object, prettierPath?: string}, loadVersion?: (version: string) => Promise<object>, now?: unknown}} [options]
+ * @returns {Promise<{record: object, label: string, version?: string|null, notReplayable?: boolean}>}
+ */
+export async function replayIssue(
+  rawIssue,
+  { latest = {}, loadVersion = loadPrettierVersion, now } = {},
+) {
+  const parsed = parseIssue(rawIssue);
+  let notReplayableReason = null;
+  if (!parsed.link) {
+    notReplayableReason = 'no playground link';
+  } else if (!parsed.state) {
+    notReplayableReason = 'no decodable state';
+  } else if (
+    (parsed.output === null || parsed.output === undefined) &&
+    (parsed.expected === null || parsed.expected === undefined)
+  ) {
+    notReplayableReason = 'no Output or Expected block';
+  }
+
+  if (notReplayableReason) {
+    return {
+      record: {
+        status: 'not-replayable',
+        reason: notReplayableReason,
+        title: rawIssue?.title ?? null,
+        labels: parsed.labels,
+        playgroundLink: parsed.link ?? null,
+      },
+      label: `not-replayable (${notReplayableReason})`,
+      notReplayable: true,
+    };
+  }
+
+  const latestParams = { state: parsed.state };
+  if (latest && latest.prettier) latestParams.prettier = latest.prettier;
+  if (latest && latest.prettierPath) latestParams.prettierPath = latest.prettierPath;
+  const result = await replay(latestParams);
+
+  const initialVerdict = computeVerdict({
+    output: parsed.output,
+    expected: parsed.expected,
+    secondOutput: parsed.secondOutput,
+    replay: result,
+  });
+
+  const reporterVersion = parsed.reporterVersion ?? null;
+  let verdict = initialVerdict;
+  let reporterReplayOutput = null;
+  let reporterReproduced = null;
+  let fixedOnLatest = null;
+
+  if (initialVerdict.verdict === 'fixed') {
+    let reporterReplay = null;
+    let installError = null;
+    if (reporterVersion) {
+      try {
+        const reporterPrettier = await loadVersion(reporterVersion);
+        reporterReplay = await replay({ state: parsed.state, prettier: reporterPrettier });
+        reporterReplayOutput = reporterReplay.output ?? null;
+        const replayFailed =
+          reporterReplay.error !== null &&
+          reporterReplay.error !== undefined &&
+          reporterReplay.error !== '';
+        reporterReproduced = Boolean(
+          !replayFailed && normalize(reporterReplay.output) === normalize(parsed.output),
+        );
+      } catch (err) {
+        installError = err;
+      }
+    }
+
+    verdict = applyReporterVersionRule({
+      verdict: initialVerdict,
+      output: parsed.output,
+      reporterVersion,
+      reporterReplay,
+      installError,
+    });
+
+    if (verdict.verdict === 'fixed') {
+      fixedOnLatest = { brokenOn: reporterVersion, fineOn: result.version ?? null };
+    }
+  }
+
+  const record = {
+    number: rawIssue?.number,
+    status: verdict.status || verdict.verdict,
+    prettierVersion: result.version,
+    options: parsed.state.options,
+    inputHash: inputHash(parsed.state.content),
+    output: parsed.output,
+    expected: parsed.expected,
+    secondOutput: parsed.secondOutput,
+    replayOutput: result.output,
+    replaySecond: result.secondOutput,
+    playgroundLink: parsed.link,
+    labels: parsed.labels,
+    title: rawIssue?.title ?? null,
+    reporterVersion,
+    reporterReplayOutput,
+    reporterReproduced,
+    inputMismatch:
+      parsed.inputBlock !== null &&
+      parsed.inputBlock !== undefined &&
+      normalize(parsed.inputBlock) !== normalize(parsed.state.content),
+    fixedOnLatest,
+  };
+
+  if (verdict.verdict) {
+    record.verdict = verdict.verdict;
+    if (verdict.reason !== undefined) record.reason = verdict.reason;
+    if (verdict.unstable) record.unstable = verdict.unstable;
+    if (verdict.message !== undefined) record.message = verdict.message;
+  } else if (verdict.reason !== undefined) {
+    record.reason = verdict.reason;
+  }
+
+  return {
+    record,
+    label: verdict.verdict || verdict.status,
+    version: result.version,
+  };
 }

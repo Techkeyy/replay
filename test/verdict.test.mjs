@@ -5,6 +5,7 @@ import {
   STATUSES,
   normalize,
   computeVerdict,
+  applyReporterVersionRule,
   notReplayable,
   notChecked,
 } from '../src/verdict.mjs';
@@ -154,6 +155,92 @@ test('verdict comparisons trim ends and normalise CRLF', () => {
   });
   assert.equal(stableSecond.verdict, 'still-broken');
   assert.equal(stableSecond.unstable, undefined);
+});
+
+test('applyReporterVersionRule leaves non-fixed verdicts unchanged', () => {
+  const broken = { verdict: 'still-broken', reason: 'output still matches original' };
+  assert.deepEqual(
+    applyReporterVersionRule({
+      verdict: broken,
+      output: 'old',
+      reporterVersion: '3.9.10',
+      reporterReplay: { output: 'old', error: null },
+    }),
+    broken,
+  );
+  const unclear = { verdict: 'unclear', reason: 'changed' };
+  assert.equal(
+    applyReporterVersionRule({
+      verdict: unclear,
+      output: 'old',
+      reporterVersion: null,
+    }),
+    unclear,
+  );
+});
+
+test('applyReporterVersionRule requires the reporter version to be known', () => {
+  const v = applyReporterVersionRule({
+    verdict: { verdict: 'fixed', reason: 'replay matches expected and is stable' },
+    output: 'old',
+    reporterVersion: null,
+    reporterReplay: { output: 'old', error: null },
+  });
+  assert.equal(v.verdict, 'unclear');
+  assert.equal(v.reason, 'reporter version unknown');
+});
+
+test('applyReporterVersionRule turns install errors into unclear', () => {
+  const v = applyReporterVersionRule({
+    verdict: { verdict: 'fixed', reason: 'replay matches expected and is stable' },
+    output: 'old',
+    reporterVersion: '3.9.10',
+    installError: new Error('npm EAI_AGAIN'),
+  });
+  assert.equal(v.verdict, 'unclear');
+  assert.equal(v.reason, 'could not install reporter version 3.9.10: npm EAI_AGAIN');
+});
+
+test('applyReporterVersionRule requires the reporter version to reproduce Output', () => {
+  const fixed = { verdict: 'fixed', reason: 'replay matches expected and is stable' };
+  const missing = applyReporterVersionRule({
+    verdict: fixed,
+    output: 'old',
+    reporterVersion: '3.9.10',
+    reporterReplay: null,
+  });
+  assert.equal(missing.verdict, 'unclear');
+  assert.equal(missing.reason, "did not reproduce on reporter's version 3.9.10");
+
+  const errored = applyReporterVersionRule({
+    verdict: fixed,
+    output: 'old',
+    reporterVersion: '3.9.10',
+    reporterReplay: { output: 'old', error: 'syntax error' },
+  });
+  assert.equal(errored.verdict, 'unclear');
+  assert.equal(errored.reason, "did not reproduce on reporter's version 3.9.10");
+
+  const different = applyReporterVersionRule({
+    verdict: fixed,
+    output: 'old',
+    reporterVersion: '3.9.10',
+    reporterReplay: { output: 'other', error: null },
+  });
+  assert.equal(different.verdict, 'unclear');
+  assert.equal(different.reason, "did not reproduce on reporter's version 3.9.10");
+});
+
+test('applyReporterVersionRule keeps fixed and records reporterVersion when Output reproduces', () => {
+  const v = applyReporterVersionRule({
+    verdict: { verdict: 'fixed', reason: 'replay matches expected and is stable' },
+    output: 'old\r\n',
+    reporterVersion: '3.9.10',
+    reporterReplay: { output: '  old\n', error: null },
+  });
+  assert.equal(v.verdict, 'fixed');
+  assert.equal(v.reporterVersion, '3.9.10');
+  assert.equal(v.reason, 'replay matches expected and is stable');
 });
 
 test('notReplayable and notChecked are statuses, not in VERDICTS', () => {

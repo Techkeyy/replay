@@ -75,6 +75,64 @@ export function computeVerdict({ output, expected, secondOutput, replay } = {}) 
   return { verdict: 'unclear', reason: 'changed' };
 }
 
+function errorText(err) {
+  if (err && typeof err === 'object' && 'message' in err) return String(err.message);
+  return String(err);
+}
+
+/**
+ * Enforce the reporter-version rule on a fixed verdict: a fix is only trusted
+ * when the same replay reproduces the reporter's Output on the reporter's
+ * Prettier version and gives Expected on latest.
+ * @param {{verdict: string, reason?: string}|null|undefined} verdict
+ * @param {object} [params]
+ * @param {string|null} [params.output]
+ * @param {string|null} [params.reporterVersion]
+ * @param {{output?: string|null, error?: string|null}|null} [params.reporterReplay]
+ * @param {unknown} [params.installError]
+ * @returns {object}
+ */
+export function applyReporterVersionRule({
+  verdict,
+  output,
+  reporterVersion,
+  reporterReplay,
+  installError,
+} = {}) {
+  if (!verdict || verdict.verdict !== 'fixed') return verdict;
+
+  if (!reporterVersion) {
+    return { ...verdict, verdict: 'unclear', reason: 'reporter version unknown' };
+  }
+
+  if (installError) {
+    return {
+      ...verdict,
+      verdict: 'unclear',
+      reason: `could not install reporter version ${reporterVersion}: ${errorText(installError)}`,
+    };
+  }
+
+  const hasError =
+    !reporterReplay ||
+    (reporterReplay.error !== null &&
+      reporterReplay.error !== undefined &&
+      reporterReplay.error !== '') ||
+    reporterReplay.output === null ||
+    reporterReplay.output === undefined ||
+    normalize(reporterReplay.output) !== normalize(output);
+
+  if (hasError) {
+    return {
+      ...verdict,
+      verdict: 'unclear',
+      reason: `did not reproduce on reporter's version ${reporterVersion}`,
+    };
+  }
+
+  return { ...verdict, reporterVersion };
+}
+
 /**
  * Status for an issue that cannot be replayed.
  * @param {string} reason

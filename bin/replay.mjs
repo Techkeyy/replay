@@ -1,12 +1,9 @@
 #!/usr/bin/env node
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { Ledger } from '../src/ledger.mjs';
 import { createLogger } from '../src/log.mjs';
-import { fetchOpenIssues, keepWithPlaygroundLink, NotCheckedError } from '../src/clerk.mjs';
-import { parseIssue } from '../src/playground.mjs';
-import { replay } from '../src/replayer.mjs';
-import { computeVerdict } from '../src/verdict.mjs';
+import { fetchOpenIssues, NotCheckedError } from '../src/clerk.mjs';
+import { replayIssue } from '../src/replayer.mjs';
 
 const USAGE = `Usage: replay <command> [options]
 
@@ -64,10 +61,6 @@ function parseScanArgs(args) {
   return opts;
 }
 
-function inputHash(content) {
-  return crypto.createHash('sha256').update(content).digest('hex');
-}
-
 async function defaultPrettierVersion() {
   try {
     const mod = await import('prettier');
@@ -110,8 +103,6 @@ async function runScan(args) {
 
   const selected =
     parsedArgs.limit !== undefined ? rawIssues.slice(0, parsedArgs.limit) : rawIssues;
-  const linked = keepWithPlaygroundLink(selected);
-  const linkedByNumber = new Map(linked.map((p) => [String(p.number), p]));
 
   let prettierVersion = null;
 
@@ -122,74 +113,21 @@ async function runScan(args) {
       continue;
     }
 
-    const parsed = linkedByNumber.get(String(n)) || parseIssue(rawIssue);
-    let notReplayableReason = null;
-    if (!parsed.link) {
-      notReplayableReason = 'no playground link';
-    } else if (!parsed.state) {
-      notReplayableReason = 'no decodable state';
-    } else if (
-      (parsed.output === null || parsed.output === undefined) &&
-      (parsed.expected === null || parsed.expected === undefined)
-    ) {
-      notReplayableReason = 'no Output or Expected block';
-    }
+    const outcome = await replayIssue(rawIssue, {
+      latest: parsedArgs.prettierPath ? { prettierPath: parsedArgs.prettierPath } : {},
+    });
 
-    if (notReplayableReason) {
-      ledger.upsert(n, {
-        status: 'not-replayable',
-        reason: notReplayableReason,
-        title: rawIssue.title ?? null,
-        labels: parsed.labels,
-        playgroundLink: parsed.link ?? null,
-      });
-      ledger.setStage(n, 'replayer', 'skipped', notReplayableReason);
-      logger.agent('replayer', `#${n} not-replayable (${notReplayableReason})`);
+    if (outcome.notReplayable) {
+      ledger.upsert(n, outcome.record);
+      ledger.setStage(n, 'replayer', 'skipped', outcome.record.reason);
+      logger.agent('replayer', `#${n} ${outcome.label}`);
       continue;
     }
 
-    const result = await replay({
-      state: parsed.state,
-      ...(parsedArgs.prettierPath ? { prettierPath: parsedArgs.prettierPath } : {}),
-    });
-    if (result.version) prettierVersion = result.version;
-
-    const verdict = computeVerdict({
-      output: parsed.output,
-      expected: parsed.expected,
-      secondOutput: parsed.secondOutput,
-      replay: result,
-    });
-
-    const record = {
-      status: verdict.status || verdict.verdict,
-      prettierVersion: result.version,
-      options: parsed.state.options,
-      inputHash: inputHash(parsed.state.content),
-      output: parsed.output,
-      expected: parsed.expected,
-      secondOutput: parsed.secondOutput,
-      replayOutput: result.output,
-      replaySecond: result.secondOutput,
-      playgroundLink: parsed.link,
-      labels: parsed.labels,
-      title: rawIssue.title ?? null,
-    };
-
-    if (verdict.verdict) {
-      record.verdict = verdict.verdict;
-      if (verdict.reason !== undefined) record.reason = verdict.reason;
-      if (verdict.unstable) record.unstable = verdict.unstable;
-      if (verdict.message !== undefined) record.message = verdict.message;
-    } else if (verdict.reason !== undefined) {
-      record.reason = verdict.reason;
-    }
-
-    ledger.upsert(n, record);
+    if (outcome.version) prettierVersion = outcome.version;
+    ledger.upsert(n, outcome.record);
     ledger.setStage(n, 'replayer', 'done');
-
-    const label = verdict.verdict || verdict.status;
-    logger.agent('replayer', `#${n} ${label} (prettier ${result.version})`);
+    logger.agent('replayer', `#${n} ${outcome.label} (prettier ${outcome.version})`);
   }
 
   const counts = ledger.counts();
