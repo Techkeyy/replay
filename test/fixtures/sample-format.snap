@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.ts - {"semi":false,"printWidth":40} format 1`] = `
+====================================options=====================================
+parsers: ["typescript"]
+printWidth: 40
+semi: false
+                        printWidth: 40 |
+=====================================input======================================
+class A extends ({}).Foo {}
+
+=====================================output=====================================
+class A extends {}.Foo {}
+
+================================================================================
+`;

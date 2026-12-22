@@ -1,0 +1,224 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { assertForkRemote } from './config.mjs';
+import { run } from './proc.mjs';
+
+const GIT_TIMEOUT_MS = 120000;
+
+export function worktreePath(config, n) {
+  return path.join(config.worktreesDir, `replay-${n}`);
+}
+
+export function branchName(n) {
+  return `replay/${n}`;
+}
+
+async function git(args, { cwd, allowFailure = false } = {}) {
+  const result = await run('git', args, { cwd, timeoutMs: GIT_TIMEOUT_MS });
+  if (!allowFailure && result.code !== 0) {
+    const detail = (result.stderr || result.stdout || '').trim();
+    throw new Error(`git ${args.join(' ')} failed (code ${result.code})${detail ? `: ${detail}` : ''}`);
+  }
+  return result;
+}
+
+function samePath(a, b) {
+  const ra = path.resolve(a);
+  const rb = path.resolve(b);
+  return process.platform === 'win32' ? ra.toLowerCase() === rb.toLowerCase() : ra === rb;
+}
+
+function parseWorktreeList(text) {
+  const entries = [];
+  let current = null;
+  for (const rawLine of String(text || '').split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) {
+      if (current) {
+        entries.push(current);
+        current = null;
+      }
+      continue;
+    }
+    if (line.startsWith('worktree ')) {
+      if (current) entries.push(current);
+      current = { path: line.slice('worktree '.length), branch: null };
+    } else if (current && line.startsWith('branch ')) {
+      const ref = line.slice('branch '.length);
+      current.branch = ref.startsWith('refs/heads/') ? ref.slice('refs/heads/'.length) : ref;
+    }
+  }
+  if (current) entries.push(current);
+  return entries;
+}
+
+function ensureNodeModulesLink(config, worktree) {
+  if (!config.forkDir) return;
+  const target = path.resolve(config.forkDir, 'node_modules');
+  if (!fs.existsSync(target)) return;
+  const link = path.join(worktree, 'node_modules');
+  let exists = false;
+  try {
+    fs.lstatSync(link);
+    exists = true;
+  } catch {
+    exists = false;
+  }
+  if (exists) return;
+  const type = process.platform === 'win32' ? 'junction' : 'dir';
+  try {
+    fs.symlinkSync(target, link, type);
+  } catch {
+    // Linking is best effort; tests can still run with NODE_PATH or a pre-linked dir.
+  }
+}
+
+function removeNodeModulesLink(worktree) {
+  const link = path.join(worktree, 'node_modules');
+  let stat;
+  try {
+    stat = fs.lstatSync(link);
+  } catch {
+    return;
+  }
+  if (!stat.isSymbolicLink()) return;
+  try {
+    fs.unlinkSync(link);
+  } catch {
+    try {
+      fs.rmdirSync(link);
+    } catch {
+      // ignore; never recurse into a shared node_modules target
+    }
+  }
+}
+
+export async function ensureWorktree(config, n, { fetch = true } = {}) {
+  if (!config.forkDir) {
+    throw new Error('REPLAY_FORK_DIR is required for worktree operations');
+  }
+  const branch = branchName(n);
+  const expectedPath = worktreePath(config, n);
+
+  const refResult = await git(['show-ref', '--verify', '--quiet', `refs/heads/${branch}`], {
+    cwd: config.forkDir,
+    allowFailure: true,
+  });
+  const branchExists = refResult.code === 0;
+
+  const listResult = await git(['worktree', 'list', '--porcelain'], { cwd: config.forkDir });
+  const entries = parseWorktreeList(listResult.stdout);
+  const registered = entries.find((entry) => entry.branch === branch);
+  if (registered) {
+    if (samePath(registered.path, expectedPath) && fs.existsSync(expectedPath)) {
+      return { ok: true, reused: true };
+    }
+    return { ok: false, reason: 'branch-exists' };
+  }
+  if (branchExists) {
+    return { ok: false, reason: 'branch-exists' };
+  }
+
+  if (fetch) {
+    const remotes = await git(['remote'], { cwd: config.forkDir, allowFailure: true });
+    const hasOrigin = String(remotes.stdout || '')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .includes('origin');
+    if (hasOrigin) {
+      await git(['fetch', 'origin', 'main'], { cwd: config.forkDir, allowFailure: true });
+    }
+  }
+
+  fs.mkdirSync(config.worktreesDir, { recursive: true });
+  await git(['worktree', 'add', '-b', branch, expectedPath, config.baseRef], { cwd: config.forkDir });
+  ensureNodeModulesLink(config, expectedPath);
+  return { ok: true, reused: false };
+}
+
+export async function removeWorktree(config, n, { deleteLocalBranch = true } = {}) {
+  const branch = branchName(n);
+  const wt = worktreePath(config, n);
+  removeNodeModulesLink(wt);
+  if (!config.forkDir) return;
+  await git(['worktree', 'remove', '--force', wt], { cwd: config.forkDir, allowFailure: true });
+  await git(['worktree', 'prune'], { cwd: config.forkDir, allowFailure: true });
+  if (deleteLocalBranch) {
+    await git(['branch', '-D', branch], { cwd: config.forkDir, allowFailure: true });
+  }
+}
+
+export async function commitAll(config, n, message, { cwd } = {}) {
+  const workdir = cwd || worktreePath(config, n);
+  await git(['add', '-A', '--', '.', ':!node_modules'], { cwd: workdir });
+
+  let email = '';
+  if (config.forkDir) {
+    const emailResult = await git(['config', 'user.email'], {
+      cwd: config.forkDir,
+      allowFailure: true,
+    });
+    if (emailResult.code === 0) email = String(emailResult.stdout || '').trim();
+  }
+  if (!email) email = 'techkeyy@users.noreply.github.com';
+
+  await git(
+    [
+      '-c',
+      'user.name=Techkeyy',
+      '-c',
+      `user.email=${email}`,
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '-m',
+      message,
+    ],
+    { cwd: workdir },
+  );
+  const shaResult = await git(['rev-parse', 'HEAD'], { cwd: workdir });
+  return String(shaResult.stdout || '').trim();
+}
+
+function gitCwd(config, n, cwd) {
+  if (cwd) return cwd;
+  const wt = worktreePath(config, n);
+  return fs.existsSync(wt) ? wt : config.forkDir;
+}
+
+export async function pushBranch(config, n, { cwd } = {}) {
+  const workdir = gitCwd(config, n, cwd);
+  const urlResult = await git(['remote', 'get-url', 'origin'], { cwd: workdir });
+  assertForkRemote(String(urlResult.stdout || '').trim());
+  const branch = branchName(n);
+  const result = await git(['push', 'origin', branch], { cwd: workdir });
+  return result;
+}
+
+export async function deleteRemoteBranch(config, n, { cwd } = {}) {
+  const workdir = gitCwd(config, n, cwd);
+  const urlResult = await git(['remote', 'get-url', 'origin'], { cwd: workdir, allowFailure: true });
+  if (urlResult.code === 0) {
+    assertForkRemote(String(urlResult.stdout || '').trim());
+  }
+  const branch = branchName(n);
+  const result = await git(['push', 'origin', '--delete', branch], {
+    cwd: workdir,
+    allowFailure: true,
+  });
+  if (result.code !== 0) {
+    const output = `${result.stdout || ''}\n${result.stderr || ''}`;
+    if (!/remote ref does not exist/i.test(output)) {
+      const detail = (result.stderr || result.stdout || '').trim();
+      throw new Error(`git push origin --delete ${branch} failed (code ${result.code}): ${detail}`);
+    }
+  }
+  return result;
+}
+
+export async function remoteBranchExists(config, n, { cwd } = {}) {
+  const workdir = gitCwd(config, n, cwd);
+  const branch = branchName(n);
+  const result = await git(['ls-remote', '--heads', 'origin', `refs/heads/${branch}`], { cwd: workdir });
+  return String(result.stdout || '').trim().length > 0;
+}
