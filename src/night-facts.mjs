@@ -3,7 +3,7 @@
 
 const ISSUE_BASE_URL = 'https://github.com/prettier/prettier/issues/';
 const HOUR_MS = 3600000;
-const RULE_RE = /[A-Za-z][A-Za-z0-9_-]*:S\d+/g;
+const RULE_RE = /^[A-Za-z][A-Za-z0-9_-]*:S\d+/;
 
 function isObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -108,13 +108,10 @@ function extractCost(message) {
 
 function extractRules(message) {
   const found = [];
-  const value = String(message ?? '');
-  RULE_RE.lastIndex = 0;
-  let match = RULE_RE.exec(value);
-  while (match !== null) {
-    if (!found.includes(match[0])) found.push(match[0]);
-    if (match.index === RULE_RE.lastIndex) RULE_RE.lastIndex += 1;
-    match = RULE_RE.exec(value);
+  // One word at a time with an anchored pattern, so matching stays linear.
+  for (const word of String(message ?? '').split(/[^A-Za-z0-9_:-]/)) {
+    const match = RULE_RE.exec(word);
+    if (match && !found.includes(match[0])) found.push(match[0]);
   }
   return found;
 }

@@ -241,6 +241,11 @@ async function assertPushUrls(config, workdir) {
   }
 }
 
+function compareCodeUnits(a, b) {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 /**
  * List every path the worktree changes relative to the merge base of HEAD and
  * the configured base ref: committed, staged, unstaged, untracked, deletions
@@ -299,7 +304,7 @@ export async function changedPathsSinceBase(worktree, baseRef) {
   return [...paths]
     .map((rel) => rel.replace(/\\/g, '/'))
     .filter((rel) => !isIgnoredWorktreePath(rel))
-    .sort();
+    .sort(compareCodeUnits);
 }
 
 export async function pushBranch(config, n, { cwd } = {}) {

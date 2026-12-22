@@ -242,7 +242,7 @@ It ended as one pull request, [#6](https://github.com/Techkeyy/prettier/pull/6).
 ## Sonar and Future AGI: how I used them
 
 **Tirion (Sonar)** built Replay and is the Fixer inside it.
-- Tirion wrote the source and tests in this repo. [docs/tirion-sessions.md](docs/tirion-sessions.md) lists every build session, and the three small edits I finished by hand when my model credit ran out.
+- Tirion wrote the source and tests in this repo. [docs/tirion-sessions.md](docs/tirion-sessions.md) lists every build session, and the five small edits I finished by hand when my model credit ran out.
 
 ![Tirion building disk care for Replay](docs/img/tirion-building-replay.png)
 
