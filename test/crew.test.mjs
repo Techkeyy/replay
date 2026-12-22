@@ -364,6 +364,24 @@ test('buildFacts labels each gate and lists Sonar issues with the known snapshot
   assert.equal(untaggedLine.includes('known:'), false);
 });
 
+test('buildFacts renders gate c not-reached when gate a or b failed', () => {
+  const facts = buildFacts(18654, {
+    outcome: 'gave-up',
+    attempts: 2,
+    gateA: { ok: true, detail: 'matched' },
+    gateB: { ok: false, tests: { passed: 2611, total: 2619 }, suites: ['tests/format/markdown'] },
+    gateC: { status: 'not-reached', url: null },
+    reason: 'gate b failed after 2 attempts (retry made no source change): tests/format/markdown',
+  });
+  assert.ok(
+    facts.includes(
+      "gate a (reporter's expected output): passed. gate b (existing tests): 2611/2619 passed. gate c (SonarQube): not-reached.",
+    ),
+  );
+  assert.ok(facts.includes('Outcome: gave-up'));
+  assert.ok(facts.includes('retry made no source change'));
+});
+
 test('cooldownIfNeeded waits only after the first attempt and logs the wait', async () => {
   const slept = [];
   const lines = [];

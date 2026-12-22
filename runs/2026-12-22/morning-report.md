@@ -2,7 +2,7 @@
 
 ## Good morning
 
-Replay checked 688 issues overnight. 326 are still broken, 351 are unclear, and 11 are fixed since they were reported. Tirion attempted 1 fixes; 0 cleared every gate and 0 pull requests are open on the fork.
+Overnight, 688 were replayed; 11 were fixed since reported, 326 remain broken, 351 are unclear, and 457 were not replayable. There were 2 fixes attempted, 0 passed all gates, 0 PRs opened, 0 held for Sonar not configured, and 2 gave up, with Tirion cost of $0.061846 across 4 attempts and 0 not checked.
 
 - Night: 2026-12-22
 - Latest Prettier version: 3.10.3
@@ -17,15 +17,15 @@ Replay checked 688 issues overnight. 326 are still broken, 351 are unclear, and 
 | Unclear | 351 |
 | Not replayable | 457 |
 | Not checked | 0 |
-| Fixes attempted | 1 |
+| Fixes attempted | 2 |
 | Passed all gates | 0 |
 | PRs opened | 0 |
 | Held because SonarQube is not configured | 0 |
-| Gave up | 1 |
+| Gave up | 2 |
 
-Tirion attempts: 1; cost: $0.030197.
+Tirion attempts: 4; cost: $0.061846.
 
-Complete details: [morning-report-full.md](morning-report-full.md) (300 entries omitted from this short report).
+Complete details: [morning-report-full.md](morning-report-full.md) (299 entries omitted from this short report).
 
 ## Needs you
 
@@ -38,6 +38,7 @@ Complete details: [morning-report-full.md](morning-report-full.md) (300 entries 
 ## Fixes thrown away and why
 
 - [#13057](https://github.com/prettier/prettier/issues/13057) · [playground](https://prettier.io/playground/#N4Igxg9gdgLgprEAuEBiABAGTgcwIYA26UEMAlmHOhAGboDyADgugCpwBOAtgM7oCCHMAAsyANzgAdKAB4AhAFoFHOMICezJDxhqCcALwB3MgBMYwpAEYADNcYAPANxKAfNJAAaEBEbloPZFA8Dg4IQwAFYIQAlDwxCFNPEAAjDjwwAGs4GABlPC44TDIoOGQaQh44L1T0rNzGdOKcZBgOAFcqkDguZLgTEz7MPCgcNrwcOAAxCG48GHIR5BA8NpgIJOEYLgIAdVF4HgbKHOiycjEztSWwHgCvYsqOGHC0nC48MorOgCseexymnoAIptUilJDlAiVLwNDiPJbvDgZExhKBJRgcYowHamczIAAc1hhoUqOzSjCWGLgjwkSQAjqD4C8fDFljwFCU+n0kioGWQVC9xu9PlDOpUuGQWu0xYC4CCwSLoSAYHhkjizMJkAAmLytPBkAhNADCEC4wpQJBKSTalVYqpikKVYg6AEkoANYDkwJjfPx3TkdHpFZ08Npg14UWBwyBfvYAEJpTLZPIFIpWiFfLwQVaMVZaqUdAC+haAA) — When using rehype-plugin, Return carriage should be omitted — attempts used: 1; failing gate: Gate C (SonarQube: timeout); reason: sonar timeout
+- [#14350](https://github.com/prettier/prettier/issues/14350) · [playground](https://prettier.io/playground/#N4Igxg9gdgLgprEAuEAeAhAWkwAgLYCGATgNYAmEA7lADYCWsmZdAzgQEY1yZRwAeMTPV44AsgBEADABYAjDmwA+ADpR0AbRoQA5hAC6ACgB0Aejp5tJrbqMAHKNoCUq1QAk4NLTgDqEIjTIQABoQCFsYOmgWZFBiIioABWIEaJQCGkoCAE9okPYiAjASOBgAZQI8OAAZBjhkADN0ljg8gqKS0ttChm1kGCIAVxaQODx2ODIyCaqCBwGCbTgAMT9CGAiHZBACAZgIYJAACxg8Gm9DungWLrA4UpTLugA3S6ytsBZckAZmohgEgraQgNJrDABWLD4pR6XAAigMIPAQTRmiEukRfltCKQKNQDrYiAwYN46GQYIdkAAOSRo+LNbwFWxbAlwX5POohACOCPgALCqW2LB4cAmEwORDg3LoEoBC2BSEaKOGzTwdD6g2VMLgAEF1oT2Ls4Ak4EQarxkaiQCwtfDEXUFaCQjAOCSyRSkAAmJ0FOjCbQAYQgeHlIxYAFYDgNmgAVDipRWWp5DACSUCmsFKYEJ4W1adKMCyXAtcAAviWgA) — Markdown comment disable next line no blank line — attempts used: 3; failing gate: Gate A (expected output): no source change was made; reason: gate a failed after 3 attempts
 
 ## Crashes and resumes
 
@@ -46,6 +47,8 @@ Complete details: [morning-report-full.md](morning-report-full.md) (300 entries 
 - 2026-12-22T03:57:08.622Z — night-end: night ended (max-issues)
 - 2026-12-22T04:06:50.392Z — night-start: night 2026-12-22 started
 - 2026-12-22T04:29:37.151Z — night-end: night ended (max-issues)
+- 2026-12-22T05:43:59.711Z — night-start: night 2026-12-22 started
+- 2026-12-22T11:38:34.638Z — night-end: night ended (max-issues)
 
 ## Fixed since reported
 
@@ -66,6 +69,7 @@ Complete details: [morning-report-full.md](morning-report-full.md) (300 entries 
 | Issue | Playground | Triage | Fix | Outcome |
 | --- | --- | --- | --- | --- |
 | [#13057](https://github.com/prettier/prettier/issues/13057) | [playground](https://prettier.io/playground/#N4Igxg9gdgLgprEAuEBiABAGTgcwIYA26UEMAlmHOhAGboDyADgugCpwBOAtgM7oCCHMAAsyANzgAdKAB4AhAFoFHOMICezJDxhqCcALwB3MgBMYwpAEYADNcYAPANxKAfNJAAaEBEbloPZFA8Dg4IQwAFYIQAlDwxCFNPEAAjDjwwAGs4GABlPC44TDIoOGQaQh44L1T0rNzGdOKcZBgOAFcqkDguZLgTEz7MPCgcNrwcOAAxCG48GHIR5BA8NpgIJOEYLgIAdVF4HgbKHOiycjEztSWwHgCvYsqOGHC0nC48MorOgCseexymnoAIptUilJDlAiVLwNDiPJbvDgZExhKBJRgcYowHamczIAAc1hhoUqOzSjCWGLgjwkSQAjqD4C8fDFljwFCU+n0kioGWQVC9xu9PlDOpUuGQWu0xYC4CCwSLoSAYHhkjizMJkAAmLytPBkAhNADCEC4wpQJBKSTalVYqpikKVYg6AEkoANYDkwJjfPx3TkdHpFZ08Npg14UWBwyBfvYAEJpTLZPIFIpWiFfLwQVaMVZaqUdAC+haAA) | test ready | attempted (1) | gave-up |
+| [#14350](https://github.com/prettier/prettier/issues/14350) | [playground](https://prettier.io/playground/#N4Igxg9gdgLgprEAuEAeAhAWkwAgLYCGATgNYAmEA7lADYCWsmZdAzgQEY1yZRwAeMTPV44AsgBEADABYAjDmwA+ADpR0AbRoQA5hAC6ACgB0Aejp5tJrbqMAHKNoCUq1QAk4NLTgDqEIjTIQABoQCFsYOmgWZFBiIioABWIEaJQCGkoCAE9okPYiAjASOBgAZQI8OAAZBjhkADN0ljg8gqKS0ttChm1kGCIAVxaQODx2ODIyCaqCBwGCbTgAMT9CGAiHZBACAZgIYJAACxg8Gm9DungWLrA4UpTLugA3S6ytsBZckAZmohgEgraQgNJrDABWLD4pR6XAAigMIPAQTRmiEukRfltCKQKNQDrYiAwYN46GQYIdkAAOSRo+LNbwFWxbAlwX5POohACOCPgALCqW2LB4cAmEwORDg3LoEoBC2BSEaKOGzTwdD6g2VMLgAEF1oT2Ls4Ak4EQarxkaiQCwtfDEXUFaCQjAOCSyRSkAAmJ0FOjCbQAYQgeHlIxYAFYDgNmgAVDipRWWp5DACSUCmsFKYEJ4W1adKMCyXAtcAAviWgA) | test ready | attempted (3) | gave-up |
 | [#19582](https://github.com/prettier/prettier/issues/19582) | [playground](https://prettier.io/playground/#N4Igxg9gdgLgprEAuEBLAZgAgBQEMCUmA9AFRglHAC+AOlAO4AWqANnDgcWRdXQM71UMMIw6FS5SlRAAaEBAAOMVND7JQuAE6aI9AApaEalLhb1cATzVyARptxgA1nBgBlXAFs4AGVRQ4yOimfHByEDYAVnBgMADq9grIIAqacCGaAG4BtvZOLq4KDn4A5sgwmgCuoSAhHqhlldVwAB4KcJqoXrCmAPJt9jAQmnoQfEIqUEkIACayIC39nQgwpgAq7VBaqGmBwdVjUMVsAIoVEPC7LCFyEXzNriUnZxdIQVfVAI7PcHo6CsYgXB8AC0-jg03Bc3KuFYJQAwhAPB5cElTCw5gcjnAAIIwcqoGwVeB6dq+fyXa4gRgwDwsWLMeB8QpgOCuIzjDJCCxJMB8awgDJVACSUAhsFcYA6SmxotcMAsbAp1RSozg8VwiRQKTS7SycxmPXQZICKBY6DmfnSMF+uGKyKVckKmnSSRsuBscHRjo6sFiqGmMEYyAAHAAGOSpL6oVI2u0o157OQrGx+gNBpAAJjkFRCq3dxjelLgHg90wh028uEOFVtcAAYkNkXiSqiiRAQFQqEA) | pending | not attempted | pending |
 | [#19727](https://github.com/prettier/prettier/issues/19727) | [playground](https://prettier.io/playground/#N4Igxg9gdgLgprEAuEBLAZgAgBQEMCUmwAOlJpgPQWa6kC+ppVmARqXADYDOcmGOLQiTKVqbKAyjtuvftjBDS5KmHqMonHkSWjMAOgP0QAGhAQADjFTQuyULgBODiAHcACo4S2UuDi9wAnramLA64YADWcDAAyrgAtnAAMqgayOi+PKYQLABWcGAwAOph5sgg5g5wPA4AbnAmIKHhUbHm4akA5sgwDgCucKY88ag9-YMgcAAe5nAOqImwvgDys2EwEA5uEFyoVtDlCAAmjdNrCwgwvgAqc1COqNXpmRO7UJ0ccACKfRDwzzJTLkuFMYl1Pj8-g0kBlASAAI6-eBuZzmbwgXBcAC0GjgRzxjV6uFQHC6AGEIPF4rhyr4OI03h84ABBGC9VAsPrIuYpNIwl6mAAWMHiHCKgr21XaYDgMS8e1QtT2AXKYC4wRAtQGAEkoPjYDEwPNLMy9TEYAFPgCshVnDwSrgyihKtU5vVTnrluhedCQBx0I1UjUYCjcJ1qdaJu0HDVyixcCxOI1KqliqgjjBBcgABwABlMVURqCqofDNP5cKuLCK6czyAATKY+jxrgnvLCbXB4omjvijklcO8+mG4AAxTbUtldWlciAgOh0IA) | pending | not attempted | pending |
 | [#19847](https://github.com/prettier/prettier/issues/19847) | [playground](https://prettier.io/playground/#N4Igxg9gdgLgprEAuEBiABAOQOIB0r4A+6AHusQJ7n7q122EC0zTL++GO7UxZl1Ueq0bDC3DAHkA0t17l0VMYPLMRqpR3TTZpeYqLr1IADQgIABxgBLaAGdkoAIYAnZxADuABRcJ7KRwA27o4U9qYARs6OYADWcDAAyo4AtnAAMlZQcMgAZoG2cKYQ4QBWcGAwAOpR5sgg5s5wBc4AbtkRUbHxCebRmQDmyDDOAK6FIAXJVkOj43Ak5nDOVqmwgRKLUTAQzp4QtlbW0HUIACYmIPObKwgwgQAqS1AuVk25+eMHUP0BcACKIwg8HeAQKphKthICQGvwBQOySDyoPGAEdAfBPG5zH4QI5bIwsnBTkSLsNHFYAgMAMIQZLJRx1QIBC5fH5wACCMGGVnCIwxSwyWRBYJAAAsYMkApVRYcmr0wHAEr5DlYWocKHUwLYwiAWmMAJJQYmwBJgZaWdlGhIwCi-YXjBr7ODVRy1FANJpLNoXM4SHKChEgAI5C6ZZowTGOfr0+2mXrOZp1enOGKnDxQC4NTJVKynGCi5AADgADKZGmirI1I9GGYiPqY7uFKrn88gAEymEYFe6OcJ+JEiuDJcJE4mnNKOb4jKNwABiO3pXIGjL5EBAAF910A) | pending | not attempted | pending |
@@ -110,6 +114,30 @@ Actual (latest release prints):
 # Legal notice of Open Terms Archive
 
 <!--rehype:style=width:100px;-->
+```
+
+### [#14350](https://github.com/prettier/prettier/issues/14350) — Markdown comment disable next line no blank line
+
+- Evidence: [#14350](https://github.com/prettier/prettier/issues/14350) · [playground](https://prettier.io/playground/#N4Igxg9gdgLgprEAuEAeAhAWkwAgLYCGATgNYAmEA7lADYCWsmZdAzgQEY1yZRwAeMTPV44AsgBEADABYAjDmwA+ADpR0AbRoQA5hAC6ACgB0Aejp5tJrbqMAHKNoCUq1QAk4NLTgDqEIjTIQABoQCFsYOmgWZFBiIioABWIEaJQCGkoCAE9okPYiAjASOBgAZQI8OAAZBjhkADN0ljg8gqKS0ttChm1kGCIAVxaQODx2ODIyCaqCBwGCbTgAMT9CGAiHZBACAZgIYJAACxg8Gm9DungWLrA4UpTLugA3S6ytsBZckAZmohgEgraQgNJrDABWLD4pR6XAAigMIPAQTRmiEukRfltCKQKNQDrYiAwYN46GQYIdkAAOSRo+LNbwFWxbAlwX5POohACOCPgALCqW2LB4cAmEwORDg3LoEoBC2BSEaKOGzTwdD6g2VMLgAEF1oT2Ls4Ak4EQarxkaiQCwtfDEXUFaCQjAOCSyRSkAAmJ0FOjCbQAYQgeHlIxYAFYDgNmgAVDipRWWp5DACSUCmsFKYEJ4W1adKMCyXAtcAAviWgA)
+- Pipeline: triage test test ready; fix attempted (3); outcome gave-up
+
+Expected:
+
+```text
+<!-- markdownlint-disable-next-line MD041 -->
+![logo](./img/logo.png)
+
+Hello World
+```
+
+Actual (latest release prints):
+
+```text
+<!-- markdownlint-disable-next-line MD041 -->
+
+![logo](./img/logo.png)
+
+Hello World
 ```
 
 ### [#19582](https://github.com/prettier/prettier/issues/19582) — Improve comment handling in `SwitchStatement`
@@ -777,7 +805,7 @@ Actual (latest release prints):
 ... (truncated)
 ```
 
-_300 entries omitted; see [morning-report-full.md](morning-report-full.md)._
+_299 entries omitted; see [morning-report-full.md](morning-report-full.md)._
 
 ## Honest limits
 

@@ -4,10 +4,15 @@ import { run as procRun } from './proc.mjs';
 import { buildCliArgs } from './replayer.mjs';
 import { getAttempts, recordAttempt } from './attempts.mjs';
 
-const FAILURE_TAIL_CHARS = 6000;
+const FAILURE_TAIL_CHARS = 5400;
 const FINAL_TEXT_CHARS = 4000;
 const STDERR_TAIL_CHARS = 4000;
 const SONAR_ISSUE_LIMIT = 20;
+const MAX_PROMPT_CHARS = 5900;
+const MAX_GATE_B_TEST_NAMES = 20;
+const MAX_TEST_NAME_CHARS = 180;
+const MAX_DIFF_CHARS = 1400;
+const ANSI_RE = /\u001B\[[0-?]*[ -/]*[@-~]/g;
 
 function shellSingleQuote(text) {
   return `'${String(text ?? '').replace(/'/g, "'\\''")}'`;
@@ -32,6 +37,170 @@ export function buildRepro(parser, input, options) {
   return `printf '%s' ${shellSingleQuote(input)} | node bin/prettier.cjs ${args.join(' ')}`;
 }
 
+function isGateBFailureText(failure) {
+  return /^Gate B failed\b/.test(failure) || /(?:^|\n)Failed suites:/.test(failure);
+}
+
+function parseJestFailedCount(output) {
+  const matches = [...output.matchAll(/^Tests:\s*(.+)$/gm)];
+  if (matches.length === 0) return 0;
+  const match = /(\d+)\s+failed/.exec(matches[matches.length - 1][1]);
+  return match ? Number(match[1]) : 0;
+}
+
+function parseJestFailedTestNames(output) {
+  const names = [];
+  const seen = new Set();
+  for (const rawLine of output.split(/\r?\n/)) {
+    const line = rawLine.replace(ANSI_RE, '');
+    let match = /^\s*●\s+(.+?)\s*$/.exec(line);
+    if (!match) {
+      match = /^\s*✕\s+(.+?)(?:\s+\(\d+(?:\.\d+)?\s*m?s\))?\s*$/.exec(line);
+    }
+    if (!match) continue;
+    let name = match[1].replace(/\s+/g, ' ').trim();
+    if (!name || /^console$/i.test(name)) continue;
+    if (name.length > MAX_TEST_NAME_CHARS) {
+      name = `${name.slice(0, MAX_TEST_NAME_CHARS - 3)}...`;
+    }
+    if (seen.has(name)) continue;
+    seen.add(name);
+    names.push(name);
+  }
+  if (names.length === 0) {
+    for (const rawLine of output.split(/\r?\n/)) {
+      const match = /^\s*FAIL\s+(.+?)\s*$/.exec(rawLine.replace(ANSI_RE, ''));
+      if (!match) continue;
+      const name = match[1].replace(/\(\d+(?:\.\d+)?\s*m?s\)$/, '').trim();
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      names.push(name);
+    }
+  }
+  return names;
+}
+
+function looksLikeDiffLine(line) {
+  return /^\s*(?:@@|[-+]\s|[-+]$)/.test(line);
+}
+
+function extractJestDiffs(output) {
+  const lines = output.replace(ANSI_RE, '').replace(/\r\n?/g, '\n').split('\n');
+  const diffs = [];
+  let index = 0;
+  while (index < lines.length && diffs.length < 2) {
+    if (!looksLikeDiffLine(lines[index])) {
+      index += 1;
+      continue;
+    }
+    const isHeader = /^\s*(?:-\s*(?:Snapshot|Expected)\b|@@)/.test(lines[index]);
+    const nextLooksLikeDiff =
+      index + 1 < lines.length && looksLikeDiffLine(lines[index + 1]);
+    if (!isHeader && !nextLooksLikeDiff) {
+      index += 1;
+      continue;
+    }
+    const block = [];
+    let cursor = index;
+    for (; cursor < lines.length && block.length < 16; cursor += 1) {
+      const line = lines[cursor];
+      if (cursor > index && /^\s*(?:●|✕|FAIL\b|PASS\b|Tests:)/.test(line)) break;
+      if (cursor > index && /^\s*-\s*(?:Snapshot|Expected)\b/.test(line)) break;
+      if (line.trim() === '') {
+        if (block.length === 0) break;
+        const next = lines[cursor + 1];
+        if (next === undefined || (!looksLikeDiffLine(next) && !/^\s{2,}\S/.test(next))) break;
+      } else if (!looksLikeDiffLine(line) && !/^\s{2,}\S/.test(line)) {
+        if (cursor > index) break;
+      }
+      block.push(line);
+    }
+    while (block.length > 0 && block[block.length - 1].trim() === '') block.pop();
+    const text = block.join('\n').trim();
+    const hasChange = /^\s*[-+]\s/m.test(text) || /^\s*[-+]$/m.test(text) || /@@/.test(text);
+    if (text && hasChange && !diffs.includes(text)) {
+      diffs.push(text);
+      index = Math.max(cursor, index + 1);
+    } else {
+      index += 1;
+    }
+  }
+  return diffs;
+}
+
+function buildGateBRetryPrompt(failure) {
+  const output = failure.replace(ANSI_RE, '').replace(/\r\n?/g, '\n');
+  const names = parseJestFailedTestNames(output);
+  const parsedCount = parseJestFailedCount(output);
+  const failedCount = parsedCount > 0 ? parsedCount : names.length;
+  const shownNames = names.slice(0, MAX_GATE_B_TEST_NAMES);
+  const diffs = extractJestDiffs(output);
+  const lines = [
+    'The Gatekeeper ran the format tests against your change.',
+    `Your change in the worktree fixes the reported issue but breaks ${failedCount} existing test${failedCount === 1 ? '' : 's'}.`,
+  ];
+  if (shownNames.length > 0) {
+    const showing =
+      shownNames.length < failedCount ? `, showing ${shownNames.length}` : '';
+    lines.push('');
+    lines.push(`Failing tests (${failedCount} total${showing}):`);
+    for (const name of shownNames) lines.push(`- ${name}`);
+    if (failedCount > shownNames.length) {
+      lines.push(`- ... and ${failedCount - shownNames.length} more`);
+    }
+  } else {
+    lines.push('');
+    lines.push(`Failing tests: ${failedCount} failed (names were not present in the Jest output).`);
+  }
+  lines.push('');
+  lines.push(
+    'Narrow the source condition so the reported case still works and those existing tests pass again, without editing tests or snapshots.',
+  );
+  lines.push('Keep the change minimal. Do not commit. Summarise what you changed.');
+  const base = lines.join('\n');
+  if (diffs.length > 0) {
+    const diffHeader = '\n\nRepresentative diffs:\n';
+    const budget = MAX_PROMPT_CHARS - base.length - diffHeader.length;
+    if (budget > 40) {
+      const perDiff = Math.min(
+        MAX_DIFF_CHARS,
+        Math.max(40, Math.floor((budget - 8) / diffs.length)),
+      );
+      const rendered = [];
+      let used = 0;
+      for (const diff of diffs) {
+        let text =
+          diff.length > perDiff
+            ? `${diff.slice(0, Math.max(0, perDiff - 18))}\n... (truncated)`
+            : diff;
+        if (used + text.length > budget) {
+          const remaining = budget - used - 2;
+          if (remaining < 20) break;
+          text = `${text.slice(0, Math.max(0, remaining - 18))}\n... (truncated)`;
+        }
+        rendered.push(text);
+        used += text.length + 2;
+      }
+      if (rendered.length > 0) {
+        const prompt = `${base}${diffHeader}${rendered.join('\n\n')}`;
+        return prompt.length > MAX_PROMPT_CHARS
+          ? `${prompt.slice(0, MAX_PROMPT_CHARS - 18)}\n... (truncated)`
+          : prompt;
+      }
+    }
+  }
+  const remaining = MAX_PROMPT_CHARS - base.length;
+  if (remaining > 80) {
+    const excerpt = output.trim();
+    const tail =
+      excerpt.length > remaining - 40
+        ? excerpt.slice(-(remaining - 40))
+        : excerpt;
+    return `${base}\n\nJest output tail:\n${tail}`.slice(0, MAX_PROMPT_CHARS);
+  }
+  return base.slice(0, MAX_PROMPT_CHARS);
+}
+
 /**
  * Build the prompt sent to Tirion for one fixer attempt.
  * @param {object} params
@@ -54,6 +223,7 @@ export function buildPrompt({
   sonarIssues,
 } = {}) {
   if (typeof failure === 'string' && failure.length > 0) {
+    if (isGateBFailureText(failure)) return buildGateBRetryPrompt(failure);
     const tail = failure.length > FAILURE_TAIL_CHARS ? failure.slice(-FAILURE_TAIL_CHARS) : failure;
     return (
       `The Gatekeeper ran the format tests against your change. ${tail}. ` +

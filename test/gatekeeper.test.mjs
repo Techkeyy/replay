@@ -124,6 +124,9 @@ async function setupWorld(t, options = {}) {
   env.FAKE_TIRION_SLEEP_MS_FIRST = '0';
   if (options.tirionMode) env.FAKE_TIRION_MODE = options.tirionMode;
   if (options.fixAt !== undefined) env.FAKE_TIRION_FIX_AT = String(options.fixAt);
+  if (options.tirionNoChangeFrom !== undefined) {
+    env.FAKE_TIRION_NOCHANGE_FROM = String(options.tirionNoChangeFrom);
+  }
   if (options.jestFamily) env.FAKE_JEST_FAMILY = options.jestFamily;
   if (options.fork) env.REPLAY_FORK = options.fork;
   setEnv(t, env);
@@ -445,6 +448,8 @@ test('gate a never passing gives up after 3 attempts with no push and removes th
   const saved = run.ledger.get(1);
   assert.equal(saved.final, true);
   assert.equal(saved.outcome, 'gave-up');
+  assert.equal(run.result.gateC.status, 'not-reached');
+  assert.equal(saved.gatekeeper.gateC.status, 'not-reached');
   assert.equal(saved.gatekeeper.reason, 'gate a failed after 3 attempts');
   assert.equal(saved.stages.gatekeeper.status, 'failed');
   assert.ok(gatekeeperLines(run).includes('#1 GAVE UP gate a failed after 3 attempts'));
@@ -474,6 +479,8 @@ test('gate b failing forever gives up after 3 attempts with no push and no PR', 
   assert.equal(readPrs(run.world).length, 0);
   assert.equal(fs.existsSync(run.triage.worktree), false);
   const saved = run.ledger.get(1);
+  assert.equal(run.result.gateC.status, 'not-reached');
+  assert.equal(saved.gatekeeper.gateC.status, 'not-reached');
   assert.equal(
     saved.gatekeeper.reason,
     'gate b failed after 3 attempts (tests/format/typescript/non-null)',
@@ -484,6 +491,35 @@ test('gate b failing forever gives up after 3 attempts with no push and no PR', 
       '#1 GAVE UP gate b failed after 3 attempts (tests/format/typescript/non-null)',
     ),
   );
+});
+
+test('a gate b failure followed by a no-change retry records gate b without rerunning Jest', async (t) => {
+  const run = await runPipeline(t, { jestFamily: 'fail-once', tirionNoChangeFrom: 2 });
+  assert.equal(run.result.outcome, 'gave-up');
+  assert.equal(run.result.attempts, 2);
+  assert.equal(run.result.gateA.ok, true);
+  assert.equal(run.result.gateB.ok, false);
+  assert.ok(run.result.gateB.tests.total > 0);
+  assert.equal(run.result.gateC.status, 'not-reached');
+  assert.equal(run.fixCalls.length, 1);
+  assert.deepEqual(
+    run.fixCalls.map((call) => call.attempt),
+    [2],
+  );
+  const reason =
+    'gate b failed after 2 attempts (retry made no source change): tests/format/typescript/non-null';
+  assert.equal(run.result.reason, reason);
+  const saved = run.ledger.get(1);
+  assert.equal(saved.final, true);
+  assert.equal(saved.outcome, 'gave-up');
+  assert.equal(saved.gatekeeper.reason, reason);
+  assert.equal(saved.gatekeeper.gateA.ok, true);
+  assert.equal(saved.gatekeeper.gateB.ok, false);
+  assert.equal(saved.gatekeeper.gateC.status, 'not-reached');
+  assert.ok(gatekeeperLines(run).includes(`#1 GAVE UP ${reason}`));
+  assert.deepEqual(remoteHeads(run.world.remoteDir), ['main']);
+  assert.equal(readPrs(run.world).length, 0);
+  assert.equal(fs.existsSync(run.triage.worktree), false);
 });
 
 test('sonar ERROR sends issues back once and opens the PR when the retry passes', async (t) => {

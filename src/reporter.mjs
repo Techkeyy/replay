@@ -478,7 +478,12 @@ function failingGateOf(record) {
         : '';
     return `Gate B (existing tests)${countsText}`;
   }
-  if (gk.gateC && typeof gk.gateC.status === 'string' && gk.gateC.status !== 'OK') {
+  if (
+    gk.gateC &&
+    typeof gk.gateC.status === 'string' &&
+    gk.gateC.status !== 'OK' &&
+    gk.gateC.status !== 'not-reached'
+  ) {
     return `Gate C (SonarQube: ${gk.gateC.status})`;
   }
   return 'unknown';

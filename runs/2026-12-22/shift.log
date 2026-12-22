@@ -1171,3 +1171,21 @@ hint: Disable this message with "git config set advice.addIgnoredFile false"
 04:29:34 gatekeeper #13057 GAVE UP sonar timeout
 04:29:37 notes #13057 Issue 13057 passed gate a with tests 1514/1514, but SonarQube timed out with no PR and Tirion session sess_4b6e2308c658fc5e, so the outcome was gave-up (sonar timeout).
 04:29:37 INFO night ended (max-issues)
+05:43:59 INFO night 2026-12-22 started
+05:44:10 INFO notes: using DeepSeek deepseek-chat
+05:44:52 triager #14350 failing test ready (tests/format/markdown/replay-14350, snapshot, fails on main)
+05:44:52 fixer #14350 attempt 1 started (tirion)
+11:12:53 INFO still working: issue #14350, fixer attempt 1, 328 min into the night
+11:16:27 fixer #14350 attempt 1 done (tirion sess_14b0be13e4885f04, $0.025127, 1 files changed)
+11:18:10 gatekeeper #14350 -> fixer: gate b failed, sending back for attempt 2
+11:18:10 fixer #14350 attempt 2 started (tirion, resume)
+11:22:53 INFO still working: issue #14350, gatekeeper attempt 2, 338 min into the night
+11:32:53 INFO still working: issue #14350, gatekeeper attempt 2, 348 min into the night
+11:34:19 fixer #14350 attempt 2 no-change (tirion sess_14b0be13e4885f04, $0.005064, 0 files changed)
+11:34:19 gatekeeper #14350 -> fixer: gate a failed, sending back for attempt 3
+11:34:19 INFO cooldown 59.993s before next attempt
+11:35:20 fixer #14350 attempt 3 started (tirion, resume)
+11:37:53 fixer #14350 attempt 3 no-change (tirion sess_14b0be13e4885f04, $0.001458, 0 files changed)
+11:38:32 gatekeeper #14350 GAVE UP gate a failed after 3 attempts
+11:38:34 notes #14350 Issue 14350 failed gate a, its reporter's expected output, after 3 attempts; gate b passed 2611/2619 existing tests, gate c was not-configured, and PR none. The outcome was gave-up, with Tirion sessions sess_14b0be13e4885f04, sess_14b0be13e4885f04, and sess_14b0be13e4885f04, and no Sonar issues.
+11:38:34 INFO night ended (max-issues)

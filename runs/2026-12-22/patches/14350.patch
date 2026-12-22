@@ -1,0 +1,69 @@
+diff --git a/src/language-markdown/print/children.js b/src/language-markdown/print/children.js
+index 89e161d..9e07059 100644
+--- a/src/language-markdown/print/children.js
++++ b/src/language-markdown/print/children.js
+@@ -121,6 +121,12 @@ function shouldPrePrintDoubleHardline(path, options) {
+     node.type === "html" &&
+     previous.type === "paragraph" &&
+     previous.position.end.line + 1 === node.position.start.line;
++  const isParagraphDirectlyAfterSingleLineComment =
++    options.parser !== "mdx" &&
++    node.type === "paragraph" &&
++    previous.type === "html" &&
++    /^<!--[^\n]*-->\s*$/.test(previous.value) &&
++    previous.position.end.line + 1 === node.position.start.line;
+   const isHtmlDirectAfterListItem =
+     node.type === "html" &&
+     parent.type === "listItem" &&
+@@ -136,6 +142,7 @@ function shouldPrePrintDoubleHardline(path, options) {
+     isPrevNodePrettierIgnore ||
+     isBlockHtmlWithoutBlankLineBetweenPrevHtml ||
+     isBlockHtmlWithoutBlankLineBetweenPrevParagraph ||
++    isParagraphDirectlyAfterSingleLineComment ||
+     isHtmlDirectAfterListItem ||
+     isBlockLiquidWithoutBlankLine
+   );
+diff --git a/tests/format/markdown/replay-14350/__snapshots__/format.test.js.snap b/tests/format/markdown/replay-14350/__snapshots__/format.test.js.snap
+new file mode 100644
+index 0000000..26d54b4
+--- /dev/null
++++ b/tests/format/markdown/replay-14350/__snapshots__/format.test.js.snap
+@@ -0,0 +1,20 @@
++// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
++
++exports[`input.md - {"trailingComma":"es5"} format 1`] = `
++====================================options=====================================
++parsers: ["markdown"]
++trailingComma: "es5"
++                                                      printWidth: 80 (default) |
++=====================================input======================================
++<!-- markdownlint-disable-next-line MD041 -->
++![logo](./img/logo.png)
++
++Hello World
++=====================================output=====================================
++<!-- markdownlint-disable-next-line MD041 -->
++![logo](./img/logo.png)
++
++Hello World
++
++================================================================================
++`;
+diff --git a/tests/format/markdown/replay-14350/format.test.js b/tests/format/markdown/replay-14350/format.test.js
+new file mode 100644
+index 0000000..f616e25
+--- /dev/null
++++ b/tests/format/markdown/replay-14350/format.test.js
+@@ -0,0 +1 @@
++runFormatTest(import.meta, ["markdown"], {"trailingComma":"es5"});
+diff --git a/tests/format/markdown/replay-14350/input.md b/tests/format/markdown/replay-14350/input.md
+new file mode 100644
+index 0000000..485127a
+--- /dev/null
++++ b/tests/format/markdown/replay-14350/input.md
+@@ -0,0 +1,4 @@
++<!-- markdownlint-disable-next-line MD041 -->
++![logo](./img/logo.png)
++
++Hello World
+\ No newline at end of file

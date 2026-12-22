@@ -94,8 +94,21 @@ function tirionFailureReason(result) {
   return `Tirion ${result.status ?? 'failed'}`;
 }
 
+function resultChangedWorktree(result) {
+  if (!result || typeof result !== 'object') return false;
+  if (result.status === 'done') return true;
+  return Array.isArray(result.changedFiles) && result.changedFiles.length > 0;
+}
+
+function suiteLabelOf(failedSuites) {
+  if (!Array.isArray(failedSuites) || failedSuites.length === 0) return 'tests failed';
+  return failedSuites
+    .map((name) => String(name).replace(/\/format\.test\.js$/, ''))
+    .join(', ');
+}
+
 async function evaluateGateA({ worktree, input, parser, options, expected, tirionResult, run }) {
-  if (!tirionResult || tirionResult.status !== 'done') {
+  if (!resultChangedWorktree(tirionResult)) {
     const failure = tirionFailureReason(tirionResult);
     return { ok: false, detail: failure, failure };
   }
@@ -729,7 +742,7 @@ export async function runGatekeeper({
             ? pendingRecord.gateC.issues.map((issue) => ({ ...issue }))
             : [],
         }
-      : { status: 'not-configured', url: null, prNumber: null, issues: [] };
+      : { status: 'not-reached', url: null, prNumber: null, issues: [] };
   let prUrl = pendingRecord ? pendingRecord.prUrl ?? null : null;
   let prNumber = pendingRecord
     ? normalizePrNumber(
@@ -751,6 +764,8 @@ export async function runGatekeeper({
   let sonarRetryUsed = pendingRecord ? Boolean(pendingRecord.sonarRetryUsed) : false;
   let outcome = null;
   let lastFailedSuites = [];
+  let lastGateFailure = null;
+  let worktreeHasSourceChanges = resultChangedWorktree(fixerResult);
   let skipGates = Boolean(pendingRecord);
 
   function persistPending() {
@@ -786,6 +801,28 @@ export async function runGatekeeper({
   }
 
   for (;;) {
+    if (
+      !skipGates &&
+      attempt > 1 &&
+      lastGateFailure &&
+      worktreeHasSourceChanges &&
+      !resultChangedWorktree(tirionResult)
+    ) {
+      const retryNote = 'retry made no source change';
+      if (lastGateFailure.gate === 'b') {
+        reason = `gate b failed after ${attempt} attempts (${retryNote}): ${suiteLabelOf(lastGateFailure.failedSuites)}`;
+      } else if (lastGateFailure.gate === 'a') {
+        reason = `gate a failed after ${attempt} attempts (${retryNote})`;
+      } else {
+        reason = `gate c failed after ${attempt} attempts (${retryNote})`;
+      }
+      if (lastGateFailure.gate === 'a' || lastGateFailure.gate === 'b') {
+        gateC = { status: 'not-reached', url: null, prNumber: null, issues: [] };
+      }
+      outcome = 'gave-up';
+      break;
+    }
+
     if (!skipGates) {
       const resultA = await evaluateGateA({
         worktree,
@@ -801,6 +838,7 @@ export async function runGatekeeper({
       if (!resultA.ok) {
         if (attempt < MAX_ATTEMPTS && !sonarRetryUsed) {
           const next = attempt + 1;
+          lastGateFailure = { gate: 'a' };
           logLine(`#${n} -> fixer: gate a failed, sending back for attempt ${next}`);
           tirionResult = await fix({
             attempt: next,
@@ -809,8 +847,10 @@ export async function runGatekeeper({
           });
           attempt = next;
           noteSession(attempt, tirionResult);
+          if (resultChangedWorktree(tirionResult)) worktreeHasSourceChanges = true;
           continue;
         }
+        gateC = { status: 'not-reached', url: null, prNumber: null, issues: [] };
         reason = `gate a failed after ${attempt} attempts`;
         outcome = 'gave-up';
         break;
@@ -823,6 +863,7 @@ export async function runGatekeeper({
       if (!resultB.ok) {
         if (attempt < MAX_ATTEMPTS && !sonarRetryUsed) {
           const next = attempt + 1;
+          lastGateFailure = { gate: 'b', failedSuites: [...lastFailedSuites] };
           logLine(`#${n} -> fixer: gate b failed, sending back for attempt ${next}`);
           tirionResult = await fix({
             attempt: next,
@@ -831,18 +872,16 @@ export async function runGatekeeper({
           });
           attempt = next;
           noteSession(attempt, tirionResult);
+          if (resultChangedWorktree(tirionResult)) worktreeHasSourceChanges = true;
           continue;
         }
-        const suiteLabel =
-          lastFailedSuites.length > 0
-            ? lastFailedSuites
-                .map((name) => String(name).replace(/\/format\.test\.js$/, ''))
-                .join(', ')
-            : 'tests failed';
-        reason = `gate b failed after ${attempt} attempts (${suiteLabel})`;
+        gateC = { status: 'not-reached', url: null, prNumber: null, issues: [] };
+        reason = `gate b failed after ${attempt} attempts (${suiteLabelOf(lastFailedSuites)})`;
         outcome = 'gave-up';
         break;
       }
+
+      lastGateFailure = null;
 
       if (!config.sonarToken || !config.sonarProject) {
         gateC = { status: 'not-configured', url: null, prNumber: null };
@@ -963,6 +1002,7 @@ export async function runGatekeeper({
         }
         sonarRetryUsed = true;
         const next = attempt + 1;
+        lastGateFailure = { gate: 'c' };
         logLine(
           `gatekeeper -> fixer #${n}: sonar ERROR, sending ${issues.length} issues back (once)`,
         );
@@ -976,6 +1016,7 @@ export async function runGatekeeper({
           resumeSession: lastSessionId,
         });
         noteSession(attempt, tirionResult);
+        if (resultChangedWorktree(tirionResult)) worktreeHasSourceChanges = true;
         persistPending();
         continue;
       }

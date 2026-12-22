@@ -139,7 +139,7 @@ function makeFixtureRecords() {
         attempts: 3,
         gateA: { ok: false, detail: 'output did not match expected' },
         gateB: { ok: true, tests: { passed: 5, total: 5 }, suites: ['tests/format/js'] },
-        gateC: { status: 'not-configured', url: null },
+        gateC: { status: 'not-reached', url: null },
         prUrl: null,
         reason: 'gate a failed after 3 attempts',
         sessions: [
@@ -365,6 +365,7 @@ test('markdown report has counts, evidence links, versions, blocks and events', 
   );
   assert.ok(md.includes('gate a failed after 3 attempts'));
   assert.ok(md.includes('Gate A (expected output)'));
+  assert.equal(md.includes('Gate C (SonarQube: not-reached)'), false);
   assert.ok(md.includes("playground input differs from the issue's Input block"));
   assert.ok(md.includes('... (truncated)'));
   assert.ok(md.includes('Issues skipped because of labels or unsupported parsers: 2.'));
@@ -549,7 +550,7 @@ test('short reports cap per-issue lists at the 25 newest issues plus attempted f
         attempts: 1,
         gateA: { ok: true, detail: 'matched' },
         gateB: { ok: false, tests: { passed: 1, total: 2 }, suites: ['tests/format/js'] },
-        gateC: { status: 'not-configured', url: null },
+        gateC: { status: 'not-reached', url: null },
         reason: 'gate b failed after 1 attempts',
       };
     }

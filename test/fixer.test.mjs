@@ -169,6 +169,66 @@ test('buildPrompt builds the first, retry (tail-truncated) and SonarQube prompts
   assert.ok(sonar.includes('Do not commit'));
 });
 
+test('buildPrompt makes a gate B retry explicit and keeps it under the Windows command-line limit', () => {
+  const cases = Array.from({ length: 25 }, (_, i) =>
+    [
+      `  ● tests/format/markdown/case-${i} › format`,
+      '',
+      '    - Snapshot  - 1',
+      '    + Received  + 1',
+      '',
+      '    @@ -1,2 +1,2 @@',
+      `    - old-${i}`,
+      `    + new-${i}`,
+      '',
+    ].join('\n'),
+  );
+  const failure = [
+    'Gate B failed (family markdown).',
+    'Failed suites: tests/format/markdown',
+    '',
+    'FAIL tests/format/markdown',
+    ...cases,
+    'Tests:       25 failed, 0 passed, 25 total',
+  ].join('\n');
+  const prompt = buildPrompt({ failure, attempt: 2, n: 1 });
+  assert.ok(prompt.startsWith('The Gatekeeper ran the format tests against your change.'));
+  assert.ok(prompt.includes('fixes the reported issue but breaks 25 existing tests'));
+  assert.ok(prompt.includes('Failing tests (25 total, showing 20):'));
+  assert.ok(prompt.includes('- tests/format/markdown/case-0 › format'));
+  assert.ok(prompt.includes('- tests/format/markdown/case-19 › format'));
+  assert.equal(prompt.includes('tests/format/markdown/case-20 › format'), false);
+  assert.ok(prompt.includes('- ... and 5 more'));
+  assert.ok(
+    prompt.includes(
+      'Narrow the source condition so the reported case still works and those existing tests pass again, without editing tests or snapshots.',
+    ),
+  );
+  assert.ok(prompt.includes('Representative diffs:'));
+  assert.ok(prompt.includes('- old-0'));
+  assert.ok(prompt.includes('+ new-0'));
+  assert.ok(prompt.includes('- old-1'));
+  assert.equal(prompt.includes('- old-2'), false);
+  assert.ok(prompt.length < 6000);
+
+  const huge = [
+    'Gate B failed (family markdown).',
+    'Failed suites: tests/format/markdown',
+    ...Array.from({ length: 30 }, (_, i) => `  ● ${'tests/format/markdown/'.repeat(4)}case-${i} › format`),
+    '    - Snapshot  - 1',
+    '    + Received  + 1',
+    '    @@ -1,2 +1,2 @@',
+    `    - ${'x'.repeat(20000)}`,
+    `    + ${'y'.repeat(20000)}`,
+    'Tests:       30 failed, 0 passed, 30 total',
+  ].join('\n');
+  const capped = buildPrompt({ failure: huge, attempt: 2, n: 1 });
+  assert.ok(capped.length < 6000);
+  assert.ok(capped.includes('breaks 30 existing tests'));
+  assert.ok(capped.includes('Failing tests (30 total, showing 20):'));
+  assert.ok(capped.includes('Representative diffs:'));
+});
+
 test('runTirion parses fake JSON, cost, resume id and computes the hard timeout', async (t) => {
   const dir = makeTmp(t);
   const stateDir = path.join(dir, 'fake-tirion');

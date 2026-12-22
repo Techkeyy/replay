@@ -50,7 +50,17 @@ const cwd = process.cwd();
 const parsedFixAt = Number(process.env.FAKE_TIRION_FIX_AT);
 const fixAt = Number.isFinite(parsedFixAt) && parsedFixAt > 0 ? parsedFixAt : 1;
 
-if (mode === 'fix') {
+const rawNoChangeFrom = process.env.FAKE_TIRION_NOCHANGE_FROM;
+const noChangeFrom = Number(rawNoChangeFrom);
+const forceNoChange =
+  rawNoChangeFrom !== undefined &&
+  rawNoChangeFrom !== null &&
+  String(rawNoChangeFrom).trim() !== '' &&
+  Number.isFinite(noChangeFrom) &&
+  noChangeFrom > 0 &&
+  counter >= noChangeFrom;
+
+if (mode === 'fix' && !forceNoChange) {
   fs.mkdirSync(path.join(cwd, 'src'), { recursive: true });
   if (counter >= fixAt) {
     fs.writeFileSync(path.join(cwd, 'src', 'fake-fix.txt'), 'fake fix\n', 'utf8');
