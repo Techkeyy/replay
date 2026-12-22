@@ -157,6 +157,8 @@ Tirion's first fix was one line, `text.replace(/[ \t]*\n[ \t]*/g, "\n")`. The ou
 
 Replay sent the finding back, Tirion rewrote it as a plain loop, and three minutes after the rejection all three gates were green. Both commits are on [PR #28](https://github.com/Techkeyy/prettier/pull/28/commits). [PR #26](https://github.com/Techkeyy/prettier/pull/26) went the same way. In both retries Tirion also added one extra assertion to its own new test; the reporter's expected output was not touched.
 
+[![PR #28 on the fork](docs/img/pull-request.png)](https://github.com/Techkeyy/prettier/pull/28)
+
 ---
 
 ## Why the throwaway rate matters
@@ -251,7 +253,10 @@ It ended as one pull request, [#6](https://github.com/Techkeyy/prettier/pull/6).
 
 **SonarQube Cloud** is gate c and watches this repo.
 - Automatic analysis only analyses pull requests, not pushed branches. So the Gatekeeper opens a draft PR, polls `api/qualitygates/project_status?pullRequest=N` until the gate reports, and then marks the PR ready or closes it.
-- The [gate on Replay's own main branch](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main) passes.
+- The [gate on Replay's own main branch](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main) passes, with 0 open issues. It caught me too: the morning after, I pushed new code with a slow regular expression in it (S8786, the same rule as in #20590), the gate went red, and I fixed it.
+
+![SonarQube on Replay's main branch: gate passed, 0 open issues](docs/img/sonarqube-main.png)
+
 - The `runs/` folder is excluded from analysis because it holds generated logs and reports, not source.
 - Vortex is a paid add-on, so it wasn't available on the free plan I used.
 
