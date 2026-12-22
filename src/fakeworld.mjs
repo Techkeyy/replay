@@ -173,6 +173,8 @@ export function buildFakeWorld(dir, { issues = 2 } = {}) {
     REPLAY_STATE_DIR: path.join(root, 'state'),
     REPLAY_FORK: 'Techkeyy/prettier',
     REPLAY_COOLDOWN_SEC: '0',
+    REPLAY_NO_LLM: '1',
+    REPLAY_NO_DOTENV: '1',
   };
 
   return { dir: root, forkDir, remoteDir, worktreesDir, issuesFile, env };
