@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { run } from './proc.mjs';
 
@@ -82,12 +83,18 @@ export async function runJest({ cwd, paths = [], workers, update = false, config
 
 /**
  * Paths whose full test suite must stay green for a language family.
+ * Only paths that exist in the worktree are returned.
  * @param {string} lang
+ * @param {string|{worktree?: string, root?: string}} [worktree]
  * @returns {string[]}
  */
-export function familyPaths(lang) {
-  if (FAMILY_LANGS.has(lang)) {
-    return ['tests/format/js', 'tests/format/typescript', 'tests/format/jsx', 'tests/format/flow'];
-  }
-  return [`tests/format/${lang}`];
+export function familyPaths(lang, worktree = '.') {
+  const root =
+    worktree && typeof worktree === 'object'
+      ? worktree.worktree ?? worktree.root ?? '.'
+      : worktree || '.';
+  const candidates = FAMILY_LANGS.has(lang)
+    ? ['tests/format/js', 'tests/format/typescript', 'tests/format/jsx', 'tests/format/flow']
+    : [`tests/format/${lang}`, 'tests/format/misc'];
+  return candidates.filter((rel) => fs.existsSync(path.resolve(root, rel)));
 }

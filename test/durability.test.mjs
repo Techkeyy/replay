@@ -60,7 +60,9 @@ async function setupWorld(t) {
   const dir = makeTmp(t);
   const world = buildFakeWorld(dir, { issues: 2 });
   const sonar = await startFakeSonar({
-    branches: { 'replay/1': ['OK'], 'replay/2': ['OK'] },
+    pullRequests: { '1': ['OK'], '2': ['OK'] },
+    ghDir: world.env.FAKE_GH_DIR,
+    remoteDir: world.remoteDir,
   });
   t.after(() => sonar.close());
   const env = {

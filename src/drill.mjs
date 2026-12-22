@@ -115,6 +115,7 @@ export function computeVerdict({
   resumeEvents = 0,
   ledgerIssues = {},
   prCounts = {},
+  prReadyCounts = null,
   prTotal = null,
 } = {}) {
   const issueNumbers = (Array.isArray(issues) ? issues : []).map((n) => Number(n));
@@ -154,10 +155,19 @@ export function computeVerdict({
 
   const allFinalWithPr =
     issueNumbers.length > 0 && issueNumbers.every((n) => isFinalWithPr(n));
+  const prReadyFor = (n) => {
+    const value = countKey(prReadyCounts, n);
+    const number = Number(value);
+    return Number.isFinite(number) ? number : 0;
+  };
+  const allPrsReady =
+    prReadyCounts === null ||
+    (issueNumbers.length > 0 && issueNumbers.every((n) => prReadyFor(n) === 1));
   const onePrPerIssue =
     issueNumbers.length > 0 &&
     issueNumbers.every((n) => prCountFor(n) === 1) &&
-    totalPrs === issueNumbers.length;
+    totalPrs === issueNumbers.length &&
+    allPrsReady;
 
   const rerunOnce =
     Number(rerunLines) === 1 &&
@@ -178,6 +188,7 @@ export function computeVerdict({
     rerunLines: Number(rerunLines) || 0,
     allFinalWithPr,
     onePrPerIssue,
+    allPrsReady,
     hasFinishedBefore,
     totalPrs,
   };
@@ -301,6 +312,8 @@ function buildDrillEnv(baseEnv, world, sonar, { issues, sleepMs, runsDir }) {
   env.REPLAY_FORK = 'Techkeyy/prettier';
   env.REPLAY_NO_LLM = '1';
   env.REPLAY_NO_DOTENV = '1';
+  env.REPLAY_SONAR_POLL = '1';
+  env.REPLAY_SONAR_TIMEOUT = '5';
   env.REPLAY_STATE_DIR = world.env.REPLAY_STATE_DIR || path.join(world.dir, 'state');
   env.REPLAY_RUNS_DIR = runsDir;
   env.FAKE_TIRION_SLEEP_ON_CALL = String(issues);
@@ -373,6 +386,7 @@ export async function runDrill({
   let resumeEvents = 0;
   let prRecords = [];
   let prCounts = {};
+  let prReadyCounts = {};
   let ledgerAfter = null;
   let restartExit = null;
   let failureReason = null;
@@ -384,6 +398,7 @@ export async function runDrill({
     rerunLines: 0,
     allFinalWithPr: false,
     onePrPerIssue: false,
+    allPrsReady: false,
     totalPrs: 0,
   };
 
@@ -398,7 +413,11 @@ export async function runDrill({
   };
 
   try {
-    sonar = await startFakeSonar({ defaultStatus: 'OK' });
+    sonar = await startFakeSonar({
+      defaultStatus: 'OK',
+      ghDir: world.env.FAKE_GH_DIR,
+      remoteDir: world.remoteDir,
+    });
     const childEnv = buildDrillEnv(env || {}, world, sonar, {
       issues: issueCount,
       sleepMs,
@@ -516,11 +535,19 @@ export async function runDrill({
           : {};
       prRecords = readPrRecords(world);
       prCounts = {};
+      prReadyCounts = {};
       for (const record of prRecords) {
         const match = /^replay\/(\d+)$/.exec(String(record && record.head ? record.head : ''));
         if (!match) continue;
         const key = match[1];
         prCounts[key] = (prCounts[key] || 0) + 1;
+        if (
+          record.ready === true ||
+          record.isDraft === false ||
+          record.draft === false
+        ) {
+          prReadyCounts[key] = (prReadyCounts[key] || 0) + 1;
+        }
       }
 
       verdict = computeVerdict({
@@ -533,12 +560,31 @@ export async function runDrill({
         resumeEvents,
         ledgerIssues,
         prCounts,
+        prReadyCounts,
         prTotal: prRecords.length,
       });
     }
   } catch (err) {
     failureReason = err && err.message ? err.message : String(err);
   } finally {
+    const liveChildren = [firstChild, secondChild].filter(
+      (entry) =>
+        entry &&
+        entry.child &&
+        entry.child.pid &&
+        entry.child.exitCode === null &&
+        entry.child.signalCode === null,
+    );
+    for (const entry of liveChildren) {
+      try {
+        killWholeTree(entry.child.pid);
+      } catch {
+        // already gone
+      }
+    }
+    if (liveChildren.length > 0) {
+      await Promise.all(liveChildren.map((entry) => waitWithTimeout(entry.exited, 5000)));
+    }
     if (sonar && typeof sonar.close === 'function') {
       try {
         await sonar.close();
@@ -557,6 +603,7 @@ export async function runDrill({
       rerunLines: rerunCount,
       allFinalWithPr: false,
       onePrPerIssue: false,
+      allPrsReady: false,
       totalPrs: 0,
     };
   }
@@ -611,7 +658,9 @@ export async function runDrill({
     resumeEvents,
     allFinalWithPr: verdict.allFinalWithPr,
     onePrPerIssue: verdict.onePrPerIssue,
+    allPrsReady: verdict.allPrsReady,
     prCounts,
+    prReadyCounts,
     prTotal: prRecords.length,
     beforeCounts,
     afterCounts,

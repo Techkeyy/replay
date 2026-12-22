@@ -19,3 +19,5 @@ sess_0498f8596364d064 | fix false fixed verdicts (range options, prose before fe
 | sess_c5605df184eccc17 | Phase 2H: replay drill (pull-the-plug test with fakes), plus follow-up on the kill point | completed |
 | sess_fe35ef693ead2bd5 (resumed) | Fix after the first real night: commit with ignored node_modules, non-empty facts, per-run tool-journal id | completed |
 | sess_30fe698e4169a572 | Retry atomic renames on Windows EPERM (found by the drill); tool-journal status in the report | completed (flagged incomplete only because its sandbox cannot spawn) |
+| sess_6c87caf2e8571861 | Gate c redesign: fork draft PR, poll the PR gate for the pushed head, ready or close; fakes, drill, tests | completed |
+| sess_eb0382a71ddf6ad6 | Gate b language families, short plus full morning report, Sonar issues per PR (known S2187 tag), drill and fetch hang fixes | completed |

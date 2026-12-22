@@ -46,7 +46,7 @@ Commands:
   start [--hours 6.5] [--max-issues N] [--cooldown-sec 60] [--max-workers N]
                                                    Run a night
   status                                           Show the current night, progress, counts, queue and logs
-  report [--night YYYY-MM-DD] [--runs-dir DIR]     Write runs/<night>/morning-report.md and .html
+  report [--night YYYY-MM-DD] [--runs-dir DIR]     Write runs/<night>/morning-report.md, .html and -full.md
   scan [--limit N] [--prettier-path P] [--force]   Replay open issues and record verdicts
   drill [--issues N]                               Pull-the-plug test: kill a night mid-Tirion, restart it, check no redo
 
@@ -462,6 +462,7 @@ async function runReport(args) {
   const result = await writeReports({ runsDir, night, ledger, toolJournal: TOOL_JOURNAL_STATUS });
   console.log(`report: ${result.mdPath}`);
   console.log(`report: ${result.htmlPath}`);
+  console.log(`report: ${result.fullMdPath}`);
 }
 
 async function main() {

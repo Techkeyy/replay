@@ -69,7 +69,7 @@ function makeFixtureRecords() {
           tests: { passed: 26392, total: 26392 },
           suites: ['tests/format/js'],
         },
-        gateC: { status: 'OK', url: 'https://sonarcloud.io/dashboard?id=replay&branch=replay%2F102' },
+        gateC: { status: 'OK', url: 'https://sonarcloud.io/dashboard?id=replay&pullRequest=77', prNumber: 77 },
         prUrl: PR_URL,
         reason: null,
         sessions: [
@@ -313,6 +313,12 @@ test('markdown report has counts, evidence links, versions, blocks and events', 
   assert.ok(md.includes('## Crashes and resumes'));
   assert.ok(md.includes('## Still broken'));
   assert.ok(md.includes('## Honest limits'));
+  assert.ok(md.indexOf('## Counts') < md.indexOf('## Needs you'));
+  assert.ok(md.indexOf('## Needs you') < md.indexOf('## Fixes thrown away and why'));
+  assert.ok(md.indexOf('## Fixes thrown away and why') < md.indexOf('## Fixed since reported'));
+  assert.ok(md.indexOf('## Fixed since reported') < md.indexOf('## Still broken'));
+  assert.ok(md.includes('**Pull requests opened:**'));
+  assert.ok(md.includes('**Held fixes:**'));
 
   // Every integer in the Counts table equals the matching computed count.
   const start = md.indexOf('## Counts');
@@ -420,6 +426,59 @@ test('html report is self-contained, escapes dynamic strings, and keeps URLs onl
   assert.ok(html.includes('crashes'));
 });
 
+test('a gave-up record with a closed PR still renders under thrown away fixes', () => {
+  const records = [
+    {
+      number: 201,
+      title: 'Closed PR issue',
+      status: 'still-broken',
+      verdict: 'still-broken',
+      prettierVersion: '3.10.3',
+      playgroundLink: 'https://prettier.io/playground/#fixture-201',
+      expected: 'const x = 1;',
+      replayOutput: 'const x = 2;',
+      outcome: 'gave-up',
+      triage: { status: 'ready', branch: 'replay/201' },
+      gatekeeper: {
+        outcome: 'gave-up',
+        attempts: 2,
+        gateA: { ok: true, detail: 'matched' },
+        gateB: { ok: true, tests: { passed: 4, total: 4 }, suites: ['tests/format/js'] },
+        gateC: {
+          status: 'ERROR',
+          url: 'https://sonarcloud.io/dashboard?id=replay&pullRequest=9',
+          prNumber: 9,
+        },
+        prUrl: null,
+        reason: 'sonar ERROR after retry',
+        sessions: [{ attempt: 1, sessionId: 'sess_a' }],
+      },
+    },
+  ];
+  const counts = computeCounts(records);
+  assert.equal(counts.prsOpened, 0);
+  assert.equal(counts.gaveUp, 1);
+  const md = renderMarkdown({
+    night: NIGHT,
+    records,
+    events: [],
+    counts,
+    intro: templateIntro(counts),
+  });
+  assert.ok(md.includes('sonar ERROR after retry'));
+  assert.ok(md.includes('Gate C (SonarQube: ERROR)'));
+  assert.equal(md.includes('[PR]('), false);
+  const html = renderHtml({
+    night: NIGHT,
+    records,
+    events: [],
+    counts,
+    intro: templateIntro(counts),
+  });
+  assert.ok(html.includes('Gate C (SonarQube: ERROR)'));
+  assert.equal(html.includes('>PR</a>'), false);
+});
+
 test('writeReports writes both files atomically and rewrites without leftovers', async (t) => {
   const runsDir = makeTmp(t, 'replay-report-runs-');
   writeEventsFixture(runsDir);
@@ -429,11 +488,14 @@ test('writeReports writes both files atomically and rewrites without leftovers',
   const first = await writeReports({ runsDir, night: NIGHT, ledger });
   assert.equal(first.mdPath, path.join(runsDir, NIGHT, 'morning-report.md'));
   assert.equal(first.htmlPath, path.join(runsDir, NIGHT, 'morning-report.html'));
+  assert.equal(first.fullMdPath, path.join(runsDir, NIGHT, 'morning-report-full.md'));
   assert.deepEqual(first.counts, EXPECTED_COUNTS);
   assert.ok(fs.existsSync(first.mdPath));
   assert.ok(fs.existsSync(first.htmlPath));
+  assert.ok(fs.existsSync(first.fullMdPath));
   const firstMd = fs.readFileSync(first.mdPath, 'utf8');
   assert.ok(firstMd.includes(templateIntro(first.counts)));
+  assert.ok(firstMd.includes('morning-report-full.md'));
   assert.equal(firstMd.includes('CUSTOM INTRO'), false);
   assert.deepEqual(
     fs.readdirSync(path.dirname(first.mdPath)).filter((name) => name.endsWith('.tmp')),
@@ -462,5 +524,141 @@ test('writeReports writes both files atomically and rewrites without leftovers',
   const third = await writeReports({ runsDir: emptyRuns, night: '2026-12-23', ledger });
   assert.ok(fs.existsSync(third.mdPath));
   assert.ok(fs.existsSync(third.htmlPath));
+  assert.ok(fs.existsSync(third.fullMdPath));
   assert.ok(fs.readFileSync(third.mdPath, 'utf8').includes('no crashes or resumes tonight'));
+});
+
+test('short reports cap per-issue lists at the 25 newest issues plus attempted fixes, link the full report, and note omissions', async (t) => {
+  const records = [];
+  for (let n = 1; n <= 30; n += 1) {
+    const record = {
+      number: n,
+      title: `Broken issue ${n}`,
+      status: 'still-broken',
+      verdict: 'still-broken',
+      prettierVersion: '3.10.3',
+      playgroundLink: `https://prettier.io/playground/#cap-${n}`,
+      expected: `expected-${n}`,
+      replayOutput: `actual-${n}`,
+    };
+    if (n === 2) {
+      record.fixer = { attempts: [{ key: '2#1', attempt: 1, status: 'failed' }] };
+      record.outcome = 'gave-up';
+      record.gatekeeper = {
+        outcome: 'gave-up',
+        attempts: 1,
+        gateA: { ok: true, detail: 'matched' },
+        gateB: { ok: false, tests: { passed: 1, total: 2 }, suites: ['tests/format/js'] },
+        gateC: { status: 'not-configured', url: null },
+        reason: 'gate b failed after 1 attempts',
+      };
+    }
+    records.push(record);
+  }
+  for (let n = 101; n <= 130; n += 1) {
+    records.push({
+      number: n,
+      title: `Fixed issue ${n}`,
+      status: 'fixed',
+      verdict: 'fixed',
+      prettierVersion: '3.10.3',
+      brokenOn: '3.9.10',
+      fineOn: '3.10.3',
+      playgroundLink: `https://prettier.io/playground/#fixed-${n}`,
+    });
+  }
+  const runsDir = makeTmp(t, 'replay-report-cap-');
+  const result = await writeReports({ runsDir, night: NIGHT, ledger: { all: () => records } });
+  const shortMd = fs.readFileSync(result.mdPath, 'utf8');
+  const shortHtml = fs.readFileSync(result.htmlPath, 'utf8');
+  const fullMd = fs.readFileSync(result.fullMdPath, 'utf8');
+
+  assert.ok(shortMd.includes('[morning-report-full.md](morning-report-full.md)'));
+  assert.ok(shortMd.includes('9 entries omitted'));
+  assert.ok(shortMd.includes('4 entries omitted; see [morning-report-full.md](morning-report-full.md)'));
+  assert.ok(shortMd.includes('5 entries omitted; see [morning-report-full.md](morning-report-full.md)'));
+  assert.ok(shortMd.includes('[#30](https://github.com/prettier/prettier/issues/30)'));
+  assert.ok(shortMd.includes('[#6](https://github.com/prettier/prettier/issues/6)'));
+  assert.ok(shortMd.includes('[#2](https://github.com/prettier/prettier/issues/2)'));
+  for (const omitted of [1, 3, 4, 5]) {
+    assert.equal(
+      shortMd.includes(`[#${omitted}](https://github.com/prettier/prettier/issues/${omitted})`),
+      false,
+      `still-broken #${omitted} should be omitted from the short report`,
+    );
+  }
+  assert.ok(shortMd.includes('[#130](https://github.com/prettier/prettier/issues/130)'));
+  assert.ok(shortMd.includes('[#106](https://github.com/prettier/prettier/issues/106)'));
+  for (const omitted of [101, 105]) {
+    assert.equal(
+      shortMd.includes(`[#${omitted}](https://github.com/prettier/prettier/issues/${omitted})`),
+      false,
+      `fixed #${omitted} should be omitted from the short report`,
+    );
+  }
+
+  assert.ok(shortHtml.includes('href="morning-report-full.md"'));
+  assert.ok(shortHtml.includes('9 entries omitted'));
+  assert.equal(shortHtml.includes('href="https://github.com/prettier/prettier/issues/1"'), false);
+  assert.ok(shortHtml.includes('href="https://github.com/prettier/prettier/issues/2"'));
+  assert.ok(shortHtml.includes('href="https://github.com/prettier/prettier/issues/30"'));
+  assert.equal(shortHtml.includes('href="https://github.com/prettier/prettier/issues/101"'), false);
+  assert.ok(shortHtml.includes('href="https://github.com/prettier/prettier/issues/130"'));
+
+  assert.ok(fullMd.includes('[#1](https://github.com/prettier/prettier/issues/1)'));
+  assert.ok(fullMd.includes('[#30](https://github.com/prettier/prettier/issues/30)'));
+  assert.ok(fullMd.includes('[#101](https://github.com/prettier/prettier/issues/101)'));
+  assert.ok(fullMd.includes('[#130](https://github.com/prettier/prettier/issues/130)'));
+  assert.equal(fullMd.includes('Complete details:'), false);
+});
+
+test('morning reports list Sonar issues under the heading and tag only the known snapshot-test convention', (t) => {
+  const known = {
+    rule: 'javascript:S2187',
+    severity: 'MAJOR',
+    message: 'Add at least one test',
+    file: 'tests/format/js/replay-77/format.test.js',
+    line: 1,
+  };
+  const other = {
+    rule: 'typescript:S1481',
+    severity: 'MINOR',
+    message: 'Remove unused variable',
+    file: 'src/a.ts',
+    line: 7,
+  };
+  const records = [
+    {
+      number: 77,
+      title: 'PR with Sonar issues',
+      status: 'still-broken',
+      verdict: 'still-broken',
+      prettierVersion: '3.10.3',
+      outcome: 'pr-opened',
+      gatekeeper: {
+        outcome: 'pr-opened',
+        gateA: { ok: true, detail: 'matched' },
+        gateB: { ok: true, tests: { passed: 5, total: 5 }, suites: ['tests/format/js'] },
+        gateC: { status: 'OK', prNumber: 77, issues: [known, other] },
+        prUrl: PR_URL,
+      },
+    },
+  ];
+  const counts = computeCounts(records);
+  const md = renderMarkdown({ night: NIGHT, records, events: [], counts });
+  const fullMd = renderMarkdown({ night: NIGHT, records, events: [], counts, full: true });
+  const html = renderHtml({ night: NIGHT, records, events: [], counts });
+  const tag = "known: Prettier's snapshot-test convention, not a real smell";
+  for (const text of [md, fullMd]) {
+    assert.ok(text.includes('## Sonar issues on this PR'));
+    assert.ok(text.includes('Add at least one test'));
+    assert.ok(text.includes('Remove unused variable'));
+    const knownLine = text.split('\n').find((line) => line.includes('Add at least one test'));
+    assert.ok(knownLine.includes(tag));
+    const otherLine = text.split('\n').find((line) => line.includes('Remove unused variable'));
+    assert.equal(otherLine.includes('known:'), false);
+  }
+  assert.ok(html.includes('Sonar issues on this PR'));
+  assert.ok(html.includes(tag));
+  assert.ok(html.includes('Remove unused variable'));
 });

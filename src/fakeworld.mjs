@@ -139,8 +139,10 @@ export function buildFakeWorld(dir, { issues = 2 } = {}) {
   );
   fs.mkdirSync(path.join(forkDir, 'tests', 'format', 'typescript'), { recursive: true });
   fs.mkdirSync(path.join(forkDir, 'tests', 'format', 'js'), { recursive: true });
+  fs.mkdirSync(path.join(forkDir, 'tests', 'format', 'misc'), { recursive: true });
   fs.writeFileSync(path.join(forkDir, 'tests', 'format', 'typescript', '.gitkeep'), '', 'utf8');
   fs.writeFileSync(path.join(forkDir, 'tests', 'format', 'js', '.gitkeep'), '', 'utf8');
+  fs.writeFileSync(path.join(forkDir, 'tests', 'format', 'misc', '.gitkeep'), '', 'utf8');
   fs.mkdirSync(path.join(forkDir, 'bin'), { recursive: true });
   fs.writeFileSync(path.join(forkDir, 'bin', 'prettier.cjs'), PRETTIER_BIN_SOURCE, 'utf8');
 
@@ -168,6 +170,7 @@ export function buildFakeWorld(dir, { issues = 2 } = {}) {
     REPLAY_NPM_BIN: fakePath('npm.mjs'),
     FAKE_TIRION_DIR: path.join(root, 'fake-tirion'),
     FAKE_GH_DIR: path.join(root, 'fake-gh'),
+    FAKE_REMOTE_DIR: remoteDir,
     FAKE_JEST_DIR: path.join(root, 'fake-jest'),
     FAKE_GH_ALLOWED_REPO: 'Techkeyy/prettier',
     REPLAY_STATE_DIR: path.join(root, 'state'),

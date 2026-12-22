@@ -5,6 +5,7 @@ import { parseIssue } from './playground.mjs';
 import { isEligible, triageIssue } from './triager.mjs';
 import { runFixer } from './fixer.mjs';
 import { runGatekeeper } from './gatekeeper.mjs';
+import { formatSonarIssue } from './sonar-issues.mjs';
 
 // The four Omega role tools. They are thin wrappers: all durable state lives in
 // the ledger (and raw issues in state/issues/<n>.json), and each tool returns a
@@ -215,13 +216,16 @@ export function buildFacts(n, gatekeeper = {}) {
   const sessions = (Array.isArray(gk.sessions) ? gk.sessions : [])
     .map((entry) => (entry && typeof entry.sessionId === 'string' ? entry.sessionId : null))
     .filter(Boolean);
-  let line = `Issue ${n}: gate a ${gateA}, tests ${tests.passed}/${tests.total}, SonarQube ${sonar}, PR ${pr}, Tirion sessions ${
+  let line = `Issue ${n}: gate a (reporter's expected output): ${gateA}. gate b (existing tests): ${tests.passed}/${tests.total} passed. gate c (SonarQube): ${sonar}. PR ${pr}. Tirion sessions ${
     sessions.length > 0 ? sessions.join(', ') : 'none'
-  }`;
+  }.`;
   if (gk.outcome && gk.outcome !== 'pr-opened') {
-    line += `, outcome ${gk.outcome}${gk.reason ? ` (${gk.reason})` : ''}`;
+    line += ` Outcome: ${gk.outcome}${gk.reason ? ` (${gk.reason})` : ''}.`;
   }
-  return line;
+  const issues = gk.gateC && Array.isArray(gk.gateC.issues) ? gk.gateC.issues : [];
+  const issueLines =
+    issues.length > 0 ? issues.map((issue) => `- ${formatSonarIssue(issue)}`) : ['- none'];
+  return `${line}\nSonar issues on this PR\n${issueLines.join('\n')}`;
 }
 
 /**

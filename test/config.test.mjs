@@ -19,8 +19,8 @@ test('loadConfig returns defaults and is frozen', () => {
   assert.equal(config.sonarHost, 'https://sonarcloud.io');
   assert.equal(config.sonarToken, undefined);
   assert.equal(config.sonarProject, undefined);
-  assert.equal(config.sonarTimeoutSec, 1200);
-  assert.equal(config.sonarPollSec, 15);
+  assert.equal(config.sonarTimeoutSec, 900);
+  assert.equal(config.sonarPollSec, 30);
   assert.equal(config.jestTimeoutSec, 2400);
   assert.equal(config.stateDir, 'state');
   assert.equal(config.runsDir, 'runs');

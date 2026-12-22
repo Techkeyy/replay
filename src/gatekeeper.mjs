@@ -5,12 +5,17 @@ import { buildCliArgs } from './replayer.mjs';
 import { buildRepro } from './fixer.mjs';
 import { run as procRun } from './proc.mjs';
 import { runJest, familyPaths } from './jest.mjs';
+import {
+  compactSonarIssues,
+  formatSonarIssue,
+} from './sonar-issues.mjs';
 import { commitAll, pushBranch, deleteRemoteBranch, removeWorktree } from './gitops.mjs';
 import { normalize } from './verdict.mjs';
 
 const MAX_ATTEMPTS = 3;
 const TEXT_LIMIT = 2000;
 const FORMAT_TIMEOUT_MS = 60000;
+const SONAR_FETCH_TIMEOUT_MS = 30000;
 
 function truncateText(text, max = TEXT_LIMIT) {
   const value = String(text ?? '');
@@ -24,7 +29,7 @@ function errorMessage(err) {
 
 function formatTimeoutMinutes(timeoutSec) {
   const seconds = Number(timeoutSec);
-  const minutes = Number.isFinite(seconds) && seconds > 0 ? seconds / 60 : 20;
+  const minutes = Number.isFinite(seconds) && seconds > 0 ? seconds / 60 : 15;
   return Number.isInteger(minutes) ? String(minutes) : String(Number(minutes.toFixed(2)));
 }
 
@@ -216,7 +221,7 @@ async function evaluateGateB({ config, worktree, testDir }) {
     };
   }
 
-  const suites = familyPaths(lang);
+  const suites = familyPaths(lang, worktree);
   const family = await runJest({
     cwd: worktree,
     paths: suites,
@@ -245,10 +250,6 @@ function sonarBase(config) {
   return String(config.sonarHost || 'https://sonarcloud.io').replace(/\/+$/, '');
 }
 
-function sonarBranch(n) {
-  return `replay/${n}`;
-}
-
 function sonarHeaders(config) {
   const token = config.sonarToken || '';
   return {
@@ -256,15 +257,59 @@ function sonarHeaders(config) {
   };
 }
 
-function sonarDashboardUrl(config, n) {
-  return `${sonarBase(config)}/dashboard?id=${encodeURIComponent(config.sonarProject)}&branch=${encodeURIComponent(sonarBranch(n))}`;
+function prNumberFromUrl(url) {
+  const match = /\/pull\/(\d+)(?:[/?#]|$)/i.exec(String(url || ''));
+  return match ? Number(match[1]) : null;
 }
 
-async function fetchSonarStatus({ config, n, fetchImpl }) {
-  const url = `${sonarBase(config)}/api/qualitygates/project_status?projectKey=${encodeURIComponent(config.sonarProject)}&branch=${encodeURIComponent(sonarBranch(n))}`;
+function normalizePrNumber(value) {
+  if (value === undefined || value === null) return null;
+  const text = String(value).trim();
+  if (/^\d+$/.test(text)) return Number(text);
+  return prNumberFromUrl(text);
+}
+
+function sonarDashboardUrl(config, prNumber) {
+  return `${sonarBase(config)}/dashboard?id=${encodeURIComponent(config.sonarProject)}&pullRequest=${encodeURIComponent(String(prNumber))}`;
+}
+
+async function fetchPullRequestAnalysed({ config, prNumber, headSha, fetchImpl }) {
+  const url = `${sonarBase(config)}/api/project_pull_requests/list?project=${encodeURIComponent(config.sonarProject)}`;
   let response;
   try {
-    response = await fetchImpl(url, { headers: sonarHeaders(config) });
+    response = await fetchImpl(url, {
+      headers: sonarHeaders(config),
+      signal: AbortSignal.timeout(SONAR_FETCH_TIMEOUT_MS),
+    });
+  } catch (err) {
+    return { analysed: false, error: errorMessage(err) };
+  }
+  const ok =
+    response && (response.ok === true || (response.ok === undefined && response.status === 200));
+  if (!ok) return { analysed: false, httpStatus: response ? response.status : null };
+  let body;
+  try {
+    body = await response.json();
+  } catch {
+    return { analysed: false };
+  }
+  const pullRequests = body && Array.isArray(body.pullRequests) ? body.pullRequests : [];
+  const entry = pullRequests.find((item) => item && String(item.key) === String(prNumber));
+  if (!entry) return { analysed: false };
+  const sha =
+    entry.commit && typeof entry.commit.sha === 'string' ? entry.commit.sha : null;
+  if (!sha || !headSha || sha !== String(headSha)) return { analysed: false };
+  return { analysed: true };
+}
+
+async function fetchSonarStatus({ config, prNumber, fetchImpl }) {
+  const url = `${sonarBase(config)}/api/qualitygates/project_status?projectKey=${encodeURIComponent(config.sonarProject)}&pullRequest=${encodeURIComponent(String(prNumber))}`;
+  let response;
+  try {
+    response = await fetchImpl(url, {
+      headers: sonarHeaders(config),
+      signal: AbortSignal.timeout(SONAR_FETCH_TIMEOUT_MS),
+    });
   } catch (err) {
     return { status: 'NONE', error: errorMessage(err) };
   }
@@ -284,18 +329,27 @@ async function fetchSonarStatus({ config, n, fetchImpl }) {
   return { status };
 }
 
-async function pollSonar({ config, n, fetchImpl, sleep }) {
-  const timeoutMs = Math.max(0, Number(config.sonarTimeoutSec ?? 1200) * 1000);
-  const pollMs = Math.max(0, Number(config.sonarPollSec ?? 15) * 1000);
+async function pollSonar({ config, prNumber, headSha, fetchImpl, sleep }) {
+  const timeoutMs = Math.max(0, Number(config.sonarTimeoutSec ?? 900) * 1000);
+  const pollMs = Math.max(0, Number(config.sonarPollSec ?? 30) * 1000);
   const deadline = Date.now() + timeoutMs;
-  const url = sonarDashboardUrl(config, n);
+  const url = sonarDashboardUrl(config, prNumber);
   let lastError = null;
 
   for (;;) {
-    const result = await fetchSonarStatus({ config, n, fetchImpl });
-    if (result.error) lastError = result.error;
-    if (result.status === 'OK' || result.status === 'ERROR') {
-      return { status: result.status, url };
+    const analysed = await fetchPullRequestAnalysed({
+      config,
+      prNumber,
+      headSha,
+      fetchImpl,
+    });
+    if (analysed.error) lastError = analysed.error;
+    if (analysed.analysed) {
+      const result = await fetchSonarStatus({ config, prNumber, fetchImpl });
+      if (result.error) lastError = result.error;
+      if (result.status === 'OK' || result.status === 'ERROR') {
+        return { status: result.status, url };
+      }
     }
     const remaining = deadline - Date.now();
     if (remaining <= 0) {
@@ -309,11 +363,14 @@ async function pollSonar({ config, n, fetchImpl, sleep }) {
   }
 }
 
-async function fetchSonarIssues({ config, n, fetchImpl }) {
-  const url = `${sonarBase(config)}/api/issues/search?componentKeys=${encodeURIComponent(config.sonarProject)}&branch=${encodeURIComponent(sonarBranch(n))}&resolved=false&ps=50`;
+async function fetchSonarIssues({ config, prNumber, fetchImpl }) {
+  const url = `${sonarBase(config)}/api/issues/search?componentKeys=${encodeURIComponent(config.sonarProject)}&pullRequest=${encodeURIComponent(String(prNumber))}&resolved=false&ps=50`;
   let response;
   try {
-    response = await fetchImpl(url, { headers: sonarHeaders(config) });
+    response = await fetchImpl(url, {
+      headers: sonarHeaders(config),
+      signal: AbortSignal.timeout(SONAR_FETCH_TIMEOUT_MS),
+    });
   } catch {
     return [];
   }
@@ -332,6 +389,13 @@ async function fetchSonarIssues({ config, n, fetchImpl }) {
 function prShortName(url) {
   const match = /github\.com\/([^/]+\/[^/]+)\/pull\/(\d+)/i.exec(String(url || ''));
   return match ? `${match[1]}#${match[2]}` : String(url || 'unknown');
+}
+
+function safeCloseComment(reason) {
+  return String(reason ?? 'gate C failed').replace(
+    /(?:[\w.-]+\/[\w.-]+)?#(\d+)\b/g,
+    (_match, number) => `issue ${number}`,
+  );
 }
 
 function buildPrBody({
@@ -393,6 +457,11 @@ function buildPrBody({
     `Status: ${gateC.status}`,
     gateC.url ? `Dashboard: ${gateC.url}` : '',
     '',
+    '### Sonar issues on this PR',
+    ...(Array.isArray(gateC.issues) && gateC.issues.length > 0
+      ? gateC.issues.map((issue) => `- ${formatSonarIssue(issue)}`)
+      : ['- none']),
+    '',
     '### Tirion sessions',
     sessionLines,
     '',
@@ -409,36 +478,57 @@ async function runGh({ config, args, run, cwd }) {
   return run(ghCmd.cmd, [...prefix, ...args], { cwd, timeoutMs: 60000 });
 }
 
-async function openOrFindPr({ config, n, branch, titleText, body, run, cwd }) {
+function ghOutput(result) {
+  return String((result && (result.stderr || result.stdout)) || '').trim();
+}
+
+async function listOpenPr({ config, branch, run, cwd }) {
   const listResult = await runGh({
     config,
-    args: ['pr', 'list', '-R', config.fork, '--head', branch, '--state', 'all', '--json', 'url'],
+    args: [
+      'pr',
+      'list',
+      '--repo',
+      config.fork,
+      '--head',
+      branch,
+      '--state',
+      'open',
+      '--json',
+      'url,number',
+    ],
     run,
     cwd,
   });
-  if (listResult.code === 0 && String(listResult.stdout || '').trim()) {
-    try {
-      const parsed = JSON.parse(listResult.stdout);
-      if (Array.isArray(parsed)) {
-        const found = parsed.find((entry) => entry && typeof entry.url === 'string' && entry.url);
-        if (found) return found.url;
-      }
-    } catch {
-      // fall through to create
-    }
+  if (listResult.code !== 0 || !String(listResult.stdout || '').trim()) return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(listResult.stdout);
+  } catch {
+    return null;
   }
+  if (!Array.isArray(parsed)) return null;
+  for (const entry of parsed) {
+    if (!entry || typeof entry.url !== 'string' || entry.url.trim() === '') continue;
+    const number = normalizePrNumber(entry.number ?? entry.url);
+    if (number !== null) return { url: entry.url, number };
+  }
+  return null;
+}
 
+async function createDraftPr({ config, branch, titleText, body, run, cwd }) {
   const createResult = await runGh({
     config,
     args: [
       'pr',
       'create',
-      '-R',
+      '--repo',
       config.fork,
       '--base',
       'main',
       '--head',
       branch,
+      '--draft',
       '--title',
       titleText,
       '--body',
@@ -448,10 +538,76 @@ async function openOrFindPr({ config, n, branch, titleText, body, run, cwd }) {
     cwd,
   });
   if (createResult.code !== 0) {
-    const detail = String(createResult.stderr || createResult.stdout || '').trim();
-    throw new Error(`gh pr create failed (code ${createResult.code})${detail ? `: ${detail}` : ''}`);
+    const detail = ghOutput(createResult);
+    throw new Error(
+      `gh pr create failed (code ${createResult.code})${detail ? `: ${detail}` : ''}`,
+    );
   }
-  return String(createResult.stdout || '').trim();
+  const url = String(createResult.stdout || '').trim();
+  const number = prNumberFromUrl(url);
+  if (number === null) {
+    throw new Error(`gh pr create did not return a pull request number: ${url || '(empty)'}`);
+  }
+  return { url, number };
+}
+
+async function openOrFindPr({ config, branch, titleText, body, run, cwd }) {
+  const existing = await listOpenPr({ config, branch, run, cwd });
+  if (existing) return existing;
+  return createDraftPr({ config, branch, titleText, body, run, cwd });
+}
+
+async function markPrReady({ config, prNumber, run, cwd }) {
+  const result = await runGh({
+    config,
+    args: ['pr', 'ready', String(prNumber), '--repo', config.fork],
+    run,
+    cwd,
+  });
+  if (result.code !== 0) {
+    const detail = ghOutput(result);
+    throw new Error(
+      `gh pr ready failed (code ${result.code})${detail ? `: ${detail}` : ''}`,
+    );
+  }
+}
+
+async function editPrBody({ config, prNumber, body, run, cwd }) {
+  const result = await runGh({
+    config,
+    args: ['pr', 'edit', String(prNumber), '--repo', config.fork, '--body', body],
+    run,
+    cwd,
+  });
+  if (result.code !== 0) {
+    const detail = ghOutput(result);
+    throw new Error(
+      `gh pr edit failed (code ${result.code})${detail ? `: ${detail}` : ''}`,
+    );
+  }
+}
+
+async function closePr({ config, prNumber, comment, run, cwd }) {
+  const result = await runGh({
+    config,
+    args: [
+      'pr',
+      'close',
+      String(prNumber),
+      '--repo',
+      config.fork,
+      '--comment',
+      comment,
+    ],
+    run,
+    cwd,
+  });
+  if (result.code !== 0) {
+    const detail = ghOutput(result);
+    throw new Error(
+      `gh pr close failed (code ${result.code})${detail ? `: ${detail}` : ''}`,
+    );
+  }
 }
 
 /**
@@ -485,6 +641,18 @@ export async function runGatekeeper({
   if (existing && existing.gatekeeper && existing.gatekeeper.outcome === 'pr-opened') {
     return { ...existing.gatekeeper };
   }
+  const existingGatekeeper = existing && existing.gatekeeper ? existing.gatekeeper : null;
+  const looksPending = Boolean(
+    existingGatekeeper &&
+      !['pr-opened', 'gave-up', 'held-sonar-not-configured'].includes(
+        existingGatekeeper.outcome,
+      ) &&
+      (existingGatekeeper.pending === true ||
+        (existing && existing.final !== true &&
+          (existingGatekeeper.prNumber ?? existingGatekeeper.gateC?.prNumber) !== undefined &&
+          (existingGatekeeper.headSha ?? existingGatekeeper.pushedHeadSha) !== undefined)),
+  );
+  const pendingRecord = looksPending ? existingGatekeeper : null;
 
   const issueObj = issue && typeof issue === 'object' ? issue : {};
   const issueTitle = issueObj.title ?? `issue ${n}`;
@@ -500,7 +668,7 @@ export async function runGatekeeper({
     if (log && typeof log.agent === 'function') log.agent('gatekeeper', message);
   }
 
-  let attempt = 1;
+  let attempt = pendingRecord ? Math.max(1, Number(pendingRecord.attempts) || 1) : 1;
   let tirionResult = fixerResult || { status: 'none', sessionId: null };
   let lastSessionId = null;
   const sessions = [];
@@ -514,95 +682,252 @@ export async function runGatekeeper({
       lastSessionId = sessionId;
     }
   }
-  noteSession(attempt, tirionResult);
+  if (pendingRecord) {
+    if (Array.isArray(pendingRecord.sessions)) {
+      for (const entry of pendingRecord.sessions) {
+        if (entry && typeof entry === 'object') {
+          sessions.push({ ...entry });
+          if (typeof entry.sessionId === 'string' && entry.sessionId.length > 0) {
+            lastSessionId = entry.sessionId;
+          }
+        }
+      }
+    }
+    if (!lastSessionId && fixerResult && typeof fixerResult.sessionId === 'string') {
+      lastSessionId = fixerResult.sessionId;
+    }
+  } else {
+    noteSession(attempt, tirionResult);
+  }
 
-  let gateA = { ok: false, detail: '' };
-  let gateB = { ok: false, tests: { passed: 0, total: 0 }, suites: [] };
-  let gateC = { status: 'not-configured', url: null };
-  let prUrl = null;
+  let gateA =
+    pendingRecord && pendingRecord.gateA
+      ? { ok: pendingRecord.gateA.ok === true, detail: pendingRecord.gateA.detail ?? '' }
+      : { ok: false, detail: '' };
+  let gateB =
+    pendingRecord && pendingRecord.gateB
+      ? {
+          ok: pendingRecord.gateB.ok === true,
+          tests: {
+            passed: Number(pendingRecord.gateB.tests && pendingRecord.gateB.tests.passed) || 0,
+            total: Number(pendingRecord.gateB.tests && pendingRecord.gateB.tests.total) || 0,
+          },
+          suites: Array.isArray(pendingRecord.gateB.suites)
+            ? [...pendingRecord.gateB.suites]
+            : [],
+        }
+      : { ok: false, tests: { passed: 0, total: 0 }, suites: [] };
+  let gateC =
+    pendingRecord && pendingRecord.gateC
+      ? {
+          status: pendingRecord.gateC.status ?? 'pending',
+          url: pendingRecord.gateC.url ?? null,
+          prNumber: normalizePrNumber(
+            pendingRecord.gateC.prNumber ?? pendingRecord.prNumber ?? pendingRecord.prUrl,
+          ),
+          issues: Array.isArray(pendingRecord.gateC.issues)
+            ? pendingRecord.gateC.issues.map((issue) => ({ ...issue }))
+            : [],
+        }
+      : { status: 'not-configured', url: null, prNumber: null, issues: [] };
+  let prUrl = pendingRecord ? pendingRecord.prUrl ?? null : null;
+  let prNumber = pendingRecord
+    ? normalizePrNumber(
+        pendingRecord.prNumber ?? pendingRecord.gateC?.prNumber ?? pendingRecord.prUrl,
+      )
+    : null;
+  let pushedHeadSha = pendingRecord
+    ? pendingRecord.headSha ??
+      pendingRecord.pushedHeadSha ??
+      pendingRecord.pushedSha ??
+      pendingRecord.sha ??
+      null
+    : null;
+  if (pendingRecord && !prUrl && prNumber !== null) {
+    prUrl = `https://github.com/${config.fork}/pull/${prNumber}`;
+  }
   let reason = null;
-  let pushed = false;
-  let sonarRetryUsed = false;
+  let pushed = Boolean(pendingRecord);
+  let sonarRetryUsed = pendingRecord ? Boolean(pendingRecord.sonarRetryUsed) : false;
   let outcome = null;
   let lastFailedSuites = [];
+  let skipGates = Boolean(pendingRecord);
 
-  while (true) {
-    const resultA = await evaluateGateA({
-      worktree,
-      input,
-      parser,
-      options,
-      expected,
-      tirionResult,
-      run,
+  function persistPending() {
+    if (!ledger || typeof ledger.upsert !== 'function') return;
+    const pending = {
+      outcome: null,
+      pending: true,
+      attempts: attempt,
+      attempt,
+      gateA: { ok: gateA.ok, detail: gateA.detail },
+      gateB: {
+        ok: gateB.ok,
+        tests: { passed: gateB.tests.passed, total: gateB.tests.total },
+        suites: [...(gateB.suites || [])],
+      },
+      gateC: {
+        status: gateC.status,
+        url: gateC.url,
+        prNumber: prNumber ?? gateC.prNumber ?? null,
+        issues: Array.isArray(gateC.issues)
+          ? gateC.issues.map((issue) => ({ ...issue }))
+          : [],
+      },
+      prUrl,
+      prNumber: prNumber ?? null,
+      headSha: pushedHeadSha,
+      pushedHeadSha,
+      pushedSha: pushedHeadSha,
+      sonarRetryUsed,
+      sessions: sessions.map((entry) => ({ ...entry })),
+    };
+    ledger.upsert(n, { gatekeeper: pending, final: false });
+  }
+
+  for (;;) {
+    if (!skipGates) {
+      const resultA = await evaluateGateA({
+        worktree,
+        input,
+        parser,
+        options,
+        expected,
+        tirionResult,
+        run,
+      });
+      gateA = { ok: resultA.ok, detail: resultA.detail };
+
+      if (!resultA.ok) {
+        if (attempt < MAX_ATTEMPTS && !sonarRetryUsed) {
+          const next = attempt + 1;
+          logLine(`#${n} -> fixer: gate a failed, sending back for attempt ${next}`);
+          tirionResult = await fix({
+            attempt: next,
+            failure: resultA.failure,
+            resumeSession: lastSessionId,
+          });
+          attempt = next;
+          noteSession(attempt, tirionResult);
+          continue;
+        }
+        reason = `gate a failed after ${attempt} attempts`;
+        outcome = 'gave-up';
+        break;
+      }
+
+      const resultB = await evaluateGateB({ config, worktree, testDir });
+      gateB = resultB.gateB;
+      lastFailedSuites = resultB.failedSuites || [];
+
+      if (!resultB.ok) {
+        if (attempt < MAX_ATTEMPTS && !sonarRetryUsed) {
+          const next = attempt + 1;
+          logLine(`#${n} -> fixer: gate b failed, sending back for attempt ${next}`);
+          tirionResult = await fix({
+            attempt: next,
+            failure: resultB.failure,
+            resumeSession: lastSessionId,
+          });
+          attempt = next;
+          noteSession(attempt, tirionResult);
+          continue;
+        }
+        const suiteLabel =
+          lastFailedSuites.length > 0
+            ? lastFailedSuites
+                .map((name) => String(name).replace(/\/format\.test\.js$/, ''))
+                .join(', ')
+            : 'tests failed';
+        reason = `gate b failed after ${attempt} attempts (${suiteLabel})`;
+        outcome = 'gave-up';
+        break;
+      }
+
+      if (!config.sonarToken || !config.sonarProject) {
+        gateC = { status: 'not-configured', url: null, prNumber: null };
+        outcome = 'held-sonar-not-configured';
+        reason = 'sonar not configured';
+        break;
+      }
+
+      const headSha = await commitAll(config, n, `fix: ${issueTitle} (replay)`, { cwd: worktree });
+      await pushBranch(config, n, { cwd: worktree });
+      pushed = true;
+      pushedHeadSha = String(headSha || '').trim();
+
+      const ghCwd = config.forkDir || worktree;
+      if (prNumber === null) {
+        const prTitle = `[replay] fix prettier#${n}: ${issueTitle}`;
+        const preliminaryBody = buildPrBody({
+          n,
+          issue: issueObj,
+          parser,
+          input,
+          expected,
+          verdictInfo,
+          gateA,
+          gateB,
+          gateC: { status: 'pending', url: null },
+          sessions,
+          testRel,
+        });
+        const opened = await openOrFindPr({
+          config,
+          branch,
+          titleText: prTitle,
+          body: preliminaryBody,
+          run,
+          cwd: ghCwd,
+        });
+        prUrl = opened.url;
+        prNumber = opened.number;
+      }
+
+      gateC = {
+        status: 'pending',
+        url: sonarDashboardUrl(config, prNumber),
+        prNumber,
+      };
+      logLine(
+        `#${n} gates a+b passed, pushed replay/${n} to the fork, waiting for SonarQube (up to ${formatTimeoutMinutes(config.sonarTimeoutSec)} min)`,
+      );
+      persistPending();
+    } else {
+      skipGates = false;
+      if (prNumber !== null) {
+        const dashboard = sonarDashboardUrl(config, prNumber);
+        gateC = {
+          status: gateC.status ?? 'pending',
+          url: dashboard,
+          prNumber,
+          issues: Array.isArray(gateC.issues) ? gateC.issues : [],
+        };
+      }
+    }
+
+    const polled = await pollSonar({
+      config,
+      prNumber,
+      headSha: pushedHeadSha,
+      fetchImpl,
+      sleep: delay,
     });
-    gateA = { ok: resultA.ok, detail: resultA.detail };
-
-    if (!resultA.ok) {
-      if (attempt < MAX_ATTEMPTS && !sonarRetryUsed) {
-        const next = attempt + 1;
-        logLine(`#${n} -> fixer: gate a failed, sending back for attempt ${next}`);
-        tirionResult = await fix({
-          attempt: next,
-          failure: resultA.failure,
-          resumeSession: lastSessionId,
-        });
-        attempt = next;
-        noteSession(attempt, tirionResult);
-        continue;
-      }
-      reason = `gate a failed after ${attempt} attempts`;
-      outcome = 'gave-up';
-      break;
+    let finalSonarIssues = [];
+    if (polled.status === 'OK' || polled.status === 'ERROR') {
+      finalSonarIssues = await fetchSonarIssues({ config, prNumber, fetchImpl });
+      gateC = {
+        status: polled.status,
+        url: polled.url,
+        prNumber,
+        issues: compactSonarIssues(finalSonarIssues, config.sonarProject),
+      };
+    } else {
+      gateC = { status: polled.status, url: polled.url, prNumber, issues: [] };
     }
-
-    const resultB = await evaluateGateB({ config, worktree, testDir });
-    gateB = resultB.gateB;
-    lastFailedSuites = resultB.failedSuites || [];
-
-    if (!resultB.ok) {
-      if (attempt < MAX_ATTEMPTS && !sonarRetryUsed) {
-        const next = attempt + 1;
-        logLine(`#${n} -> fixer: gate b failed, sending back for attempt ${next}`);
-        tirionResult = await fix({
-          attempt: next,
-          failure: resultB.failure,
-          resumeSession: lastSessionId,
-        });
-        attempt = next;
-        noteSession(attempt, tirionResult);
-        continue;
-      }
-      const suiteLabel =
-        lastFailedSuites.length > 0
-          ? lastFailedSuites
-              .map((name) => String(name).replace(/\/format\.test\.js$/, ''))
-              .join(', ')
-          : 'tests failed';
-      reason = `gate b failed after ${attempt} attempts (${suiteLabel})`;
-      outcome = 'gave-up';
-      break;
-    }
-
-    if (!config.sonarToken || !config.sonarProject) {
-      gateC = { status: 'not-configured', url: null };
-      outcome = 'held-sonar-not-configured';
-      reason = 'sonar not configured';
-      break;
-    }
-
-    await commitAll(config, n, `fix: ${issueTitle} (replay)`, { cwd: worktree });
-    await pushBranch(config, n, { cwd: worktree });
-    pushed = true;
-    logLine(
-      `#${n} gates a+b passed, pushed replay/${n} to the fork, waiting for SonarQube (up to ${formatTimeoutMinutes(config.sonarTimeoutSec)} min)`,
-    );
-
-    const polled = await pollSonar({ config, n, fetchImpl, sleep: delay });
-    gateC = { status: polled.status, url: polled.url };
 
     if (polled.status === 'OK') {
-      const prTitle = `[replay] fix prettier#${n}: ${issueTitle}`;
+      const ghCwd = config.forkDir || worktree;
       const body = buildPrBody({
         n,
         issue: issueObj,
@@ -616,15 +941,8 @@ export async function runGatekeeper({
         sessions,
         testRel,
       });
-      prUrl = await openOrFindPr({
-        config,
-        n,
-        branch,
-        titleText: prTitle,
-        body,
-        run,
-        cwd: config.forkDir || worktree,
-      });
+      await markPrReady({ config, prNumber, run, cwd: ghCwd });
+      await editPrBody({ config, prNumber, body, run, cwd: ghCwd });
       outcome = 'pr-opened';
       break;
     }
@@ -637,7 +955,7 @@ export async function runGatekeeper({
 
     if (polled.status === 'ERROR') {
       if (!sonarRetryUsed && attempt < MAX_ATTEMPTS) {
-        const issues = await fetchSonarIssues({ config, n, fetchImpl });
+        const issues = finalSonarIssues;
         if (issues.length === 0) {
           reason = 'sonar ERROR with no open issues to send back';
           outcome = 'gave-up';
@@ -649,13 +967,16 @@ export async function runGatekeeper({
           `gatekeeper -> fixer #${n}: sonar ERROR, sending ${issues.length} issues back (once)`,
         );
         logLine(`#${n} -> fixer: sonar ERROR, sending back for attempt ${next}`);
+        attempt = next;
+        // Persist before calling Tirion: a crash during the retry must never send a second retry.
+        persistPending();
         tirionResult = await fix({
           attempt: next,
           sonarIssues: issues,
           resumeSession: lastSessionId,
         });
-        attempt = next;
         noteSession(attempt, tirionResult);
+        persistPending();
         continue;
       }
       reason = sonarRetryUsed
@@ -672,6 +993,19 @@ export async function runGatekeeper({
 
   let patchPath = null;
   if (outcome === 'gave-up') {
+    if (prNumber !== null) {
+      try {
+        await closePr({
+          config,
+          prNumber,
+          comment: safeCloseComment(reason),
+          run,
+          cwd: config.forkDir || worktree,
+        });
+      } catch (err) {
+        reason = `${reason}; pull request close failed: ${errorMessage(err)}`;
+      }
+    }
     if (pushed) {
       try {
         await deleteRemoteBranch(config, n, { cwd: worktree });
@@ -689,15 +1023,29 @@ export async function runGatekeeper({
 
   const gatekeeperRecord = {
     outcome,
+    pending: false,
     attempts: attempt,
+    attempt,
     gateA: { ok: gateA.ok, detail: gateA.detail },
     gateB: {
       ok: gateB.ok,
       tests: { passed: gateB.tests.passed, total: gateB.tests.total },
       suites: [...gateB.suites],
     },
-    gateC: { status: gateC.status, url: gateC.url },
-    prUrl,
+    gateC: {
+      status: gateC.status,
+      url: gateC.url,
+      prNumber: prNumber ?? null,
+      issues: Array.isArray(gateC.issues)
+        ? gateC.issues.map((issue) => ({ ...issue }))
+        : [],
+    },
+    prUrl: outcome === 'pr-opened' ? prUrl : null,
+    prNumber: prNumber ?? null,
+    headSha: pushedHeadSha,
+    pushedHeadSha,
+    pushedSha: pushedHeadSha,
+    sonarRetryUsed,
     reason,
     sessions,
     patch: patchPath,

@@ -71,9 +71,13 @@ async function setup(t, { issues = 3, envExtra = {}, sonar = true } = {}) {
   let sonarServer = null;
   let sonarEnv = {};
   if (sonar) {
-    const branches = {};
-    for (let i = 1; i <= issues; i += 1) branches[`replay/${i}`] = ['OK'];
-    sonarServer = await startFakeSonar({ branches });
+    const pullRequests = {};
+    for (let i = 1; i <= issues; i += 1) pullRequests[String(i)] = ['OK'];
+    sonarServer = await startFakeSonar({
+      pullRequests,
+      ghDir: world.env.FAKE_GH_DIR,
+      remoteDir: world.remoteDir,
+    });
     t.after(() => sonarServer.close());
     sonarEnv = {
       SONAR_HOST_URL: sonarServer.url,
@@ -427,6 +431,7 @@ test('CLI: status without state, start/status/report in the fake world, and unkn
   assert.equal(report.status, 0, report.stderr);
   assert.match(report.stdout, /morning-report\.md/);
   assert.match(report.stdout, /morning-report\.html/);
+  assert.match(report.stdout, /morning-report-full\.md/);
   const reportMd = fs.readFileSync(path.join(ctx.runsDir, NIGHT, 'morning-report.md'), 'utf8');
   assert.match(reportMd, /Omega tool journal status: file \(state\/tool-journal\)\./);
 

@@ -1,8 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { writeFileAtomicSync } from './atomic.mjs';
+import { formatSonarIssue } from './sonar-issues.mjs';
 
 const ISSUE_BASE_URL = 'https://github.com/prettier/prettier/issues/';
+const RECENT_ISSUE_LIMIT = 25;
+const FULL_REPORT_FILENAME = 'morning-report-full.md';
 const CRASH_EVENT_TYPES = new Set([
   'night-start',
   'night-end',
@@ -78,6 +81,51 @@ function gatekeeperOf(record) {
 
 function attemptsOf(record) {
   return record && record.fixer && Array.isArray(record.fixer.attempts) ? record.fixer.attempts : [];
+}
+
+function wasFixAttempted(record) {
+  if (attemptsOf(record).length > 0) return true;
+  const stage = record && record.stages && record.stages.fixer;
+  if (stage && (stage.status === 'done' || stage.status === 'failed')) return true;
+  const gk = gatekeeperOf(record);
+  if (gk && Number(gk.attempts) > 0) return true;
+  const outcome = record && record.outcome;
+  return outcome === 'pr-opened' || outcome === 'held-sonar-not-configured' || outcome === 'gave-up';
+}
+
+function issueNumberValue(record) {
+  const value = Number(record && record.number);
+  return Number.isFinite(value) ? value : -Infinity;
+}
+
+function capRecentRecords(records, { limit = RECENT_ISSUE_LIMIT, always = null } = {}) {
+  const list = Array.isArray(records) ? records : [];
+  if (list.length <= limit) return { records: [...list], omitted: 0 };
+  const newest = [...list]
+    .sort((a, b) => {
+      const diff = issueNumberValue(b) - issueNumberValue(a);
+      if (Number.isFinite(diff) && diff !== 0) return diff;
+      return String(numberOf(b) ?? '').localeCompare(String(numberOf(a) ?? ''));
+    })
+    .slice(0, limit);
+  const included = new Set(newest);
+  if (typeof always === 'function') {
+    for (const record of list) {
+      if (always(record)) included.add(record);
+    }
+  }
+  const kept = list.filter((record) => included.has(record));
+  return { records: kept, omitted: list.length - kept.length };
+}
+
+function sonarIssuesOf(record) {
+  const gk = gatekeeperOf(record);
+  const issues = gk && gk.gateC && Array.isArray(gk.gateC.issues) ? gk.gateC.issues : [];
+  return issues.filter((issue) => issue && typeof issue === 'object');
+}
+
+function pluralEntries(count) {
+  return `${count} ${count === 1 ? 'entry' : 'entries'}`;
 }
 
 function prUrlOf(record) {
@@ -516,8 +564,7 @@ function escapeHtml(value) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replace(/"/g, '&quot;');
 }
 
 function htmlIssueLink(record) {
@@ -571,6 +618,7 @@ function htmlList(items, emptyText) {
  */
 export function renderMarkdown(params = {}) {
   const { night, records, events, intro, ...rest } = params;
+  const full = params.full === true || params.fullReport === true;
   const list = sortedRecords(records);
   const counts = params.counts && typeof params.counts === 'object' ? params.counts : computeCounts(list);
   const c = counts;
@@ -579,6 +627,16 @@ export function renderMarkdown(params = {}) {
   const latestVersion = latestPrettierVersion(list);
   const journal = journalStatusFrom(rest);
   const lines = [];
+  const fixedAll = list.filter((record) => statusOf(record) === 'fixed');
+  const fixedView = full
+    ? { records: fixedAll, omitted: 0 }
+    : capRecentRecords(fixedAll, { always: wasFixAttempted });
+  const stillAll = list.filter((record) => statusOf(record) === 'still-broken');
+  const stillView = full
+    ? { records: stillAll, omitted: 0 }
+    : capRecentRecords(stillAll, { always: wasFixAttempted });
+  const totalOmitted = fixedView.omitted + stillView.omitted;
+  const sonarRecords = list.filter((record) => sonarIssuesOf(record).length > 0);
 
   lines.push(`# Morning report — ${night ?? 'unknown night'}`);
   lines.push('');
@@ -601,24 +659,17 @@ export function renderMarkdown(params = {}) {
   lines.push(
     `Tirion attempts: ${cleanCount(c.tirionAttempts)}; cost: $${formatUsd(c.tirionCostUsd)}.`,
   );
-
   lines.push('');
-  lines.push('**Fixed since reported:**');
-  const fixedRecords = list.filter((record) => statusOf(record) === 'fixed');
-  if (fixedRecords.length === 0) {
-    lines.push('- none');
-  } else {
-    for (const record of fixedRecords) {
-      lines.push(
-        `- ${mdEvidence(record)} — ${titleOf(record)} — broken on ${brokenOnOf(record)}, fine on ${fineOnOf(record)}`,
-      );
-    }
+  if (!full) {
+    lines.push(
+      `Complete details: [${FULL_REPORT_FILENAME}](${FULL_REPORT_FILENAME}) (${pluralEntries(totalOmitted)} omitted from this short report).`,
+    );
+    lines.push('');
   }
-  lines.push('');
 
   lines.push('## Needs you');
   lines.push('');
-  lines.push('**Pull requests to review:**');
+  lines.push('**Pull requests opened:**');
   const prRecords = list.filter((record) => prUrlOf(record) !== null);
   if (prRecords.length === 0) {
     lines.push('- none');
@@ -669,6 +720,19 @@ export function renderMarkdown(params = {}) {
   }
   lines.push('');
 
+  if (sonarRecords.length > 0) {
+    lines.push('## Sonar issues on this PR');
+    lines.push('');
+    for (const record of sonarRecords) {
+      lines.push(`**${mdEvidence(record)} — ${titleOf(record)}**`);
+      lines.push('');
+      for (const issue of sonarIssuesOf(record)) {
+        lines.push(`- ${formatSonarIssue(issue)}`);
+      }
+      lines.push('');
+    }
+  }
+
   lines.push('## Crashes and resumes');
   lines.push('');
   const crashEvents = crashEventsOf(evs);
@@ -682,20 +746,38 @@ export function renderMarkdown(params = {}) {
   }
   lines.push('');
 
+  lines.push('## Fixed since reported');
+  lines.push('');
+  if (fixedAll.length === 0) {
+    lines.push('- none');
+  } else {
+    for (const record of fixedView.records) {
+      lines.push(
+        `- ${mdEvidence(record)} — ${titleOf(record)} — broken on ${brokenOnOf(record)}, fine on ${fineOnOf(record)}`,
+      );
+    }
+    if (!full && fixedView.omitted > 0) {
+      lines.push('');
+      lines.push(
+        `_${pluralEntries(fixedView.omitted)} omitted; see [${FULL_REPORT_FILENAME}](${FULL_REPORT_FILENAME})._`,
+      );
+    }
+  }
+  lines.push('');
+
   lines.push('## Still broken');
   lines.push('');
-  const stillBrokenRecords = list.filter((record) => statusOf(record) === 'still-broken');
-  if (stillBrokenRecords.length === 0) {
+  if (stillAll.length === 0) {
     lines.push('No still-broken issues tonight.');
   } else {
     lines.push('| Issue | Playground | Triage | Fix | Outcome |');
     lines.push('| --- | --- | --- | --- | --- |');
-    for (const record of stillBrokenRecords) {
+    for (const record of stillView.records) {
       lines.push(
         `| ${mdIssueLink(record)} | ${mdPlaygroundLink(record)} | ${mdCell(triageState(record))} | ${mdCell(fixState(record))} | ${mdCell(outcomeState(record))} |`,
       );
     }
-    for (const record of stillBrokenRecords) {
+    for (const record of stillView.records) {
       lines.push('');
       lines.push(`### ${mdIssueLink(record)} — ${titleOf(record)}`);
       lines.push('');
@@ -716,6 +798,12 @@ export function renderMarkdown(params = {}) {
       lines.push('');
       lines.push(codeFence(truncateBlock(record.replayOutput ?? '')));
     }
+    if (!full && stillView.omitted > 0) {
+      lines.push('');
+      lines.push(
+        `_${pluralEntries(stillView.omitted)} omitted; see [${FULL_REPORT_FILENAME}](${FULL_REPORT_FILENAME})._`,
+      );
+    }
   }
   lines.push('');
 
@@ -729,7 +817,7 @@ export function renderMarkdown(params = {}) {
   );
   lines.push('- Items not checked are not counted as fixed or broken.');
   lines.push(
-    '- SonarQube results cover only branches pushed to the fork and read `not-configured` when no token is set.',
+    '- SonarQube results cover only pull requests opened on the fork and read `not-configured` when no token is set.',
   );
   lines.push('- Pull requests go only to the fork; nothing is opened or commented on upstream.');
   lines.push(
@@ -747,6 +835,10 @@ export function renderMarkdown(params = {}) {
   return lines.join('\n');
 }
 
+export function renderFullMarkdown(params = {}) {
+  return renderMarkdown({ ...params, full: true });
+}
+
 /**
  * Render the morning report as a single self-contained HTML page.
  * @param {object} params
@@ -762,6 +854,12 @@ export function renderHtml(params = {}) {
   const latestVersion = latestPrettierVersion(list);
   const journal = journalStatusFrom(rest);
   const out = [];
+  const fixedAll = list.filter((record) => statusOf(record) === 'fixed');
+  const fixedView = capRecentRecords(fixedAll, { always: wasFixAttempted });
+  const stillAll = list.filter((record) => statusOf(record) === 'still-broken');
+  const stillView = capRecentRecords(stillAll, { always: wasFixAttempted });
+  const totalOmitted = fixedView.omitted + stillView.omitted;
+  const sonarRecords = list.filter((record) => sonarIssuesOf(record).length > 0);
 
   out.push('<!DOCTYPE html>');
   out.push('<html lang="en">');
@@ -816,22 +914,14 @@ export function renderHtml(params = {}) {
   out.push(
     `<p class="muted">Tirion attempts: ${escText(cleanCount(c.tirionAttempts))}; cost: $${escText(formatUsd(c.tirionCostUsd))}.</p>`,
   );
-  out.push('<h3>Fixed since reported</h3>');
-  const fixedRecords = list.filter((record) => statusOf(record) === 'fixed');
   out.push(
-    htmlList(
-      fixedRecords.map(
-        (record) =>
-          `${htmlEvidence(record)} — ${escText(titleOf(record))} — broken on ${escText(brokenOnOf(record))}, fine on ${escText(fineOnOf(record))}`,
-      ),
-      'none',
-    ),
+    `<p class="muted">Complete details: <a href="${FULL_REPORT_FILENAME}">${FULL_REPORT_FILENAME}</a> (${escText(pluralEntries(totalOmitted))} omitted from this short report).</p>`,
   );
   out.push('</section>');
 
   out.push('<section id="needs-you">');
   out.push('<h2>Needs you</h2>');
-  out.push('<h3>Pull requests to review</h3>');
+  out.push('<h3>Pull requests opened</h3>');
   const prRecords = list.filter((record) => prUrlOf(record) !== null);
   out.push(
     htmlList(
@@ -882,6 +972,21 @@ export function renderHtml(params = {}) {
   );
   out.push('</section>');
 
+  if (sonarRecords.length > 0) {
+    out.push('<section id="sonar-issues">');
+    out.push('<h2>Sonar issues on this PR</h2>');
+    for (const record of sonarRecords) {
+      out.push(`<h3>${htmlEvidence(record)} — ${escText(titleOf(record))}</h3>`);
+      out.push(
+        htmlList(
+          sonarIssuesOf(record).map((issue) => escText(formatSonarIssue(issue))),
+          'none',
+        ),
+      );
+    }
+    out.push('</section>');
+  }
+
   out.push('<section id="crashes">');
   out.push('<h2>Crashes and resumes</h2>');
   const crashEvents = crashEventsOf(evs);
@@ -900,10 +1005,27 @@ export function renderHtml(params = {}) {
   }
   out.push('</section>');
 
+  out.push('<section id="fixed-since-reported">');
+  out.push('<h2>Fixed since reported</h2>');
+  out.push(
+    htmlList(
+      fixedView.records.map(
+        (record) =>
+          `${htmlEvidence(record)} — ${escText(titleOf(record))} — broken on ${escText(brokenOnOf(record))}, fine on ${escText(fineOnOf(record))}`,
+      ),
+      'none',
+    ),
+  );
+  if (fixedView.omitted > 0) {
+    out.push(
+      `<p class="muted">${escText(pluralEntries(fixedView.omitted))} omitted; see <a href="${FULL_REPORT_FILENAME}">${FULL_REPORT_FILENAME}</a>.</p>`,
+    );
+  }
+  out.push('</section>');
+
   out.push('<section id="still-broken">');
   out.push('<h2>Still broken</h2>');
-  const stillBrokenRecords = list.filter((record) => statusOf(record) === 'still-broken');
-  if (stillBrokenRecords.length === 0) {
+  if (stillAll.length === 0) {
     out.push('<p>No still-broken issues tonight.</p>');
   } else {
     out.push('<table>');
@@ -911,14 +1033,14 @@ export function renderHtml(params = {}) {
       '<thead><tr><th>Issue</th><th>Playground</th><th>Triage</th><th>Fix</th><th>Outcome</th></tr></thead>',
     );
     out.push('<tbody>');
-    for (const record of stillBrokenRecords) {
+    for (const record of stillView.records) {
       out.push(
         `<tr><td>${htmlIssueLink(record)}</td><td>${htmlPlaygroundLink(record)}</td><td>${escText(triageState(record))}</td><td>${escText(fixState(record))}</td><td>${escText(outcomeState(record))}</td></tr>`,
       );
     }
     out.push('</tbody>');
     out.push('</table>');
-    for (const record of stillBrokenRecords) {
+    for (const record of stillView.records) {
       out.push('<article class="issue">');
       out.push(`<h3>${htmlIssueLink(record)} — ${escText(titleOf(record))}</h3>`);
       out.push(`<p>Evidence: ${htmlEvidence(record)}</p>`);
@@ -939,6 +1061,11 @@ export function renderHtml(params = {}) {
       out.push(`<pre>${escText(truncateBlock(record.replayOutput ?? ''))}</pre>`);
       out.push('</article>');
     }
+    if (stillView.omitted > 0) {
+      out.push(
+        `<p class="muted">${escText(pluralEntries(stillView.omitted))} omitted; see <a href="${FULL_REPORT_FILENAME}">${FULL_REPORT_FILENAME}</a>.</p>`,
+      );
+    }
   }
   out.push('</section>');
 
@@ -953,7 +1080,7 @@ export function renderHtml(params = {}) {
     ),
     escText('Items not checked are not counted as fixed or broken.'),
     escText(
-      'SonarQube results cover only branches pushed to the fork and read not-configured when no token is set.',
+      'SonarQube results cover only pull requests opened on the fork and read not-configured when no token is set.',
     ),
     escText('Pull requests go only to the fork; nothing is opened or commented on upstream.'),
     escText(
@@ -988,9 +1115,9 @@ function writeTextAtomic(filePath, text) {
 }
 
 /**
- * Render and atomically write both morning report files under <runsDir>/<night>/.
+ * Render and atomically write the short reports and the full Markdown report under <runsDir>/<night>/.
  * @param {{runsDir?: string, night: string, ledger: object, introText?: string}} params
- * @returns {Promise<{mdPath: string, htmlPath: string, counts: object}>}
+ * @returns {Promise<{mdPath: string, htmlPath: string, fullMdPath: string, counts: object}>}
  */
 export async function writeReports(params = {}) {
   const { runsDir = 'runs', night, ledger, introText, ...rest } = params;
@@ -1006,11 +1133,14 @@ export async function writeReports(params = {}) {
   const finalIntro = intro.trim() === '' ? templateIntro(counts) : intro;
   const context = { night, records, events, counts, intro: finalIntro, ...rest };
   const md = renderMarkdown(context);
+  const fullMd = renderMarkdown({ ...context, full: true });
   const html = renderHtml(context);
   const dir = path.join(runsDir || 'runs', String(night ?? ''));
   const mdPath = path.join(dir, 'morning-report.md');
   const htmlPath = path.join(dir, 'morning-report.html');
+  const fullMdPath = path.join(dir, FULL_REPORT_FILENAME);
   writeTextAtomic(mdPath, md);
   writeTextAtomic(htmlPath, html);
-  return { mdPath, htmlPath, counts };
+  writeTextAtomic(fullMdPath, fullMd);
+  return { mdPath, htmlPath, fullMdPath, counts };
 }

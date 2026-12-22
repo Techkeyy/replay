@@ -11,6 +11,7 @@ import { parseIssue } from '../src/playground.mjs';
 import { triageIssue } from '../src/triager.mjs';
 import { runFixer } from '../src/fixer.mjs';
 import { runGatekeeper } from '../src/gatekeeper.mjs';
+import { familyPaths } from '../src/jest.mjs';
 import { Ledger } from '../src/ledger.mjs';
 
 const fakePrettier = {
@@ -106,10 +107,17 @@ async function setupWorld(t, options = {}) {
   const world = buildFakeWorld(dir, { issues: 2 });
   let sonar = null;
   if (options.sonar !== false) {
-    sonar = await startFakeSonar({
-      branches: options.sonarBranches || { 'replay/1': ['OK'] },
+    const sonarOptions = {
+      pullRequests: options.sonarPullRequests || { '1': ['OK'] },
       issues: options.sonarIssues || [],
-    });
+      ghDir: world.env.FAKE_GH_DIR,
+      remoteDir: world.remoteDir,
+    };
+    if (options.sonarHeadShas) sonarOptions.headShas = options.sonarHeadShas;
+    if (options.sonarDefaultStatus !== undefined) {
+      sonarOptions.defaultStatus = options.sonarDefaultStatus;
+    }
+    sonar = await startFakeSonar(sonarOptions);
     t.after(() => sonar.close());
   }
   const env = { ...world.env };
@@ -242,6 +250,7 @@ async function runPipeline(t, options = {}) {
     log,
     fix,
     patchDir,
+    fetchImpl: options.fetchImpl,
   });
 
   return {
@@ -257,6 +266,44 @@ async function runPipeline(t, options = {}) {
     verdictInfo,
   };
 }
+
+test('familyPaths keeps JS families together and gives other languages their family plus existing misc', (t) => {
+  const dir = makeTmp(t);
+  for (const rel of [
+    'tests/format/js',
+    'tests/format/typescript',
+    'tests/format/flow',
+    'tests/format/css',
+    'tests/format/scss',
+    'tests/format/less',
+    'tests/format/markdown',
+    'tests/format/misc',
+  ]) {
+    fs.mkdirSync(path.join(dir, rel), { recursive: true });
+  }
+  assert.deepEqual(familyPaths('js', dir), [
+    'tests/format/js',
+    'tests/format/typescript',
+    'tests/format/flow',
+  ]);
+  assert.deepEqual(familyPaths('typescript', dir), [
+    'tests/format/js',
+    'tests/format/typescript',
+    'tests/format/flow',
+  ]);
+  assert.deepEqual(familyPaths('markdown', dir), [
+    'tests/format/markdown',
+    'tests/format/misc',
+  ]);
+  assert.deepEqual(familyPaths('css', dir), ['tests/format/css', 'tests/format/misc']);
+  assert.deepEqual(familyPaths('scss', dir), ['tests/format/scss', 'tests/format/misc']);
+  assert.deepEqual(familyPaths('less', dir), ['tests/format/less', 'tests/format/misc']);
+
+  const withoutMisc = makeTmp(t);
+  fs.mkdirSync(path.join(withoutMisc, 'tests', 'format', 'markdown'), { recursive: true });
+  assert.deepEqual(familyPaths('markdown', withoutMisc), ['tests/format/markdown']);
+  assert.deepEqual(familyPaths('css', withoutMisc), []);
+});
 
 test('gatekeeper opens exactly one PR when all gates pass and is idempotent', async (t) => {
   const run = await runPipeline(t);
@@ -274,7 +321,15 @@ test('gatekeeper opens exactly one PR when all gates pass and is idempotent', as
   assert.equal(prs[0].base, 'main');
   assert.equal(prs[0].title, '[replay] fix prettier#1: fake issue 1');
   assert.ok(prs[0].body.includes('fork-only'));
+  assert.equal(prs[0].url, 'https://github.com/Techkeyy/prettier/pull/1');
+  assert.equal(prs[0].number, 1);
+  assert.equal(prs[0].state, 'open');
+  assert.equal(prs[0].createdDraft, true);
+  assert.equal(prs[0].draft, false);
+  assert.equal(prs[0].ready, true);
   assert.equal(run.result.prUrl, prs[0].url);
+  assert.equal(run.result.gateC.prNumber, 1);
+  assert.equal(run.result.gateC.url, `${run.sonar.url}/dashboard?id=Techkeyy_prettier&pullRequest=1`);
 
   assert.ok(remoteHeads(run.world.remoteDir).includes('replay/1'));
   const messages = gatekeeperLines(run);
@@ -442,7 +497,7 @@ test('sonar ERROR sends issues back once and opens the PR when the retry passes'
     },
   ];
   const run = await runPipeline(t, {
-    sonarBranches: { 'replay/1': ['ERROR', 'OK'] },
+    sonarPullRequests: { '1': ['ERROR', 'OK'] },
     sonarIssues,
   });
   assert.equal(run.result.outcome, 'pr-opened');
@@ -463,9 +518,24 @@ test('sonar ERROR sends issues back once and opens the PR when the retry passes'
       (call) =>
         call.pathname === '/api/issues/search' &&
         call.query.componentKeys === 'Techkeyy_prettier' &&
-        call.query.branch === 'replay/1' &&
+        call.query.pullRequest === '1' &&
         call.query.resolved === 'false' &&
         call.query.ps === '50',
+    ),
+  );
+  assert.ok(
+    run.sonar.calls.some(
+      (call) =>
+        call.pathname === '/api/project_pull_requests/list' &&
+        call.query.project === 'Techkeyy_prettier',
+    ),
+  );
+  assert.ok(
+    run.sonar.calls.some(
+      (call) =>
+        call.pathname === '/api/qualitygates/project_status' &&
+        call.query.projectKey === 'Techkeyy_prettier' &&
+        call.query.pullRequest === '1',
     ),
   );
   const prs = readPrs(run.world);
@@ -473,7 +543,7 @@ test('sonar ERROR sends issues back once and opens the PR when the retry passes'
   assert.ok(prs[0].body.includes('Status: OK'));
   assert.ok(prs[0].body.includes('attempt 2: sess_fake_1'));
   assert.ok(
-    prs[0].body.includes(`${run.sonar.url}/dashboard?id=Techkeyy_prettier&branch=replay%2F1`),
+    prs[0].body.includes(`${run.sonar.url}/dashboard?id=Techkeyy_prettier&pullRequest=1`),
   );
 });
 
@@ -482,37 +552,52 @@ test('sonar ERROR forever retries once only, then gives up and deletes the remot
     { rule: 'S1', severity: 'MAJOR', message: 'm', component: 'src/a.js', line: 1 },
   ];
   const run = await runPipeline(t, {
-    sonarBranches: { 'replay/1': ['ERROR'] },
+    sonarPullRequests: { '1': ['ERROR'] },
     sonarIssues,
   });
   assert.equal(run.result.outcome, 'gave-up');
   assert.equal(run.result.attempts, 2);
   assert.equal(run.result.gateC.status, 'ERROR');
+  assert.equal(run.result.gateC.prNumber, 1);
+  assert.equal(run.result.prUrl, null);
   assert.equal(run.fixCalls.length, 1);
   assert.equal(run.fixCalls[0].attempt, 2);
   assert.deepEqual(remoteHeads(run.world.remoteDir), ['main']);
-  assert.equal(readPrs(run.world).length, 0);
+  const prs = readPrs(run.world);
+  assert.equal(prs.length, 1);
+  assert.equal(prs[0].number, 1);
+  assert.equal(prs[0].state, 'closed');
+  assert.ok(prs[0].closeComment);
+  assert.equal(/[\w.-]+\/[\w.-]+#\d+|#\d+/.test(prs[0].closeComment), false);
   assert.equal(fs.existsSync(run.triage.worktree), false);
   const saved = run.ledger.get(1);
   assert.equal(saved.gatekeeper.reason, 'sonar ERROR after retry');
   assert.equal(saved.gatekeeper.gateC.status, 'ERROR');
+  assert.equal(saved.gatekeeper.gateC.prNumber, 1);
+  assert.equal(saved.gatekeeper.prUrl, null);
   assert.equal(saved.stages.gatekeeper.status, 'failed');
   assert.ok(gatekeeperLines(run).includes('#1 GAVE UP sonar ERROR after retry'));
 });
 
 test('sonar timeout gives up without a fixer retry, deletes the branch and saves a patch', async (t) => {
   const run = await runPipeline(t, {
-    sonarBranches: { 'replay/1': ['NONE'] },
+    sonarPullRequests: { '1': ['NONE'] },
     sonarTimeout: 2,
     sonarPoll: 1,
     patchDir: true,
   });
   assert.equal(run.result.outcome, 'gave-up');
   assert.equal(run.result.gateC.status, 'timeout');
+  assert.equal(run.result.gateC.prNumber, 1);
+  assert.equal(run.result.prUrl, null);
   assert.equal(run.result.reason, 'sonar timeout');
   assert.equal(run.fixCalls.length, 0);
   assert.deepEqual(remoteHeads(run.world.remoteDir), ['main']);
-  assert.equal(readPrs(run.world).length, 0);
+  const prs = readPrs(run.world);
+  assert.equal(prs.length, 1);
+  assert.equal(prs[0].state, 'closed');
+  assert.ok(prs[0].closeComment);
+  assert.equal(/[\w.-]+\/[\w.-]+#\d+|#\d+/.test(prs[0].closeComment), false);
   assert.equal(fs.existsSync(run.triage.worktree), false);
 
   assert.equal(run.result.patch, path.join(run.dir, 'patches', '1.patch'));
@@ -536,15 +621,21 @@ test('sonar timeout gives up without a fixer retry, deletes the branch and saves
 
 test('sonar ERROR with no open issues gives up without a fixer retry', async (t) => {
   const run = await runPipeline(t, {
-    sonarBranches: { 'replay/1': ['ERROR'] },
+    sonarPullRequests: { '1': ['ERROR'] },
     sonarIssues: [],
   });
   assert.equal(run.result.outcome, 'gave-up');
   assert.equal(run.result.gateC.status, 'ERROR');
+  assert.equal(run.result.gateC.prNumber, 1);
+  assert.equal(run.result.prUrl, null);
   assert.equal(run.result.reason, 'sonar ERROR with no open issues to send back');
   assert.equal(run.fixCalls.length, 0);
   assert.deepEqual(remoteHeads(run.world.remoteDir), ['main']);
-  assert.equal(readPrs(run.world).length, 0);
+  const prs = readPrs(run.world);
+  assert.equal(prs.length, 1);
+  assert.equal(prs[0].state, 'closed');
+  assert.ok(prs[0].closeComment);
+  assert.equal(/[\w.-]+\/[\w.-]+#\d+|#\d+/.test(prs[0].closeComment), false);
   assert.equal(fs.existsSync(run.triage.worktree), false);
   assert.equal(
     run.ledger.get(1).gatekeeper.reason,
@@ -586,6 +677,248 @@ test('sonar not configured holds without commit, push, PR or worktree removal', 
       `#1 HOLD tests ${run.result.gateB.tests.passed}/${run.result.gateB.tests.total}, sonar not-configured, no push, no PR`,
     ),
   );
+});
+
+test('gate C stores compact Sonar issues and the PR body tags the known snapshot-test convention', async (t) => {
+  const sonarIssues = [
+    {
+      rule: 'javascript:S2187',
+      severity: 'MAJOR',
+      message: 'Add at least one test',
+      component: 'Techkeyy_prettier:tests/format/js/replay-1/format.test.js',
+      line: 1,
+    },
+    {
+      rule: 'typescript:S1481',
+      severity: 'MINOR',
+      message: 'Remove unused variable',
+      component: 'Techkeyy_prettier:src/a.js',
+      line: 7,
+    },
+  ];
+  const run = await runPipeline(t, { sonarIssues });
+  assert.equal(run.result.outcome, 'pr-opened');
+  assert.equal(run.result.gateC.status, 'OK');
+  assert.deepEqual(run.result.gateC.issues, [
+    {
+      rule: 'javascript:S2187',
+      severity: 'MAJOR',
+      message: 'Add at least one test',
+      file: 'tests/format/js/replay-1/format.test.js',
+      line: 1,
+    },
+    {
+      rule: 'typescript:S1481',
+      severity: 'MINOR',
+      message: 'Remove unused variable',
+      file: 'src/a.js',
+      line: 7,
+    },
+  ]);
+  const prs = readPrs(run.world);
+  assert.equal(prs.length, 1);
+  const bodyLines = prs[0].body.split('\n');
+  assert.ok(prs[0].body.includes('### Sonar issues on this PR'));
+  const knownLine = bodyLines.find((line) => line.includes('Add at least one test'));
+  assert.ok(knownLine);
+  assert.ok(
+    knownLine.includes("known: Prettier's snapshot-test convention, not a real smell"),
+  );
+  const otherLine = bodyLines.find((line) => line.includes('Remove unused variable'));
+  assert.ok(otherLine);
+  assert.equal(otherLine.includes('known:'), false);
+  const saved = run.ledger.get(1);
+  assert.deepEqual(saved.gatekeeper.gateC.issues, run.result.gateC.issues);
+});
+
+test('a failed Sonar issues fetch does not change the gate outcome', async (t) => {
+  const fetchImpl = async (url, options) => {
+    if (String(url).includes('/api/issues/search')) {
+      throw new Error('issues fetch failed');
+    }
+    return fetch(url, options);
+  };
+  const run = await runPipeline(t, { fetchImpl });
+  assert.equal(run.result.outcome, 'pr-opened');
+  assert.equal(run.result.gateC.status, 'OK');
+  assert.deepEqual(run.result.gateC.issues, []);
+  assert.equal(readPrs(run.world)[0].state, 'open');
+});
+
+test('the PR is created as a draft and marked ready with the final body when sonar is OK', async (t) => {
+  const run = await runPipeline(t);
+  assert.equal(run.result.outcome, 'pr-opened');
+  const prs = readPrs(run.world);
+  assert.equal(prs.length, 1);
+  assert.equal(prs[0].createdDraft, true);
+  assert.equal(prs[0].draft, false);
+  assert.equal(prs[0].ready, true);
+  assert.equal(prs[0].state, 'open');
+  assert.ok(prs[0].body.includes('Status: OK'));
+  assert.ok(prs[0].body.includes('pullRequest=1'));
+  assert.ok(
+    run.sonar.calls.some((call) => call.pathname === '/api/project_pull_requests/list'),
+  );
+});
+
+test('a stale head sha is ignored until Sonar analyses the current commit', async (t) => {
+  const sonarIssues = [
+    { rule: 'S1', severity: 'MAJOR', message: 'm', component: 'src/a.js', line: 1 },
+  ];
+  const run = await runPipeline(t, {
+    sonarPullRequests: { '1': ['ERROR', 'OK'] },
+    sonarIssues,
+    onFix: (_params, setup) => {
+      const oldSha = git(setup.world.remoteDir, ['rev-parse', 'refs/heads/replay/1']).trim();
+      assert.ok(oldSha);
+      // The next list poll still reports the old head, then falls back to the remote ref.
+      setup.sonar.setHeadSha(1, [oldSha, null]);
+    },
+  });
+  assert.equal(run.result.outcome, 'pr-opened');
+  assert.equal(run.result.attempts, 2);
+  assert.equal(run.result.gateC.status, 'OK');
+  assert.equal(run.fixCalls.length, 1);
+
+  const statusCalls = run.sonar.calls.filter(
+    (call) => call.pathname === '/api/qualitygates/project_status',
+  );
+  assert.equal(statusCalls.length, 2);
+  const firstStatusIndex = run.sonar.calls.findIndex(
+    (call) => call.pathname === '/api/qualitygates/project_status',
+  );
+  assert.equal(run.sonar.calls[firstStatusIndex + 1].pathname, '/api/issues/search');
+  assert.equal(run.sonar.calls[firstStatusIndex + 2].pathname, '/api/project_pull_requests/list');
+  assert.equal(run.sonar.calls[firstStatusIndex + 3].pathname, '/api/project_pull_requests/list');
+  assert.equal(
+    run.sonar.calls[firstStatusIndex + 4].pathname,
+    '/api/qualitygates/project_status',
+  );
+});
+
+test('resume with a pending record re-polls and does not create a second PR', async (t) => {
+  const run = await runPipeline(t);
+  assert.equal(run.result.outcome, 'pr-opened');
+  assert.equal(readPrs(run.world).length, 1);
+
+  const saved = run.ledger.get(1);
+  const pending = {
+    ...saved.gatekeeper,
+    outcome: null,
+    pending: true,
+    gateC: { ...saved.gatekeeper.gateC, status: 'pending' },
+  };
+  run.ledger.upsert(1, { gatekeeper: pending, final: false, outcome: null });
+
+  // Model a crash after the pending checkpoint: the PR is still a draft.
+  const ghFile = path.join(run.world.dir, 'fake-gh', 'gh.jsonl');
+  const records = fs
+    .readFileSync(ghFile, 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.trim() !== '')
+    .map((line) => JSON.parse(line));
+  records[0].draft = true;
+  records[0].isDraft = true;
+  records[0].ready = false;
+  records[0].state = 'open';
+  fs.writeFileSync(ghFile, `${records.map((record) => JSON.stringify(record)).join('\n')}\n`);
+
+  // If gates a or b were redone, they would fail against this damaged worktree.
+  fs.rmSync(path.join(run.triage.worktree, 'bin', 'prettier.cjs'));
+  const callsBefore = run.sonar.calls.length;
+  let fixCalls = 0;
+  const second = await runGatekeeper({
+    config: run.config,
+    n: 1,
+    issue: run.issueObj,
+    triage: { worktree: run.triage.worktree, testDir: run.triage.testDir, branch: run.triage.branch },
+    fixerResult: run.fixerResult,
+    input: run.parsed.state.content,
+    parser: 'babel',
+    options: run.parsed.state.options,
+    current: run.parsed.output,
+    expected: run.parsed.expected,
+    verdictInfo: run.verdictInfo,
+    ledger: run.ledger,
+    log: run.log,
+    fix: async () => {
+      fixCalls += 1;
+      throw new Error('should not retry');
+    },
+  });
+  assert.equal(second.outcome, 'pr-opened');
+  assert.equal(fixCalls, 0);
+  const prsAfter = readPrs(run.world);
+  assert.equal(prsAfter.length, 1);
+  assert.equal(prsAfter[0].number, 1);
+  assert.equal(prsAfter[0].ready, true);
+  assert.equal(prsAfter[0].draft, false);
+  assert.equal(prsAfter[0].state, 'open');
+  const newCalls = run.sonar.calls.slice(callsBefore);
+  assert.ok(newCalls.some((call) => call.pathname === '/api/project_pull_requests/list'));
+  assert.ok(
+    newCalls.some(
+      (call) =>
+        call.pathname === '/api/qualitygates/project_status' && call.query.pullRequest === '1',
+    ),
+  );
+  const after = run.ledger.get(1);
+  assert.equal(after.final, true);
+  assert.equal(after.outcome, 'pr-opened');
+  assert.equal(after.gatekeeper.pending, false);
+  assert.equal(after.gatekeeper.prNumber, 1);
+  assert.equal(after.gatekeeper.gateC.prNumber, 1);
+});
+
+test('resume after the sonar retry started does not send a second retry and gives up', async (t) => {
+  const run = await runPipeline(t, {
+    sonarPullRequests: { '1': ['OK', 'ERROR'] },
+    sonarIssues: [{ rule: 'S1', severity: 'MAJOR', message: 'm', component: 'src/a.js', line: 1 }],
+    patchDir: true,
+  });
+  assert.equal(run.result.outcome, 'pr-opened');
+  const saved = run.ledger.get(1);
+  const pending = {
+    ...saved.gatekeeper,
+    outcome: null,
+    pending: true,
+    sonarRetryUsed: true,
+    gateC: { ...saved.gatekeeper.gateC, status: 'pending' },
+  };
+  run.ledger.upsert(1, { gatekeeper: pending, final: false, outcome: null });
+  let fixCalls = 0;
+  const second = await runGatekeeper({
+    config: run.config,
+    n: 1,
+    issue: run.issueObj,
+    triage: { worktree: run.triage.worktree, testDir: run.triage.testDir, branch: run.triage.branch },
+    fixerResult: run.fixerResult,
+    input: run.parsed.state.content,
+    parser: 'babel',
+    options: run.parsed.state.options,
+    current: run.parsed.output,
+    expected: run.parsed.expected,
+    verdictInfo: run.verdictInfo,
+    ledger: run.ledger,
+    log: run.log,
+    fix: async () => {
+      fixCalls += 1;
+      throw new Error('should not send a second retry');
+    },
+    patchDir: path.join(run.world.dir, 'patches'),
+  });
+  assert.equal(second.outcome, 'gave-up');
+  assert.equal(second.reason, 'sonar ERROR after retry');
+  assert.equal(fixCalls, 0);
+  assert.equal(second.prUrl, null);
+  assert.equal(second.gateC.status, 'ERROR');
+  assert.equal(second.gateC.prNumber, 1);
+  const prs = readPrs(run.world);
+  assert.equal(prs.length, 1);
+  assert.equal(prs[0].state, 'closed');
+  assert.equal(/[\w.-]+\/[\w.-]+#\d+|#\d+/.test(prs[0].closeComment), false);
+  assert.deepEqual(remoteHeads(run.world.remoteDir), ['main']);
+  assert.equal(fs.existsSync(run.triage.worktree), false);
 });
 
 function stripCode(text) {

@@ -18,7 +18,7 @@ import {
   notesModel,
   notesSource,
 } from '../src/night.mjs';
-import { ROLE_TOOL_NAMES, cooldownIfNeeded, createRoleTools } from '../src/roles.mjs';
+import { ROLE_TOOL_NAMES, buildFacts, cooldownIfNeeded, createRoleTools } from '../src/roles.mjs';
 
 const NIGHT = '2026-12-22';
 
@@ -63,10 +63,14 @@ async function setup(t, { issues = 2, sonar = true, hooks, model, envExtra = {},
   const world = buildFakeWorld(dir, { issues });
   const preparedEnv = typeof prepare === 'function' ? prepare(world, dir) || {} : {};
   let sonarServer = null;
-  const sonarBranches = {};
-  for (let i = 1; i <= issues; i += 1) sonarBranches[`replay/${i}`] = ['OK'];
+  const sonarPullRequests = {};
+  for (let i = 1; i <= issues; i += 1) sonarPullRequests[String(i)] = ['OK'];
   if (sonar) {
-    sonarServer = await startFakeSonar({ branches: sonarBranches });
+    sonarServer = await startFakeSonar({
+      pullRequests: sonarPullRequests,
+      ghDir: world.env.FAKE_GH_DIR,
+      remoteDir: world.remoteDir,
+    });
     t.after(() => sonarServer.close());
   }
   const sonarEnv = sonar
@@ -159,9 +163,15 @@ test('processIssue runs the whole crew for two issues, checkpoints before each r
     assert.equal(record.gatekeeper.gateA.ok, true);
     assert.equal(record.gatekeeper.gateC.status, 'OK');
     assert.match(record.note, /\(template note: no model key\)/);
-    assert.match(record.facts, new RegExp(`Issue ${issue.number}: gate a passed`));
+    assert.match(
+      record.facts,
+      new RegExp(
+        `Issue ${issue.number}: gate a \\(reporter's expected output\\): passed\\. gate b \\(existing tests\\): \\d+/\\d+ passed\\. gate c \\(SonarQube\\): OK\\.`,
+      ),
+    );
     assert.match(record.facts, /PR Techkeyy\/prettier#\d+/);
     assert.match(record.facts, /Tirion sessions sess_fake_/);
+    assert.match(record.facts, /Sonar issues on this PR/);
     for (const role of ROLE_TOOL_NAMES) {
       assert.ok(record.summaries[role], `missing summary ${role}`);
       assert.equal(typeof record.summaries[role].facts, 'string');
@@ -197,8 +207,8 @@ test('processIssue runs the whole crew for two issues, checkpoints before each r
   assert.match(logText, /replayer #1 still-broken \(prettier \d/);
   assert.match(logText, /triager #1 failing test ready/);
   assert.match(logText, /gatekeeper #1 PASS tests \d+\/\d+, sonar OK, PR Techkeyy\/prettier#\d+/);
-  assert.match(logText, /notes #1 Issue 1: gate a passed/);
-  assert.match(logText, /notes #2 Issue 2: gate a passed/);
+  assert.match(logText, /notes #1 Issue 1: gate a \(reporter's expected output\): passed/);
+  assert.match(logText, /notes #2 Issue 2: gate a \(reporter's expected output\): passed/);
 });
 
 test('role tools are exactly the four roles with clear descriptions', (t) => {
@@ -266,8 +276,9 @@ test('a non-still-broken issue ends final with fixer and gatekeeper skipped', as
 
 test('groundedNote rejects invented numbers and ids, and accepts facts-backed notes', () => {
   const facts =
-    'Issue 18653: gate a passed, tests 26392/26392, SonarQube OK, PR Techkeyy/prettier#3, Tirion sessions sess_a, sess_b';
-  const good = 'Issue 18653 passed gate a with tests 26392/26392 and PR Techkeyy/prettier#3 (sess_a).';
+    "Issue 18653: gate a (reporter's expected output): passed. gate b (existing tests): 26392/26392 passed. gate c (SonarQube): OK. PR Techkeyy/prettier#3. Tirion sessions sess_a, sess_b.\nSonar issues on this PR:\n- none";
+  const good =
+    'Issue 18653: gate a (reporter\'s expected output): passed; gate b (existing tests): 26392/26392 passed; PR Techkeyy/prettier#3 (sess_a).';
   assert.equal(groundedNote(good, facts), good);
   assert.equal(groundedNote('It fixed 999 issues.', facts), facts);
   assert.equal(groundedNote('Sessions sess_invented passed.', facts), facts);
@@ -301,16 +312,56 @@ test('notesAgentSpec, notesModel and template replies follow the no-key contract
 
 test('template model writes a fact-backed sentence tagged as a template note', async () => {
   const model = notesModel({}, { REPLAY_NO_LLM: '1' });
+  const facts =
+    "Issue 7: gate a (reporter's expected output): passed. gate b (existing tests): 3/3 passed. gate c (SonarQube): OK.\nSonar issues on this PR:\n- none";
   const reply = await model.generate({
     agent: notesAgentSpec(model),
     messages: [
       { role: 'system', content: 'instructions' },
-      { role: 'user', content: 'Facts: Issue 7: gate a passed, tests 3/3' },
+      { role: 'user', content: `Facts: ${facts}` },
     ],
     tools: [],
     modalities: ['text'],
   });
-  assert.equal(reply.content, 'Issue 7: gate a passed, tests 3/3 (template note: no model key)');
+  assert.equal(reply.content, `${facts} (template note: no model key)`);
+  assert.ok(reply.content.includes("gate a (reporter's expected output): passed"));
+  assert.ok(reply.content.includes('gate b (existing tests): 3/3 passed'));
+  assert.ok(reply.content.includes('gate c (SonarQube): OK'));
+});
+
+test('buildFacts labels each gate and lists Sonar issues with the known snapshot-test tag', () => {
+  const facts = buildFacts(18653, {
+    outcome: 'pr-opened',
+    gateA: { ok: true, detail: 'matched' },
+    gateB: { ok: true, tests: { passed: 1514, total: 1514 }, suites: ['tests/format/js'] },
+    gateC: {
+      status: 'OK',
+      issues: [
+        {
+          rule: 'javascript:S2187',
+          severity: 'MAJOR',
+          message: 'Add at least one test',
+          file: 'tests/format/js/replay-18653/format.test.js',
+          line: 1,
+        },
+        {
+          rule: 'typescript:S1481',
+          severity: 'MINOR',
+          message: 'Remove unused variable',
+          file: 'src/a.ts',
+          line: 7,
+        },
+      ],
+    },
+    prUrl: 'https://github.com/Techkeyy/prettier/pull/3',
+    sessions: [{ attempt: 1, sessionId: 'sess_a' }],
+  });
+  assert.ok(facts.includes("gate a (reporter's expected output): passed. gate b (existing tests): 1514/1514 passed. gate c (SonarQube): OK."));
+  assert.ok(facts.includes('Sonar issues on this PR'));
+  assert.ok(facts.includes("known: Prettier's snapshot-test convention, not a real smell"));
+  const untaggedLine = facts.split('\n').find((line) => line.includes('Remove unused variable'));
+  assert.ok(untaggedLine);
+  assert.equal(untaggedLine.includes('known:'), false);
 });
 
 test('cooldownIfNeeded waits only after the first attempt and logs the wait', async () => {
