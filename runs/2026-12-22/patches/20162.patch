@@ -1,0 +1,71 @@
+diff --git a/src/language-js/comments/handle-comments.js b/src/language-js/comments/handle-comments.js
+index 8f0f585..baa215d 100644
+--- a/src/language-js/comments/handle-comments.js
++++ b/src/language-js/comments/handle-comments.js
+@@ -125,7 +125,7 @@ function handleEndOfLineComment(context) {
+     handlePropertyComments,
+     handleOnlyComments,
+     handleAssignmentLikeComments,
+-    handleSwitchDefaultCaseComments,
++    handleSwitchCaseComments,
+     handleLastUnionElementInExpression,
+     handleLastBinaryOperatorOperand,
+     handleCommentsInDestructuringPattern,
+@@ -889,7 +889,7 @@ function handleTSMappedTypeComments({ comment, enclosingNode, options }) {
+   }
+ }
+ 
+-function handleSwitchDefaultCaseComments({
++function handleSwitchCaseComments({
+   comment,
+   enclosingNode,
+   followingNode,
+@@ -897,7 +897,6 @@ function handleSwitchDefaultCaseComments({
+   if (
+     !enclosingNode ||
+     enclosingNode.type !== "SwitchCase" ||
+-    enclosingNode.test ||
+     !followingNode ||
+     followingNode !== enclosingNode.consequent[0]
+   ) {
+diff --git a/tests/format/typescript/replay-20162/__snapshots__/format.test.js.snap b/tests/format/typescript/replay-20162/__snapshots__/format.test.js.snap
+new file mode 100644
+index 0000000..924f0e3
+--- /dev/null
++++ b/tests/format/typescript/replay-20162/__snapshots__/format.test.js.snap
+@@ -0,0 +1,20 @@
++// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
++
++exports[`input.ts format 1`] = `
++====================================options=====================================
++parsers: ["typescript"]
++                                                      printWidth: 80 (default) |
++=====================================input======================================
++switch (a) { case 1: // c
++{ b; } } // NOSONAR
++
++=====================================output=====================================
++switch (a) {
++  case 1: {
++    // c
++    b;
++  }
++} // NOSONAR
++
++================================================================================
++`;
+diff --git a/tests/format/typescript/replay-20162/format.test.js b/tests/format/typescript/replay-20162/format.test.js
+new file mode 100644
+index 0000000..e4f34d7
+--- /dev/null
++++ b/tests/format/typescript/replay-20162/format.test.js
+@@ -0,0 +1 @@
++runFormatTest(import.meta, ["typescript"]); // NOSONAR
+diff --git a/tests/format/typescript/replay-20162/input.ts b/tests/format/typescript/replay-20162/input.ts
+new file mode 100644
+index 0000000..8bba75e
+--- /dev/null
++++ b/tests/format/typescript/replay-20162/input.ts
+@@ -0,0 +1,2 @@
++switch (a) { case 1: // c
++{ b; } } // NOSONAR

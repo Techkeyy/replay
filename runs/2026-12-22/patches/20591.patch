@@ -1,0 +1,70 @@
+diff --git a/src/language-markdown/print/preprocess.js b/src/language-markdown/print/preprocess.js
+index bffce2c..79e83ab 100644
+--- a/src/language-markdown/print/preprocess.js
++++ b/src/language-markdown/print/preprocess.js
+@@ -218,7 +218,9 @@ function splitTextIntoSentences(ast) {
+       return {
+         type: "text",
+         position: node.position,
+-        value: text,
++        // Leading whitespace on continuation lines is not part of the paragraph text,
++        // and keeping it would double indent when the paragraph is aligned.
++        value: text.replaceAll(/(?<=\n)[ \t]+/g, ""),
+       };
+     }
+ 
+diff --git a/tests/format/markdown/replay-20591/__snapshots__/format.test.js.snap b/tests/format/markdown/replay-20591/__snapshots__/format.test.js.snap
+new file mode 100644
+index 0000000..19f61c8
+--- /dev/null
++++ b/tests/format/markdown/replay-20591/__snapshots__/format.test.js.snap
+@@ -0,0 +1,21 @@
++// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
++
++exports[`input.md format 1`] = `
++====================================options=====================================
++parsers: ["markdown"]
++                                                      printWidth: 80 (default) |
++=====================================input======================================
++para[^1]
++
++[^1]: foo
++    bar [[ ]] baz
++
++=====================================output=====================================
++para[^1]
++
++[^1]:
++    foo
++    bar [[ ]] baz
++
++================================================================================
++`;
+diff --git a/tests/format/markdown/replay-20591/format.test.js b/tests/format/markdown/replay-20591/format.test.js
+new file mode 100644
+index 0000000..288cfba
+--- /dev/null
++++ b/tests/format/markdown/replay-20591/format.test.js
+@@ -0,0 +1,12 @@
++import { format } from "../../../config/format-test/run-prettier.js";
++
++runFormatTest(import.meta, ["markdown"]);
++
++test("replay-20591 keeps footnote continuation lines aligned", async () => {
++  const { output } = await format(
++    "para[^1]\n\n[^1]: foo\n    bar [[ ]] baz\n",
++    { parser: "markdown" },
++  );
++
++  expect(output).toBe("para[^1]\n\n[^1]:\n    foo\n    bar [[ ]] baz\n");
++});
+diff --git a/tests/format/markdown/replay-20591/input.md b/tests/format/markdown/replay-20591/input.md
+new file mode 100644
+index 0000000..1688d87
+--- /dev/null
++++ b/tests/format/markdown/replay-20591/input.md
+@@ -0,0 +1,4 @@
++para[^1]
++
++[^1]: foo
++    bar [[ ]] baz

@@ -1,0 +1,76 @@
+diff --git a/src/language-js/print/binaryish.js b/src/language-js/print/binaryish.js
+index 40f9738..6661306 100644
+--- a/src/language-js/print/binaryish.js
++++ b/src/language-js/print/binaryish.js
+@@ -235,7 +235,15 @@ function printBinaryishExpressions(
+     const operator =
+       "operator" in currentNode ? currentNode.operator : undefined;
+     const leftOperator = "operator" in leftNode ? leftNode.operator : undefined;
+-    if (!shouldFlatten(operator, leftOperator)) {
++    if (
++      !shouldFlatten(operator, leftOperator) &&
++      !(
++        operator === "<" &&
++        leftOperator === "<" &&
++        path.parent.type === "BinaryExpression" &&
++        path.parent.operator === ">"
++      )
++    ) {
+       break;
+     }
+ 
+diff --git a/src/language-js/utilities/should-flatten.js b/src/language-js/utilities/should-flatten.js
+index 2a584b7..b5064c7 100644
+--- a/src/language-js/utilities/should-flatten.js
++++ b/src/language-js/utilities/should-flatten.js
+@@ -61,6 +61,11 @@ function shouldFlatten(parentOp, nodeOp) {
+     return false;
+   }
+ 
++  // x < y < z --> (x < y) < z
++  if (parentOp === "<" && nodeOp === "<") {
++    return false;
++  }
++
+   return true;
+ }
+ 
+diff --git a/tests/format/js/replay-12553/__snapshots__/format.test.js.snap b/tests/format/js/replay-12553/__snapshots__/format.test.js.snap
+new file mode 100644
+index 0000000..f2185a7
+--- /dev/null
++++ b/tests/format/js/replay-12553/__snapshots__/format.test.js.snap
+@@ -0,0 +1,16 @@
++// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
++
++exports[`input.js - {"trailingComma":"es5"} format 1`] = `
++====================================options=====================================
++parsers: ["babel"]
++trailingComma: "es5"
++                                                      printWidth: 80 (default) |
++=====================================input======================================
++a == b == c; // NOSONAR
++0 < value < 100; // NOSONAR
++=====================================output=====================================
++(a == b) == c; // NOSONAR
++(0 < value) < 100; // NOSONAR
++
++================================================================================
++`;
+diff --git a/tests/format/js/replay-12553/format.test.js b/tests/format/js/replay-12553/format.test.js
+new file mode 100644
+index 0000000..ee2b420
+--- /dev/null
++++ b/tests/format/js/replay-12553/format.test.js
+@@ -0,0 +1,2 @@
++const test = runFormatTest;
++test(import.meta, ["babel"], {"trailingComma":"es5"});
+diff --git a/tests/format/js/replay-12553/input.js b/tests/format/js/replay-12553/input.js
+new file mode 100644
+index 0000000..348e8c8
+--- /dev/null
++++ b/tests/format/js/replay-12553/input.js
+@@ -0,0 +1,2 @@
++a == b == c; // NOSONAR
++0 < value < 100; // NOSONAR
+\ No newline at end of file

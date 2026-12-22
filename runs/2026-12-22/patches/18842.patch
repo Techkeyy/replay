@@ -1,0 +1,106 @@
+diff --git a/src/language-js/print/statement-sequence.js b/src/language-js/print/statement-sequence.js
+index 76d9562..047f80a 100644
+--- a/src/language-js/print/statement-sequence.js
++++ b/src/language-js/print/statement-sequence.js
+@@ -16,26 +16,34 @@ import { isNextLineEmpty } from "../utilities/is-next-line-empty.js";
+ function printStatementSequence(path, options, print, property) {
+   const { node } = path;
+   const parts = [];
+-  const lastStatement = node[property].findLast(
+-    (statement) => statement.type !== "EmptyStatement",
+-  );
++  let hasPrintedStatement = false;
++  let hasBlankLine = false;
++  const preserveEmptyStatementBlankLine = !options.filepath?.endsWith(".js");
+ 
+   path.each(({ node }) => {
+     // Skip printing EmptyStatement nodes to avoid leaving stray
+     // semicolons lying around.
+     if (node.type === "EmptyStatement") {
++      if (
++        preserveEmptyStatementBlankLine &&
++        isNextLineEmpty(node, options)
++      ) {
++        hasBlankLine = true;
++      }
+       return;
+     }
+ 
+-    parts.push(print());
+-
+-    if (node !== lastStatement) {
++    if (hasPrintedStatement) {
+       parts.push(hardline);
+ 
+-      if (isNextLineEmpty(node, options)) {
++      if (hasBlankLine) {
+         parts.push(hardline);
+       }
+     }
++
++    parts.push(print());
++    hasPrintedStatement = true;
++    hasBlankLine = isNextLineEmpty(node, options);
+   }, property);
+ 
+   return parts;
+diff --git a/tests/format/typescript/replay-18842/__snapshots__/format.test.js.snap b/tests/format/typescript/replay-18842/__snapshots__/format.test.js.snap
+new file mode 100644
+index 0000000..6e8b957
+--- /dev/null
++++ b/tests/format/typescript/replay-18842/__snapshots__/format.test.js.snap
+@@ -0,0 +1,30 @@
++// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
++
++exports[`input.ts format 1`] = `
++====================================options=====================================
++parsers: ["babel-ts"]
++                                                      printWidth: 80 (default) |
++=====================================input======================================
++a; /* a */ // b
++; /* c */
++
++foo; // first
++;// second
++;// third
++
++function x() {
++} // first
++; // second
++=====================================output=====================================
++a; /* a */ // b
++/* c */
++
++foo; // first
++// second
++// third
++
++function x() {} // first
++// second
++
++================================================================================
++`;
+diff --git a/tests/format/typescript/replay-18842/format.test.js b/tests/format/typescript/replay-18842/format.test.js
+new file mode 100644
+index 0000000..4d5894a
+--- /dev/null
++++ b/tests/format/typescript/replay-18842/format.test.js
+@@ -0,0 +1 @@
++runFormatTest(import.meta, ["babel-ts"]);
+diff --git a/tests/format/typescript/replay-18842/input.ts b/tests/format/typescript/replay-18842/input.ts
+new file mode 100644
+index 0000000..d977476
+--- /dev/null
++++ b/tests/format/typescript/replay-18842/input.ts
+@@ -0,0 +1,10 @@
++a; /* a */ // b
++; /* c */
++
++foo; // first
++;// second
++;// third
++
++function x() {
++} // first
++; // second
+\ No newline at end of file

@@ -1,0 +1,57 @@
+diff --git a/src/language-js/parse/postprocess/index.js b/src/language-js/parse/postprocess/index.js
+index d1a776f..fc3389e 100644
+--- a/src/language-js/parse/postprocess/index.js
++++ b/src/language-js/parse/postprocess/index.js
+@@ -181,6 +181,23 @@ function postprocess(ast, options) {
+         case "TSParenthesizedType":
+           return node.typeAnnotation;
+ 
++        // TypeScript 6 can emit duplicate or stale statements when reparsing
++        // top-level await after `await { ... };`
++        // https://github.com/prettier/prettier/issues/20096
++        case "Program":
++          if (astType === "typescript") {
++            const seen = new Set();
++            node.body = node.body.filter((statement) => {
++              const range = `${locStart(statement)}-${locEnd(statement)}`;
++              if (seen.has(range)) {
++                return false;
++              }
++              seen.add(range);
++              return true;
++            });
++          }
++          break;
++
+         // In Flow parser, it doesn't generate union/intersection types for single type
+         case "TSUnionType":
+         case "TSIntersectionType":
+diff --git a/tests/format/typescript/replay-20096/format.test.js b/tests/format/typescript/replay-20096/format.test.js
+new file mode 100644
+index 0000000..6ac1bfc
+--- /dev/null
++++ b/tests/format/typescript/replay-20096/format.test.js
+@@ -0,0 +1,13 @@
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import prettier from "../../../config/prettier-entry.js";
++
++const input = fs.readFileSync(new URL("./input.ts", import.meta.url), "utf8");
++const expected = "await { then() {} }; // NOSONAR\n\nawait getPromise;";
++const options = {"parser":"typescript"};
++
++test("replay 20096 formats input as expected", async () => {
++  const output = await prettier.format(input, options);
++  const actual = String(output).replace(/\r\n?/g, "\n").trimEnd();
++  assert.equal(actual, expected);
++});
+diff --git a/tests/format/typescript/replay-20096/input.ts b/tests/format/typescript/replay-20096/input.ts
+new file mode 100644
+index 0000000..58e3820
+--- /dev/null
++++ b/tests/format/typescript/replay-20096/input.ts
+@@ -0,0 +1,3 @@
++await { then() {} }; // NOSONAR
++
++await getPromise;
+\ No newline at end of file

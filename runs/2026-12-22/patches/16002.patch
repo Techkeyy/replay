@@ -1,0 +1,69 @@
+diff --git a/src/language-js/print/assignment.js b/src/language-js/print/assignment.js
+index 1a5129f..bba7c74 100644
+--- a/src/language-js/print/assignment.js
++++ b/src/language-js/print/assignment.js
+@@ -12,6 +12,7 @@ import getStringWidth from "../../utilities/get-string-width.js";
+ import isNonEmptyArray from "../../utilities/is-non-empty-array.js";
+ import { getCallArguments } from "../utilities/call-arguments.js";
+ import { CommentCheckFlags, hasComment } from "../utilities/comments.js";
++import { getRaw } from "../utilities/get-raw.js";
+ import { hasLeadingOwnLineComment } from "../utilities/has-leading-own-line-comment.js";
+ import { isIndentableBlockComment } from "../utilities/indentable-block-comment.js";
+ import { isLoneShortArgument } from "../utilities/is-lone-short-argument.js";
+@@ -167,6 +168,16 @@ function chooseLayout(path, options, print, leftDoc, rightPropertyName) {
+     return "break-lhs";
+   }
+ 
++  if (
++    node.type === "VariableDeclarator" &&
++    !node.id.typeAnnotation &&
++    !canBreakLeftDoc &&
++    isStringLiteral(rightNode) &&
++    !getRaw(rightNode).includes("\n")
++  ) {
++    return "never-break-after-operator";
++  }
++
+   // wrapping object properties with very short keys usually doesn't add much value
+   const hasShortKey = isObjectPropertyWithShortKey(node, leftDoc, options);
+ 
+diff --git a/tests/format/js/replay-16002/__snapshots__/format.test.js.snap b/tests/format/js/replay-16002/__snapshots__/format.test.js.snap
+new file mode 100644
+index 0000000..bb2eb7b
+--- /dev/null
++++ b/tests/format/js/replay-16002/__snapshots__/format.test.js.snap
+@@ -0,0 +1,19 @@
++// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
++
++exports[`input.js - {"semi":false,"singleQuote":true,"trailingComma":"es5"} format 1`] = `
++====================================options=====================================
++parsers: ["babel"]
++semi: false
++singleQuote: true
++trailingComma: "es5"
++                                                      printWidth: 80 (default) |
++=====================================input======================================
++const str1 = 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eligendi in reiciendis reprehenderitrepellat sit laboriosam cupiditate deserunt, assumenda saepe earum aliquam, ipsam ipsum cumque dolorum nemo accusantium maiores fugiat consequatur!'
++const str2 = \`Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eligendi in reiciendis reprehenderitrepellat sit laboriosam cupiditate deserunt, assumenda saepe earum aliquam, ipsam ipsum cumque dolorum nemo accusantium maiores fugiat consequatur!\`
++
++=====================================output=====================================
++const str1 = 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eligendi in reiciendis reprehenderitrepellat sit laboriosam cupiditate deserunt, assumenda saepe earum aliquam, ipsam ipsum cumque dolorum nemo accusantium maiores fugiat consequatur!'
++const str2 = \`Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eligendi in reiciendis reprehenderitrepellat sit laboriosam cupiditate deserunt, assumenda saepe earum aliquam, ipsam ipsum cumque dolorum nemo accusantium maiores fugiat consequatur!\`
++
++================================================================================
++`;
+diff --git a/tests/format/js/replay-16002/format.test.js b/tests/format/js/replay-16002/format.test.js
+new file mode 100644
+index 0000000..d4b09bf
+--- /dev/null
++++ b/tests/format/js/replay-16002/format.test.js
+@@ -0,0 +1 @@
++runFormatTest(import.meta, ["babel"], {"semi":false,"singleQuote":true,"trailingComma":"es5"});
+diff --git a/tests/format/js/replay-16002/input.js b/tests/format/js/replay-16002/input.js
+new file mode 100644
+index 0000000..024564c
+--- /dev/null
++++ b/tests/format/js/replay-16002/input.js
+@@ -0,0 +1,2 @@
++const str1 = 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eligendi in reiciendis reprehenderitrepellat sit laboriosam cupiditate deserunt, assumenda saepe earum aliquam, ipsam ipsum cumque dolorum nemo accusantium maiores fugiat consequatur!'
++const str2 = `Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eligendi in reiciendis reprehenderitrepellat sit laboriosam cupiditate deserunt, assumenda saepe earum aliquam, ipsam ipsum cumque dolorum nemo accusantium maiores fugiat consequatur!`

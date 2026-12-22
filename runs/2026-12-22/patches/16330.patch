@@ -1,0 +1,103 @@
+diff --git a/src/language-js/print/ternary.js b/src/language-js/print/ternary.js
+index 2b89f53..139d9a0 100644
+--- a/src/language-js/print/ternary.js
++++ b/src/language-js/print/ternary.js
+@@ -12,6 +12,10 @@ import { printDanglingComments } from "../../main/comments/print.js";
+ import hasNewlineInRange from "../../utilities/has-newline-in-range.js";
+ import { locEnd, locStart } from "../location/index.js";
+ import needsParentheses from "../parentheses/needs-parentheses.js";
++import {
++  isEligibleForLeadingSemicolon,
++  shouldExpressionStatementPrintLeadingSemicolon,
++} from "../semicolon/semicolon.js";
+ import { isBlockComment } from "../utilities/comment-types.js";
+ import {
+   CommentCheckFlags,
+@@ -310,9 +314,22 @@ function printTernary(path, options, print, args) {
+           ? print("extendsType")
+           : group(wrapInParens(print("extendsType"))),
+       ];
+-  const printedTestWithQuestionMark = group([printedTest, " ?"], {
+-    id: testId,
+-  });
++  // When the test breaks, it's wrapped in parentheses, so the expression
++  // statement needs a leading semicolon to avoid ASI hazards.
++  const shouldPrintLeadingSemicolon =
++    isConditionalExpression &&
++    parent.type === "ExpressionStatement" &&
++    path.callParent(
++      () =>
++        isEligibleForLeadingSemicolon(path, options) &&
++        !shouldExpressionStatementPrintLeadingSemicolon(path, options),
++    );
++  const printedTestWithQuestionMark = group(
++    [shouldPrintLeadingSemicolon ? ifBreak(";", "") : "", printedTest, " ?"],
++    {
++      id: testId,
++    },
++  );
+ 
+   const printedConsequent = print(consequentNodePropertyName);
+   const consequent = indent([
+diff --git a/src/language-js/semicolon/semicolon.js b/src/language-js/semicolon/semicolon.js
+index 409b818..cb65a43 100644
+--- a/src/language-js/semicolon/semicolon.js
++++ b/src/language-js/semicolon/semicolon.js
+@@ -152,6 +152,7 @@ function isSingleVueEventBindingExpressionStatement(path, options) {
+ }
+ 
+ export {
++  isEligibleForLeadingSemicolon,
+   isSingleHtmlEventHandlerExpressionStatement,
+   isSingleJsxExpressionStatementInMarkdown,
+   isSingleVueEventBindingExpressionStatement,
+diff --git a/tests/format/typescript/replay-16330/__snapshots__/format.test.js.snap b/tests/format/typescript/replay-16330/__snapshots__/format.test.js.snap
+new file mode 100644
+index 0000000..5d74940
+--- /dev/null
++++ b/tests/format/typescript/replay-16330/__snapshots__/format.test.js.snap
+@@ -0,0 +1,26 @@
++// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
++
++exports[`input.ts - {"experimentalTernaries":true,"semi":false} format 1`] = `
++====================================options=====================================
++experimentalTernaries: true
++parsers: ["typescript"]
++semi: false
++                                                      printWidth: 80 (default) |
++=====================================input======================================
++const obj = value
++obj.longNameSoThatTheNextLineCannotBeWrappedIntoThisOne &&
++obj.someOtherProperty
++  ? doSomething()
++  : doSomethingElse()
++
++=====================================output=====================================
++const obj = value
++;( // <-- Notice the semi-colon
++  obj.longNameSoThatTheNextLineCannotBeWrappedIntoThisOne &&
++  obj.someOtherProperty
++) ?
++  doSomething()
++: doSomethingElse()
++
++================================================================================
++`;
+diff --git a/tests/format/typescript/replay-16330/format.test.js b/tests/format/typescript/replay-16330/format.test.js
+new file mode 100644
+index 0000000..37cc475
+--- /dev/null
++++ b/tests/format/typescript/replay-16330/format.test.js
+@@ -0,0 +1 @@
++runFormatTest(import.meta, ["typescript"], {"experimentalTernaries":true,"semi":false});
+diff --git a/tests/format/typescript/replay-16330/input.ts b/tests/format/typescript/replay-16330/input.ts
+new file mode 100644
+index 0000000..86096d2
+--- /dev/null
++++ b/tests/format/typescript/replay-16330/input.ts
+@@ -0,0 +1,5 @@
++const obj = value
++obj.longNameSoThatTheNextLineCannotBeWrappedIntoThisOne &&
++obj.someOtherProperty
++  ? doSomething()
++  : doSomethingElse()

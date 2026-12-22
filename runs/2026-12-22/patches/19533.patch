@@ -1,0 +1,287 @@
+diff --git a/src/language-js/parentheses/needs-parentheses.js b/src/language-js/parentheses/needs-parentheses.js
+index 6e94bb4..342dd52 100644
+--- a/src/language-js/parentheses/needs-parentheses.js
++++ b/src/language-js/parentheses/needs-parentheses.js
+@@ -1,4 +1,5 @@
+ import { hasComment } from "../utilities/comments.js";
++import { conditionalExpressionChainContainsJsx } from "../utilities/conditional-expression-chain-contains-jsx.js";
+ import { createTypeCheckFunction } from "../utilities/create-type-check-function.js";
+ import { getFunctionParameters } from "../utilities/function-parameters.js";
+ import { getPrecedence } from "../utilities/get-precedence.js";
+@@ -13,6 +14,7 @@ import {
+   isClass,
+   isConditionalType,
+   isIntersectionType,
++  isJsxElement,
+   isMemberExpression,
+   isNonNullExpression,
+   isNumericLiteral,
+@@ -207,7 +209,11 @@ function needsParentheses(path, options) {
+           return !isBinaryCastExpression(node);
+ 
+         case "ConditionalExpression":
+-          return isBinaryCastExpression(node) || isNullishCoalescing(node);
++          return (
++            isBinaryCastExpression(node) ||
++            (isNullishCoalescing(node) &&
++              (hasComment(node) || !isWrappedByJsxConditional(path)))
++          );
+ 
+         case "CallExpression":
+         case "NewExpression":
+@@ -1015,6 +1021,36 @@ function endsWithRightBracket(node) {
+   return isObjectExpression(node);
+ }
+ 
++/**
++ * @param {AstPath} path
++ * @returns {boolean}
++ */
++function isWrappedByJsxConditional(path) {
++  const { key, parent } = path;
++  if (key === "test" || parent.type !== "ConditionalExpression") {
++    return false;
++  }
++
++  let conditionalNode = parent;
++  let parentNode = path.getParentNode(1);
++  let index = 2;
++  while (
++    parentNode &&
++    parentNode.type === "ConditionalExpression" &&
++    parentNode.test !== conditionalNode
++  ) {
++    conditionalNode = parentNode;
++    parentNode = path.getParentNode(index++);
++  }
++
++  return (
++    isJsxElement(parent.test) ||
++    isJsxElement(parent.consequent) ||
++    isJsxElement(parent.alternate) ||
++    conditionalExpressionChainContainsJsx(conditionalNode)
++  );
++}
++
+ /**
+  * @param {AstPath} path
+  * @returns {boolean}
+diff --git a/src/language-js/print/ternary-old.js b/src/language-js/print/ternary-old.js
+index a84f197..a7af0fe 100644
+--- a/src/language-js/print/ternary-old.js
++++ b/src/language-js/print/ternary-old.js
+@@ -7,6 +7,7 @@ import {
+   line,
+   softline,
+ } from "../../document/index.js";
++import { conditionalExpressionChainContainsJsx } from "../utilities/conditional-expression-chain-contains-jsx.js";
+ import {
+   isBinaryCastExpression,
+   isCallExpression,
+@@ -22,82 +23,6 @@ import {
+  * @typedef {any} Options - Prettier options (TBD ...)
+  */
+ 
+-// If we have nested conditional expressions, we want to print them in JSX mode
+-// if there's at least one JSXElement somewhere in the tree.
+-//
+-// A conditional expression chain like this should be printed in normal mode,
+-// because there aren't JSXElements anywhere in it:
+-//
+-// isA ? "A" : isB ? "B" : isC ? "C" : "Unknown";
+-//
+-// But a conditional expression chain like this should be printed in JSX mode,
+-// because there is a JSXElement in the last ConditionalExpression:
+-//
+-// isA ? "A" : isB ? "B" : isC ? "C" : <span className="warning">Unknown</span>;
+-//
+-// This type of ConditionalExpression chain is structured like this in the AST:
+-//
+-// ConditionalExpression {
+-//   test: ...,
+-//   consequent: ...,
+-//   alternate: ConditionalExpression {
+-//     test: ...,
+-//     consequent: ...,
+-//     alternate: ConditionalExpression {
+-//       test: ...,
+-//       consequent: ...,
+-//       alternate: ...,
+-//     }
+-//   }
+-// }
+-function conditionalExpressionChainContainsJsx(node) {
+-  // Given this code:
+-  //
+-  // // Using a ConditionalExpression as the consequent is uncommon, but should
+-  // // be handled.
+-  // A ? B : C ? D : E ? F ? G : H : I
+-  //
+-  // which has this AST:
+-  //
+-  // ConditionalExpression {
+-  //   test: Identifier(A),
+-  //   consequent: Identifier(B),
+-  //   alternate: ConditionalExpression {
+-  //     test: Identifier(C),
+-  //     consequent: Identifier(D),
+-  //     alternate: ConditionalExpression {
+-  //       test: Identifier(E),
+-  //       consequent: ConditionalExpression {
+-  //         test: Identifier(F),
+-  //         consequent: Identifier(G),
+-  //         alternate: Identifier(H),
+-  //       },
+-  //       alternate: Identifier(I),
+-  //     }
+-  //   }
+-  // }
+-  //
+-  // We don't care about whether each node was the test, consequent, or alternate
+-  // We are only checking if there's any JSXElements inside.
+-  const conditionalExpressions = [node];
+-  for (let index = 0; index < conditionalExpressions.length; index++) {
+-    const conditionalExpression = conditionalExpressions[index];
+-    for (const property of ["test", "consequent", "alternate"]) {
+-      const node = conditionalExpression[property];
+-
+-      if (isJsxElement(node)) {
+-        return true;
+-      }
+-
+-      if (node.type === "ConditionalExpression") {
+-        conditionalExpressions.push(node);
+-      }
+-    }
+-  }
+-
+-  return false;
+-}
+-
+ function printTernaryTest(path, options, print) {
+   const { node } = path;
+   const isConditionalExpression = node.type === "ConditionalExpression";
+diff --git a/src/language-js/utilities/conditional-expression-chain-contains-jsx.js b/src/language-js/utilities/conditional-expression-chain-contains-jsx.js
+new file mode 100644
+index 0000000..6d7b800
+--- /dev/null
++++ b/src/language-js/utilities/conditional-expression-chain-contains-jsx.js
+@@ -0,0 +1,81 @@
++import { isJsxElement } from "./node-types.js";
++
++/**
++ * If we have nested conditional expressions, we want to print them in JSX mode
++ * if there's at least one JSXElement somewhere in the tree.
++ *
++ * A conditional expression chain like this should be printed in normal mode,
++ * because there aren't JSXElements anywhere in it:
++ *
++ * isA ? "A" : isB ? "B" : isC ? "C" : "Unknown";
++ *
++ * But a conditional expression chain like this should be printed in JSX mode,
++ * because there is a JSXElement in the last ConditionalExpression:
++ *
++ * isA ? "A" : isB ? "B" : isC ? "C" : <span className="warning">Unknown</span>;
++ *
++ * This type of ConditionalExpression chain is structured like this in the AST:
++ *
++ * ConditionalExpression {
++ *   test: ...,
++ *   consequent: ...,
++ *   alternate: ConditionalExpression {
++ *     test: ...,
++ *     consequent: ...,
++ *     alternate: ConditionalExpression {
++ *       test: ...,
++ *       consequent: ...,
++ *       alternate: ...,
++ *     }
++ *   }
++ * }
++ */
++function conditionalExpressionChainContainsJsx(node) {
++  // Given this code:
++  //
++  // // Using a ConditionalExpression as the consequent is uncommon, but should
++  // // be handled.
++  // A ? B : C ? D : E ? F ? G : H : I
++  //
++  // which has this AST:
++  //
++  // ConditionalExpression {
++  //   test: Identifier(A),
++  //   consequent: Identifier(B),
++  //   alternate: ConditionalExpression {
++  //     test: Identifier(C),
++  //     consequent: Identifier(D),
++  //     alternate: ConditionalExpression {
++  //       test: Identifier(E),
++  //       consequent: ConditionalExpression {
++  //         test: Identifier(F),
++  //         consequent: Identifier(G),
++  //         alternate: Identifier(H),
++  //       },
++  //       alternate: Identifier(I),
++  //     }
++  //   }
++  // }
++  //
++  // We don't care about whether each node was the test, consequent, or alternate
++  // We are only checking if there's any JSXElements inside.
++  const conditionalExpressions = [node];
++  for (let index = 0; index < conditionalExpressions.length; index++) {
++    const conditionalExpression = conditionalExpressions[index];
++    for (const property of ["test", "consequent", "alternate"]) {
++      const node = conditionalExpression[property];
++
++      if (isJsxElement(node)) {
++        return true;
++      }
++
++      if (node.type === "ConditionalExpression") {
++        conditionalExpressions.push(node);
++      }
++    }
++  }
++
++  return false;
++}
++
++export { conditionalExpressionChainContainsJsx };
+diff --git a/tests/format/js/replay-19533/format.test.js b/tests/format/js/replay-19533/format.test.js
+new file mode 100644
+index 0000000..bd69afb
+--- /dev/null
++++ b/tests/format/js/replay-19533/format.test.js
+@@ -0,0 +1,13 @@
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import prettier from "../../../config/prettier-entry.js";
++
++const input = fs.readFileSync(new URL("./input.js", import.meta.url), "utf8");
++const expected = "const value = condition ? (\n  <Example /> // comment\n) : (\n  alpha ?? \"bravo\"\n);\n\nconst value = condition ? (\n  <Example /> // comment\n) : (\n  \"alpha\" + \"bravo\"\n);";
++const options = {"parser":"babel"};
++
++test("replay 19533 formats input as expected", async () => {
++  const output = await prettier.format(input, options);
++  const actual = String(output).replace(/\r\n?/g, "\n").trimEnd();
++  assert.equal(actual, expected);
++});
+diff --git a/tests/format/js/replay-19533/input.js b/tests/format/js/replay-19533/input.js
+new file mode 100644
+index 0000000..00416e9
+--- /dev/null
++++ b/tests/format/js/replay-19533/input.js
+@@ -0,0 +1,11 @@
++const value = condition ? (
++  <Example /> // comment
++) : (
++  alpha ?? "bravo"
++);
++
++const value = condition ? (
++  <Example /> // comment
++) : (
++  "alpha" + "bravo"
++);
+\ No newline at end of file

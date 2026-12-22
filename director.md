@@ -105,3 +105,10 @@ Writes go only to our own fork and our own repo. No comments or PRs upstream wit
   - Builder (Tirion sess_a8bbb8a6dcbb8f3f): the retry prompt now names the failing conditions and duplicated blocks; give-up is saved before the close, so it survives a restart; added `replay cleanup`. 165/165 tests, drill OK, pushed. NOT on the VPS night (tag night-2026-12-22).
   - Disk scare: down to 230 MB at 14:30. Cause: per-issue Tirion caches (about 125 MB) plus finished worktrees (about 70 MB) kept. replay-prune now removes caches except the issue in progress (state/progress.json) and worktrees of issues the log marks PASS or GAVE UP (branches kept, fork node_modules untouched), plus apt-get clean. Disk back to 913 MB. The night was never interrupted.
   - Count by 14:30: PRs passed: #6 (#5736), #7, #9 (#10847). Gave up: #20096, #5635, #12553 (and #8).
+
+## 2026-12-22 21:30 UTC — Night complete
+- Night ran 13:32–20:04 UTC (6.5 h, time-up end), NRestarts=1 (the deliberate 13:53 kill). Disk scares at 16:23 (301 MB) and 17:38 (108 MB): Tirion /tmp session scratch and per-issue caches outpaced the 10-min prune; fixed by pruning /tmp sessions >20 min and running the prune every 2 min. No logs deleted.
+- Morning report: 688 replayed, 11 fixed since reported, 324 still broken, 353 unclear, 457 not replayable. 51 fixes attempted, 33 passed all three gates, 33 PRs opened, 18 gave up. 71 Tirion attempts, $1.73.
+- GitHub check: fork has 35 open (33 night + probe #1 + trial) and 10 closed rejects; 0 PRs by Techkeyy on prettier/prettier.
+- `replay cleanup --dry-run` only listed probe PR #1; kept open as evidence of the Sonar-on-PR probe.
+- Night output copied to runs/2026-12-22 (secret scan clean).

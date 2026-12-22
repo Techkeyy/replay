@@ -1,0 +1,418 @@
+{"event":"night-start","night":"2026-12-22","ts":"2026-12-22T13:32:34.908Z","level":"info","msg":"night 2026-12-22 started"}
+{"ts":"2026-12-22T13:32:48.369Z","level":"info","msg":"notes: using DeepSeek deepseek-chat"}
+{"ts":"2026-12-22T13:32:58.455Z","agent":"triager","level":"agent","msg":"#18005 unclear (generated test passes on main)"}
+{"ts":"2026-12-22T13:32:58.556Z","agent":"fixer","level":"agent","msg":"#18005 skipped (triager unclear)"}
+{"ts":"2026-12-22T13:32:58.704Z","agent":"gatekeeper","level":"agent","msg":"#18005 skipped (no fixer attempt)"}
+{"ts":"2026-12-22T13:32:59.321Z","agent":"notes","level":"agent","msg":"#18005 Issue 18005 was skipped by the gatekeeper with no fixer attempt."}
+{"ts":"2026-12-22T13:33:08.344Z","agent":"triager","level":"agent","msg":"#20096 failing test ready (tests/format/typescript/replay-20096, plain, fails on main)"}
+{"ts":"2026-12-22T13:33:08.450Z","agent":"fixer","level":"agent","msg":"#20096 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T13:36:29.904Z","agent":"fixer","level":"agent","msg":"#20096 attempt 1 done (tirion sess_533edcadf0abc284, $0.03475, 1 files changed)"}
+{"ts":"2026-12-22T13:38:55.697Z","agent":"gatekeeper","level":"agent","msg":"#20096 gates a+b passed, pushed replay/20096 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T13:40:28.217Z","agent":"gatekeeper","level":"agent","msg":"gatekeeper -> fixer #20096: sonar ERROR, sending 1 issues back (once)"}
+{"ts":"2026-12-22T13:40:28.219Z","agent":"gatekeeper","level":"agent","msg":"#20096 -> fixer: sonar ERROR, sending back for attempt 2"}
+{"ts":"2026-12-22T13:40:28.313Z","agent":"fixer","level":"agent","msg":"#20096 attempt 2 started (tirion, resume)"}
+{"ts":"2026-12-22T13:41:10.483Z","agent":"fixer","level":"agent","msg":"#20096 attempt 2 no-change (tirion sess_533edcadf0abc284, $0.004923, 0 files changed)"}
+{"ts":"2026-12-22T13:41:15.843Z","agent":"gatekeeper","level":"agent","msg":"#20096 GAVE UP gate c failed after 2 attempts (retry made no source change)"}
+{"ts":"2026-12-22T13:41:16.715Z","agent":"notes","level":"agent","msg":"#20096 Gate a passed and gate b passed 28098/28098, but gate c failed with SonarQube ERROR. After 2 attempts in sess_533edcadf0abc284 the outcome was gave-up because the retry made no source change."}
+{"ts":"2026-12-22T13:41:25.144Z","agent":"triager","level":"agent","msg":"#5635 failing test ready (tests/format/markdown/replay-5635, snapshot, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T13:41:25.200Z","level":"info","msg":"cooldown 45.284s before next attempt"}
+{"ts":"2026-12-22T13:42:10.649Z","agent":"fixer","level":"agent","msg":"#5635 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T13:42:48.429Z","level":"info","msg":"still working: issue #5635, fixer attempt 1, 10 min into the night"}
+{"ts":"2026-12-22T13:46:43.941Z","agent":"fixer","level":"agent","msg":"#5635 attempt 1 done (tirion sess_03667a5198e8bfac, $0.031064, 1 files changed)"}
+{"ts":"2026-12-22T13:47:13.553Z","agent":"gatekeeper","level":"agent","msg":"#5635 gates a+b passed, pushed replay/5635 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T13:48:16.160Z","agent":"gatekeeper","level":"agent","msg":"gatekeeper -> fixer #5635: sonar ERROR, sending 1 issues back (once)"}
+{"ts":"2026-12-22T13:48:16.160Z","agent":"gatekeeper","level":"agent","msg":"#5635 -> fixer: sonar ERROR, sending back for attempt 2"}
+{"ts":"2026-12-22T13:48:16.272Z","agent":"fixer","level":"agent","msg":"#5635 attempt 2 started (tirion, resume)"}
+{"ts":"2026-12-22T13:49:01.169Z","agent":"fixer","level":"agent","msg":"#5635 attempt 2 no-change (tirion sess_03667a5198e8bfac, $0.00456, 0 files changed)"}
+{"ts":"2026-12-22T13:49:05.999Z","agent":"gatekeeper","level":"agent","msg":"#5635 GAVE UP gate c failed after 2 attempts (retry made no source change)"}
+{"ts":"2026-12-22T13:49:07.168Z","agent":"notes","level":"agent","msg":"#5635 Issue 5635 passed gate a and gate b with 2619/2619 tests passing, but gate c (SonarQube) reported ERROR and the outcome was gave-up after 2 attempts, with retry made no source change."}
+{"ts":"2026-12-22T13:49:14.220Z","agent":"triager","level":"agent","msg":"#5736 failing test ready (tests/format/scss/replay-5736, snapshot, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T13:49:14.256Z","level":"info","msg":"cooldown 46.913s before next attempt"}
+{"ts":"2026-12-22T13:50:01.291Z","agent":"fixer","level":"agent","msg":"#5736 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T13:52:29.002Z","agent":"fixer","level":"agent","msg":"#5736 attempt 1 done (tirion sess_16cb192a674cf52f, $0.021744, 1 files changed)"}
+{"event":"heartbeat","ts":"2026-12-22T13:52:48.436Z","level":"info","msg":"still working: issue #5736, gatekeeper attempt 1, 20 min into the night"}
+{"ts":"2026-12-22T13:52:49.685Z","agent":"gatekeeper","level":"agent","msg":"#5736 gates a+b passed, pushed replay/5736 to the fork, waiting for SonarQube (up to 15 min)"}
+{"event":"resume","night":"2026-12-22","ts":"2026-12-22T13:53:27.778Z","level":"info","msg":"night resumed after restart (started 2026-12-22T13:32:34.905Z)"}
+{"ts":"2026-12-22T13:53:41.018Z","level":"info","msg":"notes: using DeepSeek deepseek-chat"}
+{"event":"resume","n":5736,"ts":"2026-12-22T13:53:41.050Z","level":"info","msg":"resuming #5736 from checkpoint (next: gatekeeper)"}
+{"ts":"2026-12-22T13:54:15.920Z","agent":"gatekeeper","level":"agent","msg":"#5736 PASS tests 1250/1250, sonar OK, PR Techkeyy/prettier#6"}
+{"ts":"2026-12-22T13:54:16.831Z","agent":"notes","level":"agent","msg":"#5736 Issue 5736 passed gate a and gate b (1250/1250 tests) and gate c (SonarQube) on PR Techkeyy/prettier#6, with Tirion sessions sess_16cb192a674cf52f. The one BLOCKER Sonar issue is javascript:S2187 in tests/format/scss/replay-5736/format.test.js, which is known to be Prettier's snapshot-test convention and not a real smell."}
+{"ts":"2026-12-22T13:54:25.652Z","agent":"triager","level":"agent","msg":"#7562 failing test ready (tests/format/js/replay-7562, snapshot, fails on main)"}
+{"ts":"2026-12-22T13:54:25.758Z","agent":"fixer","level":"agent","msg":"#7562 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T13:58:32.021Z","agent":"fixer","level":"agent","msg":"#7562 attempt 1 done (tirion sess_fc9ce93b932e830e, $0.036901, 3 files changed)"}
+{"ts":"2026-12-22T14:01:02.189Z","agent":"gatekeeper","level":"agent","msg":"#7562 gates a+b passed, pushed replay/7562 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T14:02:38.343Z","agent":"gatekeeper","level":"agent","msg":"#7562 PASS tests 28104/28104, sonar OK, PR Techkeyy/prettier#7"}
+{"ts":"2026-12-22T14:02:39.034Z","agent":"notes","level":"agent","msg":"#7562 For issue 7562, gate a passed, gate b passed 28104/28104, and gate c (SonarQube) was OK on PR Techkeyy/prettier#7. The only Sonar issue was a BLOCKER javascript:S2187 in tests/format/js/replay-7562/format.test.js, which is known as Prettier's snapshot-test convention and not a real smell."}
+{"ts":"2026-12-22T14:02:45.806Z","agent":"triager","level":"agent","msg":"#9573 failing test ready (tests/format/css/replay-9573, snapshot, fails on main)"}
+{"ts":"2026-12-22T14:02:45.936Z","agent":"fixer","level":"agent","msg":"#9573 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T14:03:41.041Z","level":"info","msg":"still working: issue #9573, fixer attempt 1, 31 min into the night"}
+{"ts":"2026-12-22T14:05:00.475Z","agent":"fixer","level":"agent","msg":"#9573 attempt 1 done (tirion sess_0fe98639c67db755, $0.025697, 1 files changed)"}
+{"ts":"2026-12-22T14:05:23.085Z","agent":"gatekeeper","level":"agent","msg":"#9573 gates a+b passed, pushed replay/9573 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T14:06:25.675Z","agent":"gatekeeper","level":"agent","msg":"gatekeeper -> fixer #9573: sonar ERROR, sending 5 issues back (once)"}
+{"ts":"2026-12-22T14:06:25.676Z","agent":"gatekeeper","level":"agent","msg":"#9573 -> fixer: sonar ERROR, sending back for attempt 2"}
+{"ts":"2026-12-22T14:06:25.777Z","agent":"fixer","level":"agent","msg":"#9573 attempt 2 started (tirion, resume)"}
+{"ts":"2026-12-22T14:07:41.941Z","agent":"fixer","level":"agent","msg":"#9573 attempt 2 no-change (tirion sess_0fe98639c67db755, $0.009823, 0 files changed)"}
+{"ts":"2026-12-22T14:07:47.452Z","agent":"gatekeeper","level":"agent","msg":"#9573 GAVE UP gate c failed after 2 attempts (retry made no source change)"}
+{"ts":"2026-12-22T14:07:48.090Z","agent":"notes","level":"agent","msg":"#9573 Issue 9573 gave up after gate c (SonarQube) failed following 2 attempts, with gate a and gate b (1309/1309) passing and PR none."}
+{"ts":"2026-12-22T14:07:54.440Z","agent":"triager","level":"agent","msg":"#10847 failing test ready (tests/format/handlebars/replay-10847, snapshot, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T14:07:54.512Z","level":"info","msg":"cooldown 47.429s before next attempt"}
+{"ts":"2026-12-22T14:08:42.032Z","agent":"fixer","level":"agent","msg":"#10847 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T14:13:12.647Z","agent":"fixer","level":"agent","msg":"#10847 attempt 1 done (tirion sess_591a5319c04f287d, $0.055538, 1 files changed)"}
+{"ts":"2026-12-22T14:13:31.854Z","agent":"gatekeeper","level":"agent","msg":"#10847 gates a+b passed, pushed replay/10847 to the fork, waiting for SonarQube (up to 15 min)"}
+{"event":"heartbeat","ts":"2026-12-22T14:13:41.057Z","level":"info","msg":"still working: issue #10847, gatekeeper attempt 1, 41 min into the night"}
+{"ts":"2026-12-22T14:14:36.799Z","agent":"gatekeeper","level":"agent","msg":"#10847 PASS tests 1273/1273, sonar OK, PR Techkeyy/prettier#9"}
+{"ts":"2026-12-22T14:14:37.481Z","agent":"notes","level":"agent","msg":"#10847 Issue 10847 passed gate a, gate b passed 1273/1273 tests, and gate c reported OK on PR Techkeyy/prettier#9. The only SonarQube issue was a [BLOCKER] javascript:S2187 on tests/format/handlebars/replay-10847/format.test.js, known to be Prettier's snapshot-test convention rather than a real smell."}
+{"ts":"2026-12-22T14:14:47.404Z","agent":"triager","level":"agent","msg":"#12553 failing test ready (tests/format/js/replay-12553, snapshot, fails on main)"}
+{"ts":"2026-12-22T14:14:47.530Z","agent":"fixer","level":"agent","msg":"#12553 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T14:18:59.779Z","agent":"fixer","level":"agent","msg":"#12553 attempt 1 done (tirion sess_b58a4b65eac13daf, $0.012438, 1 files changed)"}
+{"ts":"2026-12-22T14:21:20.679Z","agent":"gatekeeper","level":"agent","msg":"#12553 -> fixer: gate b failed, sending back for attempt 2"}
+{"ts":"2026-12-22T14:21:20.753Z","agent":"fixer","level":"agent","msg":"#12553 attempt 2 started (tirion, resume)"}
+{"ts":"2026-12-22T14:22:30.641Z","agent":"fixer","level":"agent","msg":"#12553 attempt 2 done (tirion sess_b58a4b65eac13daf, $0.005519, 1 files changed)"}
+{"event":"heartbeat","ts":"2026-12-22T14:23:41.068Z","level":"info","msg":"still working: issue #12553, gatekeeper attempt 2, 51 min into the night"}
+{"ts":"2026-12-22T14:24:59.470Z","agent":"gatekeeper","level":"agent","msg":"#12553 gates a+b passed, pushed replay/12553 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T14:26:02.182Z","agent":"gatekeeper","level":"agent","msg":"gatekeeper -> fixer #12553: sonar ERROR, sending 3 issues back (once)"}
+{"ts":"2026-12-22T14:26:02.182Z","agent":"gatekeeper","level":"agent","msg":"#12553 -> fixer: sonar ERROR, sending back for attempt 3"}
+{"ts":"2026-12-22T14:26:02.296Z","agent":"fixer","level":"agent","msg":"#12553 attempt 3 started (tirion, resume)"}
+{"ts":"2026-12-22T14:28:11.287Z","agent":"fixer","level":"agent","msg":"#12553 attempt 3 no-change (tirion sess_b58a4b65eac13daf, $0.018809, 0 files changed)"}
+{"ts":"2026-12-22T14:28:16.397Z","agent":"gatekeeper","level":"agent","msg":"#12553 GAVE UP gate c failed after 3 attempts (retry made no source change)"}
+{"ts":"2026-12-22T14:28:17.390Z","agent":"notes","level":"agent","msg":"#12553 Issue 12553 passed gate a and gate b (28104/28104 passed), but gate c (SonarQube) reported ERROR despite the known-convention BLOCKER javascript:S2187 and MAJOR javascript:S905 issues, and it ended as gave-up after 3 attempts to fix gate c with no source change."}
+{"ts":"2026-12-22T14:28:25.559Z","agent":"triager","level":"agent","msg":"#12992 failing test ready (tests/format/markdown/replay-12992, snapshot, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T14:28:25.621Z","level":"info","msg":"cooldown 45.668s before next attempt"}
+{"ts":"2026-12-22T14:29:11.407Z","agent":"fixer","level":"agent","msg":"#12992 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T14:33:41.106Z","level":"info","msg":"still working: issue #12992, fixer attempt 1, 61 min into the night"}
+{"ts":"2026-12-22T14:34:37.222Z","agent":"fixer","level":"agent","msg":"#12992 attempt 1 done (tirion sess_ffe22ffd935ce44b, $0.039122, 1 files changed)"}
+{"ts":"2026-12-22T14:35:07.955Z","agent":"gatekeeper","level":"agent","msg":"#12992 gates a+b passed, pushed replay/12992 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T14:36:13.541Z","agent":"gatekeeper","level":"agent","msg":"#12992 PASS tests 2619/2619, sonar OK, PR Techkeyy/prettier#11"}
+{"ts":"2026-12-22T14:36:14.194Z","agent":"notes","level":"agent","msg":"#12992 For issue 12992, gate a passed, gate b passed 2619/2619 tests, and gate c (SonarQube) was OK on PR Techkeyy/prettier#11 (Tirion sessions sess_ffe22ffd935ce44b). The BLOCKER Sonar issue javascript:S2187 in tests/format/markdown/replay-12992/format.test.js is known to reflect Prettier's snapshot-test convention rather than a real smell."}
+{"ts":"2026-12-22T14:36:23.409Z","agent":"triager","level":"agent","msg":"#15611 failing test ready (tests/format/typescript/replay-15611, plain, fails on main)"}
+{"ts":"2026-12-22T14:36:23.511Z","agent":"fixer","level":"agent","msg":"#15611 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T14:38:28.648Z","agent":"fixer","level":"agent","msg":"#15611 attempt 1 done (tirion sess_ecd3be5eeb2f9561, $0.014127, 1 files changed)"}
+{"ts":"2026-12-22T14:41:00.746Z","agent":"gatekeeper","level":"agent","msg":"#15611 gates a+b passed, pushed replay/15611 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T14:42:06.624Z","agent":"gatekeeper","level":"agent","msg":"#15611 PASS tests 28098/28098, sonar OK, PR Techkeyy/prettier#12"}
+{"ts":"2026-12-22T14:42:07.194Z","agent":"notes","level":"agent","msg":"#15611 Issue 15611 passed gate a and gate b (28098/28098), and gate c (SonarQube) is OK for PR Techkeyy/prettier#12 with no Sonar issues."}
+{"ts":"2026-12-22T14:42:17.241Z","agent":"triager","level":"agent","msg":"#15783 failing test ready (tests/format/js/replay-15783, snapshot, fails on main)"}
+{"ts":"2026-12-22T14:42:17.355Z","agent":"fixer","level":"agent","msg":"#15783 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T14:43:41.210Z","level":"info","msg":"still working: issue #15783, fixer attempt 1, 71 min into the night"}
+{"ts":"2026-12-22T14:53:07.128Z","agent":"fixer","level":"agent","msg":"#15783 attempt 1 done (tirion sess_d0952a18661fc7eb, $0.036988, 2 files changed)"}
+{"event":"heartbeat","ts":"2026-12-22T14:53:41.212Z","level":"info","msg":"still working: issue #15783, gatekeeper attempt 1, 81 min into the night"}
+{"ts":"2026-12-22T14:55:25.700Z","agent":"gatekeeper","level":"agent","msg":"#15783 gates a+b passed, pushed replay/15783 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T14:56:27.303Z","agent":"gatekeeper","level":"agent","msg":"gatekeeper -> fixer #15783: sonar ERROR, sending 2 issues back (once)"}
+{"ts":"2026-12-22T14:56:27.303Z","agent":"gatekeeper","level":"agent","msg":"#15783 -> fixer: sonar ERROR, sending back for attempt 2"}
+{"ts":"2026-12-22T14:56:27.401Z","agent":"fixer","level":"agent","msg":"#15783 attempt 2 started (tirion, resume)"}
+{"ts":"2026-12-22T14:57:37.557Z","agent":"fixer","level":"agent","msg":"#15783 attempt 2 no-change (tirion sess_d0952a18661fc7eb, $0.00784, 0 files changed)"}
+{"ts":"2026-12-22T14:57:42.865Z","agent":"gatekeeper","level":"agent","msg":"#15783 GAVE UP gate c failed after 2 attempts (retry made no source change)"}
+{"ts":"2026-12-22T14:57:43.629Z","agent":"notes","level":"agent","msg":"#15783 Issue 15783 passed gate a and gate b (28104/28104 passed), but gave up after gate c (SonarQube) failed following 2 attempts with no source change, with Tirion session sess_d0952a18661fc7eb."}
+{"ts":"2026-12-22T14:57:52.730Z","agent":"triager","level":"agent","msg":"#15846 failing test ready (tests/format/typescript/replay-15846, plain, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T14:57:52.793Z","level":"info","msg":"cooldown 44.764s before next attempt"}
+{"ts":"2026-12-22T14:58:37.668Z","agent":"fixer","level":"agent","msg":"#15846 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T15:02:11.445Z","agent":"fixer","level":"agent","msg":"#15846 attempt 1 done (tirion sess_dc97b05d0721ca52, $0.026927, 1 files changed)"}
+{"event":"heartbeat","ts":"2026-12-22T15:03:41.214Z","level":"info","msg":"still working: issue #15846, gatekeeper attempt 1, 91 min into the night"}
+{"ts":"2026-12-22T15:04:29.998Z","agent":"gatekeeper","level":"agent","msg":"#15846 gates a+b passed, pushed replay/15846 to the fork, waiting for SonarQube (up to 15 min)"}
+{"event":"heartbeat","ts":"2026-12-22T15:13:41.216Z","level":"info","msg":"still working: issue #15846, gatekeeper attempt 1, 101 min into the night"}
+{"ts":"2026-12-22T15:19:35.098Z","agent":"gatekeeper","level":"agent","msg":"#15846 GAVE UP sonar timeout"}
+{"ts":"2026-12-22T15:19:35.717Z","agent":"notes","level":"agent","msg":"#15846 Gate a passed, and gate b passed with 28098/28098 tests. Gate c (SonarQube) timed out, so the issue was given up, with no PR and no Sonar issues on the PR."}
+{"ts":"2026-12-22T15:19:43.881Z","agent":"triager","level":"agent","msg":"#15970 failing test ready (tests/format/markdown/replay-15970, snapshot, fails on main)"}
+{"ts":"2026-12-22T15:19:43.986Z","agent":"fixer","level":"agent","msg":"#15970 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T15:23:41.231Z","level":"info","msg":"still working: issue #15970, fixer attempt 1, 111 min into the night"}
+{"ts":"2026-12-22T15:24:38.684Z","agent":"fixer","level":"agent","msg":"#15970 attempt 1 done (tirion sess_6bd6f34ac5b57104, $0.046398, 1 files changed)"}
+{"ts":"2026-12-22T15:25:07.815Z","agent":"gatekeeper","level":"agent","msg":"#15970 gates a+b passed, pushed replay/15970 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T15:26:14.331Z","agent":"gatekeeper","level":"agent","msg":"#15970 PASS tests 2619/2619, sonar OK, PR Techkeyy/prettier#15"}
+{"ts":"2026-12-22T15:26:14.981Z","agent":"notes","level":"agent","msg":"#15970 Issue 15970 passed gate a and gate b (2619/2619 passed), and SonarQube gate c was OK for PR Techkeyy/prettier#15 (Tirion sessions sess_6bd6f34ac5b57104). The one BLOCKER Sonar issue, javascript:S2187 in tests/format/markdown/replay-15970/format.test.js, is noted as Prettier's snapshot-test convention and not a real smell."}
+{"ts":"2026-12-22T15:26:23.692Z","agent":"triager","level":"agent","msg":"#15998 failing test ready (tests/format/js/replay-15998, snapshot, fails on main)"}
+{"ts":"2026-12-22T15:26:23.799Z","agent":"fixer","level":"agent","msg":"#15998 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T15:33:41.336Z","level":"info","msg":"still working: issue #15998, fixer attempt 1, 121 min into the night"}
+{"ts":"2026-12-22T15:34:26.575Z","agent":"fixer","level":"agent","msg":"#15998 attempt 1 done (tirion sess_6ab80b8414a67c4d, $0.0293, 1 files changed)"}
+{"ts":"2026-12-22T15:36:44.993Z","agent":"gatekeeper","level":"agent","msg":"#15998 gates a+b passed, pushed replay/15998 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T15:38:20.772Z","agent":"gatekeeper","level":"agent","msg":"#15998 PASS tests 28104/28104, sonar OK, PR Techkeyy/prettier#16"}
+{"ts":"2026-12-22T15:38:21.412Z","agent":"notes","level":"agent","msg":"#15998 Issue 15998 passed gate a, gate b passed 28104/28104 tests, and gate c SonarQube was OK on PR Techkeyy/prettier#16. The BLOCKER javascript:S2187 finding in tests/format/js/replay-15998/format.test.js is known as Prettier's snapshot-test convention, not a real smell."}
+{"ts":"2026-12-22T15:38:30.176Z","agent":"triager","level":"agent","msg":"#16167 failing test ready (tests/format/js/replay-16167, snapshot, fails on main)"}
+{"ts":"2026-12-22T15:38:30.285Z","agent":"fixer","level":"agent","msg":"#16167 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T15:43:41.388Z","level":"info","msg":"still working: issue #16167, fixer attempt 1, 131 min into the night"}
+{"ts":"2026-12-22T15:47:53.924Z","agent":"fixer","level":"agent","msg":"#16167 attempt 1 done (tirion sess_ffdd1fc3bd1af518, $0.090676, 2 files changed)"}
+{"ts":"2026-12-22T15:50:09.877Z","agent":"gatekeeper","level":"agent","msg":"#16167 gates a+b passed, pushed replay/16167 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T15:51:14.338Z","agent":"gatekeeper","level":"agent","msg":"#16167 PASS tests 28098/28098, sonar OK, PR Techkeyy/prettier#17"}
+{"ts":"2026-12-22T15:51:14.881Z","agent":"notes","level":"agent","msg":"#16167 Issue 16167 passed gate a, gate b passed 28098/28098, and gate c was OK for PR Techkeyy/prettier#17; Sonar reported no issues on this PR, with Tirion sessions sess_ffdd1fc3bd1af518."}
+{"ts":"2026-12-22T15:51:22.053Z","agent":"triager","level":"agent","msg":"#16183 failing test ready (tests/format/yaml/replay-16183, snapshot, fails on main)"}
+{"ts":"2026-12-22T15:51:22.168Z","agent":"fixer","level":"agent","msg":"#16183 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T15:53:41.435Z","level":"info","msg":"still working: issue #16183, fixer attempt 1, 141 min into the night"}
+{"ts":"2026-12-22T15:54:25.933Z","agent":"fixer","level":"agent","msg":"#16183 attempt 1 done (tirion sess_d8c3e30e4b8ed440, $0.032904, 2 files changed)"}
+{"ts":"2026-12-22T15:54:47.791Z","agent":"gatekeeper","level":"agent","msg":"#16183 gates a+b passed, pushed replay/16183 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T15:56:53.442Z","agent":"gatekeeper","level":"agent","msg":"#16183 PASS tests 2773/2773, sonar OK, PR Techkeyy/prettier#18"}
+{"ts":"2026-12-22T15:56:53.911Z","agent":"notes","level":"agent","msg":"#16183 Issue 16183 passed gate a, and gate b passed with 2773/2773 tests. Gate c (SonarQube) was OK on PR Techkeyy/prettier#18."}
+{"ts":"2026-12-22T15:57:02.937Z","agent":"triager","level":"agent","msg":"#16330 failing test ready (tests/format/typescript/replay-16330, snapshot, fails on main)"}
+{"ts":"2026-12-22T15:57:03.066Z","agent":"fixer","level":"agent","msg":"#16330 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T16:02:33.602Z","agent":"fixer","level":"agent","msg":"#16330 attempt 1 failed (tirion sess_3ba970feea946b7e, $0.035793, 2 files changed)"}
+{"ts":"2026-12-22T16:02:35.694Z","agent":"gatekeeper","level":"agent","msg":"#16330 -> fixer: gate a failed, sending back for attempt 2"}
+{"event":"cooldown","ts":"2026-12-22T16:02:35.698Z","level":"info","msg":"cooldown 57.906s before next attempt"}
+{"ts":"2026-12-22T16:03:33.670Z","agent":"fixer","level":"agent","msg":"#16330 attempt 2 started (tirion, resume)"}
+{"event":"heartbeat","ts":"2026-12-22T16:03:41.436Z","level":"info","msg":"still working: issue #16330, gatekeeper attempt 2, 151 min into the night"}
+{"ts":"2026-12-22T16:04:20.362Z","agent":"fixer","level":"agent","msg":"#16330 attempt 2 no-change (tirion sess_3ba970feea946b7e, $0.005318, 0 files changed)"}
+{"ts":"2026-12-22T16:04:21.457Z","agent":"gatekeeper","level":"agent","msg":"#16330 GAVE UP gate a failed after 2 attempts (retry made no source change)"}
+{"ts":"2026-12-22T16:04:22.028Z","agent":"notes","level":"agent","msg":"#16330 Issue 16330 failed gate a after 2 attempts, with the retry making no source change, and gate c was not reached; the outcome was gave-up."}
+{"ts":"2026-12-22T16:04:31.250Z","agent":"triager","level":"agent","msg":"#16437 failing test ready (tests/format/typescript/replay-16437, plain, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T16:04:31.306Z","level":"info","msg":"cooldown 49.056s before next attempt"}
+{"ts":"2026-12-22T16:05:20.522Z","agent":"fixer","level":"agent","msg":"#16437 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T16:11:21.383Z","agent":"fixer","level":"agent","msg":"#16437 attempt 1 done (tirion sess_6b9aacbe6887eeae, $0.03776, 1 files changed)"}
+{"ts":"2026-12-22T16:13:37.533Z","agent":"gatekeeper","level":"agent","msg":"#16437 -> fixer: gate b failed, sending back for attempt 2"}
+{"ts":"2026-12-22T16:13:37.654Z","agent":"fixer","level":"agent","msg":"#16437 attempt 2 started (tirion, resume)"}
+{"event":"heartbeat","ts":"2026-12-22T16:13:41.439Z","level":"info","msg":"still working: issue #16437, gatekeeper attempt 2, 161 min into the night"}
+{"ts":"2026-12-22T16:14:42.951Z","agent":"fixer","level":"agent","msg":"#16437 attempt 2 no-change (tirion sess_6b9aacbe6887eeae, $0.003317, 0 files changed)"}
+{"ts":"2026-12-22T16:14:44.000Z","agent":"gatekeeper","level":"agent","msg":"#16437 GAVE UP gate b failed after 2 attempts (retry made no source change): tests/format/js/comments/flow-types, tests/format/jsx/text-wrap, tests/format/jsx/escape"}
+{"ts":"2026-12-22T16:14:44.726Z","agent":"notes","level":"agent","msg":"#16437 Issue 16437 failed gate b after 2 attempts, with tests/format/js/comments/flow-types, tests/format/jsx/text-wrap, and tests/format/jsx/escape failing, so the outcome was gave-up."}
+{"ts":"2026-12-22T16:14:54.126Z","agent":"triager","level":"agent","msg":"#17597 failing test ready (tests/format/js/replay-17597, plain, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T16:14:54.173Z","level":"info","msg":"cooldown 48.78s before next attempt"}
+{"ts":"2026-12-22T16:15:43.112Z","agent":"fixer","level":"agent","msg":"#17597 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T16:19:08.284Z","agent":"fixer","level":"agent","msg":"#17597 attempt 1 done (tirion sess_17ab3b9c86c70fbd, $0.007569, 2 files changed)"}
+{"ts":"2026-12-22T16:21:23.782Z","agent":"gatekeeper","level":"agent","msg":"#17597 gates a+b passed, pushed replay/17597 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T16:22:59.134Z","agent":"gatekeeper","level":"agent","msg":"#17597 PASS tests 28098/28098, sonar OK, PR Techkeyy/prettier#19"}
+{"ts":"2026-12-22T16:22:59.751Z","agent":"notes","level":"agent","msg":"#17597 Issue 17597 passed gate a, gate b passed 28098/28098, and gate c was OK for PR Techkeyy/prettier#19; Tirion session sess_17ab3b9c86c70fbd reported no Sonar issues."}
+{"ts":"2026-12-22T16:23:09.049Z","agent":"triager","level":"agent","msg":"#17907 failing test ready (tests/format/vue/replay-17907, snapshot, fails on main)"}
+{"ts":"2026-12-22T16:23:09.174Z","agent":"fixer","level":"agent","msg":"#17907 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T16:23:41.441Z","level":"info","msg":"still working: issue #17907, fixer attempt 1, 171 min into the night"}
+{"ts":"2026-12-22T16:24:49.681Z","agent":"fixer","level":"agent","msg":"#17907 attempt 1 done (tirion sess_2e78a4de369ae928, $0.017407, 2 files changed)"}
+{"ts":"2026-12-22T16:25:12.771Z","agent":"gatekeeper","level":"agent","msg":"#17907 gates a+b passed, pushed replay/17907 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T16:26:17.705Z","agent":"gatekeeper","level":"agent","msg":"#17907 PASS tests 1310/1310, sonar OK, PR Techkeyy/prettier#20"}
+{"ts":"2026-12-22T16:26:18.352Z","agent":"notes","level":"agent","msg":"#17907 Gate a passed and gate b passed 1310/1310, while gate c (SonarQube) was OK on PR Techkeyy/prettier#20 for Tirion session sess_2e78a4de369ae928. The only Sonar issue was [BLOCKER] javascript:S2187 in tests/format/vue/replay-17907/format.test.js, which is known as Prettier's snapshot-test convention and not a real smell."}
+{"ts":"2026-12-22T16:26:26.124Z","agent":"triager","level":"agent","msg":"#18704 failing test ready (tests/format/markdown/replay-18704, snapshot, fails on main)"}
+{"ts":"2026-12-22T16:26:26.242Z","agent":"fixer","level":"agent","msg":"#18704 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T16:28:55.684Z","agent":"fixer","level":"agent","msg":"#18704 attempt 1 done (tirion sess_2c5c93c6e22a1335, $0.020468, 1 files changed)"}
+{"ts":"2026-12-22T16:29:24.711Z","agent":"gatekeeper","level":"agent","msg":"#18704 gates a+b passed, pushed replay/18704 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T16:30:30.335Z","agent":"gatekeeper","level":"agent","msg":"#18704 PASS tests 2619/2619, sonar OK, PR Techkeyy/prettier#21"}
+{"ts":"2026-12-22T16:30:31.241Z","agent":"notes","level":"agent","msg":"#18704 Issue 18704 passed gate a, gate b (2619/2619 tests), and gate c (SonarQube OK) in PR Techkeyy/prettier#21, with Tirion sessions sess_2c5c93c6e22a1335. The only Sonar issue is a known BLOCKER javascript:S2187 on tests/format/markdown/replay-18704/format.test.js, which is Prettier's snapshot-test convention rather than a real smell."}
+{"ts":"2026-12-22T16:30:40.972Z","agent":"triager","level":"agent","msg":"#18838 failing test ready (tests/format/typescript/replay-18838, snapshot, fails on main)"}
+{"ts":"2026-12-22T16:30:41.081Z","agent":"fixer","level":"agent","msg":"#18838 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T16:33:41.470Z","level":"info","msg":"still working: issue #18838, fixer attempt 1, 181 min into the night"}
+{"ts":"2026-12-22T16:36:40.828Z","agent":"fixer","level":"agent","msg":"#18838 attempt 1 done (tirion sess_f7170ac059c2ee22, $0.047415, 4 files changed)"}
+{"ts":"2026-12-22T16:38:56.553Z","agent":"gatekeeper","level":"agent","msg":"#18838 gates a+b passed, pushed replay/18838 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T16:40:01.548Z","agent":"gatekeeper","level":"agent","msg":"#18838 PASS tests 28101/28101, sonar OK, PR Techkeyy/prettier#22"}
+{"ts":"2026-12-22T16:40:02.286Z","agent":"notes","level":"agent","msg":"#18838 Issue 18838 passed gate a and gate b (28101/28101 passed), and SonarQube gate c was OK for PR Techkeyy/prettier#22 (Tirion sessions sess_f7170ac059c2ee22). The only Sonar issue was a known Prettier snapshot-test convention, not a real smell."}
+{"ts":"2026-12-22T16:40:10.699Z","agent":"triager","level":"agent","msg":"#18842 failing test ready (tests/format/typescript/replay-18842, snapshot, fails on main)"}
+{"ts":"2026-12-22T16:40:10.801Z","agent":"fixer","level":"agent","msg":"#18842 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T16:43:07.683Z","agent":"fixer","level":"agent","msg":"#18842 attempt 1 done (tirion sess_d5d70f678115b4fa, $0.017169, 1 files changed)"}
+{"event":"heartbeat","ts":"2026-12-22T16:43:41.470Z","level":"info","msg":"still working: issue #18842, gatekeeper attempt 1, 191 min into the night"}
+{"ts":"2026-12-22T16:45:21.811Z","agent":"gatekeeper","level":"agent","msg":"#18842 -> fixer: gate b failed, sending back for attempt 2"}
+{"ts":"2026-12-22T16:45:21.896Z","agent":"fixer","level":"agent","msg":"#18842 attempt 2 started (tirion, resume)"}
+{"ts":"2026-12-22T16:48:53.494Z","agent":"fixer","level":"agent","msg":"#18842 attempt 2 no-change (tirion sess_d5d70f678115b4fa, $0.015522, 0 files changed)"}
+{"ts":"2026-12-22T16:48:54.642Z","agent":"gatekeeper","level":"agent","msg":"#18842 GAVE UP gate b failed after 2 attempts (retry made no source change): tests/format/js/comments"}
+{"ts":"2026-12-22T16:48:55.597Z","agent":"notes","level":"agent","msg":"#18842 Issue 18842 passed gate a, while gate b had 28096/28098 tests passing and gate c was not-reached. The outcome was gave-up after gate b failed following 2 attempts with no source change in tests/format/js/comments."}
+{"ts":"2026-12-22T16:49:04.372Z","agent":"triager","level":"agent","msg":"#18965 failing test ready (tests/format/js/replay-18965, snapshot, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T16:49:04.426Z","level":"info","msg":"cooldown 49.07s before next attempt"}
+{"ts":"2026-12-22T16:49:53.630Z","agent":"fixer","level":"agent","msg":"#18965 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T16:52:19.588Z","agent":"fixer","level":"agent","msg":"#18965 attempt 1 done (tirion sess_c7215796302b67fb, $0.018455, 2 files changed)"}
+{"event":"heartbeat","ts":"2026-12-22T16:53:41.470Z","level":"info","msg":"still working: issue #18965, gatekeeper attempt 1, 201 min into the night"}
+{"ts":"2026-12-22T16:54:33.684Z","agent":"gatekeeper","level":"agent","msg":"#18965 gates a+b passed, pushed replay/18965 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T16:55:35.938Z","agent":"gatekeeper","level":"agent","msg":"gatekeeper -> fixer #18965: sonar ERROR, sending 4 issues back (once)"}
+{"ts":"2026-12-22T16:55:35.938Z","agent":"gatekeeper","level":"agent","msg":"#18965 -> fixer: sonar ERROR, sending back for attempt 2"}
+{"ts":"2026-12-22T16:55:36.045Z","agent":"fixer","level":"agent","msg":"#18965 attempt 2 started (tirion, resume)"}
+{"ts":"2026-12-22T16:56:44.780Z","agent":"fixer","level":"agent","msg":"#18965 attempt 2 no-change (tirion sess_c7215796302b67fb, $0.007765, 0 files changed)"}
+{"ts":"2026-12-22T16:56:50.044Z","agent":"gatekeeper","level":"agent","msg":"#18965 GAVE UP gate c failed after 2 attempts (retry made no source change)"}
+{"ts":"2026-12-22T16:56:50.633Z","agent":"notes","level":"agent","msg":"#18965 Issue 18965 passed gate a and gate b with 28104/28104 tests, but gate c reported ERROR, so the outcome was gave-up after 2 attempts (retry made no source change)."}
+{"ts":"2026-12-22T16:56:58.725Z","agent":"triager","level":"agent","msg":"#19530 failing test ready (tests/format/markdown/replay-19530, snapshot, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T16:56:58.764Z","level":"info","msg":"cooldown 46.016s before next attempt"}
+{"ts":"2026-12-22T16:57:44.941Z","agent":"fixer","level":"agent","msg":"#19530 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T17:01:45.385Z","agent":"fixer","level":"agent","msg":"#19530 attempt 1 done (tirion sess_768a9b0ea30080cc, $0.033902, 3 files changed)"}
+{"ts":"2026-12-22T17:02:13.513Z","agent":"gatekeeper","level":"agent","msg":"#19530 gates a+b passed, pushed replay/19530 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T17:03:18.086Z","agent":"gatekeeper","level":"agent","msg":"#19530 PASS tests 2619/2619, sonar OK, PR Techkeyy/prettier#24"}
+{"ts":"2026-12-22T17:03:18.841Z","agent":"notes","level":"agent","msg":"#19530 Issue 19530 passed gate a (reporter's expected output), gate b (2619/2619 existing tests passed), and gate c (SonarQube OK) on PR Techkeyy/prettier#24. The SonarQube BLOCKER javascript:S2187 on tests/format/markdown/replay-19530/format.test.js is known as Prettier's snapshot-test convention, not a real smell."}
+{"ts":"2026-12-22T17:03:27.415Z","agent":"triager","level":"agent","msg":"#19533 failing test ready (tests/format/js/replay-19533, plain, fails on main)"}
+{"ts":"2026-12-22T17:03:27.512Z","agent":"fixer","level":"agent","msg":"#19533 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T17:03:41.482Z","level":"info","msg":"still working: issue #19533, fixer attempt 1, 211 min into the night"}
+{"ts":"2026-12-22T17:09:26.314Z","agent":"fixer","level":"agent","msg":"#19533 attempt 1 done (tirion sess_c277cee8f3c12d94, $0.0295, 3 files changed)"}
+{"ts":"2026-12-22T17:11:42.128Z","agent":"gatekeeper","level":"agent","msg":"#19533 gates a+b passed, pushed replay/19533 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T17:12:46.198Z","agent":"gatekeeper","level":"agent","msg":"gatekeeper -> fixer #19533: sonar ERROR, sending 1 issues back (once)"}
+{"ts":"2026-12-22T17:12:46.198Z","agent":"gatekeeper","level":"agent","msg":"#19533 -> fixer: sonar ERROR, sending back for attempt 2"}
+{"ts":"2026-12-22T17:12:46.286Z","agent":"fixer","level":"agent","msg":"#19533 attempt 2 started (tirion, resume)"}
+{"event":"heartbeat","ts":"2026-12-22T17:13:41.493Z","level":"info","msg":"still working: issue #19533, gatekeeper attempt 2, 221 min into the night"}
+{"ts":"2026-12-22T17:13:43.797Z","agent":"fixer","level":"agent","msg":"#19533 attempt 2 no-change (tirion sess_c277cee8f3c12d94, $0.006421, 0 files changed)"}
+{"ts":"2026-12-22T17:13:48.606Z","agent":"gatekeeper","level":"agent","msg":"#19533 GAVE UP gate c failed after 2 attempts (retry made no source change)"}
+{"ts":"2026-12-22T17:13:49.211Z","agent":"notes","level":"agent","msg":"#19533 Issue 19533 passed gate a and gate b (28098/28098), but gate c (SonarQube) returned ERROR on javascript:S6638 in tests/format/js/replay-19533/input.js, so the outcome was gave-up after 2 attempts with no source change."}
+{"ts":"2026-12-22T17:13:57.819Z","agent":"triager","level":"agent","msg":"#19582 failing test ready (tests/format/js/replay-19582, snapshot, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T17:13:57.859Z","level":"info","msg":"cooldown 45.94s before next attempt"}
+{"ts":"2026-12-22T17:14:43.956Z","agent":"fixer","level":"agent","msg":"#19582 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T17:18:32.045Z","agent":"fixer","level":"agent","msg":"#19582 attempt 1 done (tirion sess_0d7fcde7b2bc3a31, $0.025595, 3 files changed)"}
+{"ts":"2026-12-22T17:20:46.920Z","agent":"gatekeeper","level":"agent","msg":"#19582 -> fixer: gate b failed, sending back for attempt 2"}
+{"ts":"2026-12-22T17:20:47.019Z","agent":"fixer","level":"agent","msg":"#19582 attempt 2 started (tirion, resume)"}
+{"ts":"2026-12-22T17:21:39.449Z","agent":"fixer","level":"agent","msg":"#19582 attempt 2 no-change (tirion sess_0d7fcde7b2bc3a31, $0.003327, 0 files changed)"}
+{"ts":"2026-12-22T17:21:40.504Z","agent":"gatekeeper","level":"agent","msg":"#19582 GAVE UP gate b failed after 2 attempts (retry made no source change): tests/format/flow/flow-repo/match"}
+{"ts":"2026-12-22T17:21:41.228Z","agent":"notes","level":"agent","msg":"#19582 Issue 19582 was given up after gate a passed and gate b had 28103/28104 tests pass, with gate b failing after 2 attempts at tests/format/flow/flow-repo/match. Gate c was not-reached, there was no PR, and no Sonar issues were reported."}
+{"ts":"2026-12-22T17:21:49.431Z","agent":"triager","level":"agent","msg":"#20046 failing test ready (tests/format/markdown/replay-20046, snapshot, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T17:21:49.492Z","level":"info","msg":"cooldown 49.957s before next attempt"}
+{"ts":"2026-12-22T17:22:39.595Z","agent":"fixer","level":"agent","msg":"#20046 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T17:23:41.514Z","level":"info","msg":"still working: issue #20046, fixer attempt 1, 231 min into the night"}
+{"ts":"2026-12-22T17:25:44.521Z","agent":"fixer","level":"agent","msg":"#20046 attempt 1 done (tirion sess_7f8722b682d43f9a, $0.016571, 2 files changed)"}
+{"ts":"2026-12-22T17:26:12.942Z","agent":"gatekeeper","level":"agent","msg":"#20046 gates a+b passed, pushed replay/20046 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T17:27:15.765Z","agent":"gatekeeper","level":"agent","msg":"gatekeeper -> fixer #20046: sonar ERROR, sending 2 issues back (once)"}
+{"ts":"2026-12-22T17:27:15.766Z","agent":"gatekeeper","level":"agent","msg":"#20046 -> fixer: sonar ERROR, sending back for attempt 2"}
+{"ts":"2026-12-22T17:27:15.874Z","agent":"fixer","level":"agent","msg":"#20046 attempt 2 started (tirion, resume)"}
+{"ts":"2026-12-22T17:30:55.497Z","agent":"fixer","level":"agent","msg":"#20046 attempt 2 done (tirion sess_7f8722b682d43f9a, $0.031994, 1 files changed)"}
+{"ts":"2026-12-22T17:31:20.451Z","agent":"gatekeeper","level":"agent","msg":"#20046 gates a+b passed, pushed replay/20046 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T17:32:25.442Z","agent":"gatekeeper","level":"agent","msg":"#20046 PASS tests 2620/2620, sonar OK, PR Techkeyy/prettier#26"}
+{"ts":"2026-12-22T17:32:26.160Z","agent":"notes","level":"agent","msg":"#20046 Issue 20046 passed gate a, with gate b at 2620/2620 passed and gate c OK on PR Techkeyy/prettier#26. There were no Sonar issues on this PR for Tirion sessions sess_7f8722b682d43f9a."}
+{"ts":"2026-12-22T17:32:35.300Z","agent":"triager","level":"agent","msg":"#20164 unclear (generated test passes on main)"}
+{"ts":"2026-12-22T17:32:35.394Z","agent":"fixer","level":"agent","msg":"#20164 skipped (triager unclear)"}
+{"ts":"2026-12-22T17:32:35.491Z","agent":"gatekeeper","level":"agent","msg":"#20164 skipped (no fixer attempt)"}
+{"ts":"2026-12-22T17:32:35.829Z","agent":"notes","level":"agent","msg":"#20164 Issue 20164 was skipped by the gatekeeper, with no fixer attempt."}
+{"ts":"2026-12-22T17:32:42.326Z","agent":"triager","level":"agent","msg":"#20560 failing test ready (tests/format/css/replay-20560, snapshot, fails on main)"}
+{"ts":"2026-12-22T17:32:42.447Z","agent":"fixer","level":"agent","msg":"#20560 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T17:33:41.521Z","level":"info","msg":"still working: issue #20560, fixer attempt 1, 241 min into the night"}
+{"ts":"2026-12-22T17:34:33.364Z","agent":"fixer","level":"agent","msg":"#20560 attempt 1 done (tirion sess_48532d6efefd6b0d, $0.015019, 1 files changed)"}
+{"ts":"2026-12-22T17:34:53.342Z","agent":"gatekeeper","level":"agent","msg":"#20560 gates a+b passed, pushed replay/20560 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T17:35:58.156Z","agent":"gatekeeper","level":"agent","msg":"#20560 PASS tests 1309/1309, sonar OK, PR Techkeyy/prettier#27"}
+{"ts":"2026-12-22T17:35:58.809Z","agent":"notes","level":"agent","msg":"#20560 Gate a passed, gate b passed 1309/1309, and gate c (SonarQube) was OK for PR Techkeyy/prettier#27. The only Sonar issue, javascript:S2187 in tests/format/css/replay-20560/format.test.js, is known as Prettier's snapshot-test convention and not a real smell."}
+{"ts":"2026-12-22T17:36:06.895Z","agent":"triager","level":"agent","msg":"#20590 failing test ready (tests/format/markdown/replay-20590, snapshot, fails on main)"}
+{"ts":"2026-12-22T17:36:07.017Z","agent":"fixer","level":"agent","msg":"#20590 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T17:38:43.554Z","agent":"fixer","level":"agent","msg":"#20590 attempt 1 done (tirion sess_2c7d7dcd761952b3, $0.016813, 1 files changed)"}
+{"ts":"2026-12-22T17:39:13.681Z","agent":"gatekeeper","level":"agent","msg":"#20590 gates a+b passed, pushed replay/20590 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T17:40:15.789Z","agent":"gatekeeper","level":"agent","msg":"gatekeeper -> fixer #20590: sonar ERROR, sending 2 issues back (once)"}
+{"ts":"2026-12-22T17:40:15.789Z","agent":"gatekeeper","level":"agent","msg":"#20590 -> fixer: sonar ERROR, sending back for attempt 2"}
+{"ts":"2026-12-22T17:40:15.882Z","agent":"fixer","level":"agent","msg":"#20590 attempt 2 started (tirion, resume)"}
+{"ts":"2026-12-22T17:41:44.077Z","agent":"fixer","level":"agent","msg":"#20590 attempt 2 done (tirion sess_2c7d7dcd761952b3, $0.007838, 1 files changed)"}
+{"ts":"2026-12-22T17:42:08.704Z","agent":"gatekeeper","level":"agent","msg":"#20590 gates a+b passed, pushed replay/20590 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T17:43:13.858Z","agent":"gatekeeper","level":"agent","msg":"#20590 PASS tests 2620/2620, sonar OK, PR Techkeyy/prettier#28"}
+{"ts":"2026-12-22T17:43:14.436Z","agent":"notes","level":"agent","msg":"#20590 Issue 20590 passed gate a, gate b (2620/2620 passed), and gate c (SonarQube OK) for PR Techkeyy/prettier#28, with sessions sess_2c7d7dcd761952b3 and sess_2c7d7dcd761952b3. Sonar issues on this PR: none."}
+{"ts":"2026-12-22T17:43:21.832Z","agent":"triager","level":"agent","msg":"#20591 failing test ready (tests/format/markdown/replay-20591, snapshot, fails on main)"}
+{"ts":"2026-12-22T17:43:21.946Z","agent":"fixer","level":"agent","msg":"#20591 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T17:43:41.522Z","level":"info","msg":"still working: issue #20591, fixer attempt 1, 251 min into the night"}
+{"ts":"2026-12-22T17:45:53.836Z","agent":"fixer","level":"agent","msg":"#20591 attempt 1 done (tirion sess_5e5ecef8dccad4b1, $0.013494, 1 files changed)"}
+{"ts":"2026-12-22T17:46:20.546Z","agent":"gatekeeper","level":"agent","msg":"#20591 gates a+b passed, pushed replay/20591 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T17:47:52.291Z","agent":"gatekeeper","level":"agent","msg":"gatekeeper -> fixer #20591: sonar ERROR, sending 1 issues back (once)"}
+{"ts":"2026-12-22T17:47:52.291Z","agent":"gatekeeper","level":"agent","msg":"#20591 -> fixer: sonar ERROR, sending back for attempt 2"}
+{"ts":"2026-12-22T17:47:52.384Z","agent":"fixer","level":"agent","msg":"#20591 attempt 2 started (tirion, resume)"}
+{"ts":"2026-12-22T17:48:42.598Z","agent":"fixer","level":"agent","msg":"#20591 attempt 2 no-change (tirion sess_5e5ecef8dccad4b1, $0.006068, 0 files changed)"}
+{"ts":"2026-12-22T17:48:47.547Z","agent":"gatekeeper","level":"agent","msg":"#20591 GAVE UP gate c failed after 2 attempts (retry made no source change)"}
+{"ts":"2026-12-22T17:48:48.655Z","agent":"notes","level":"agent","msg":"#20591 Issue 20591 passed gate a and gate b (2619/2619 passed), but gate c failed after 2 attempts because of SonarQube ERROR; the reported blocker was a known Prettier snapshot-test convention, not a real smell. The outcome was gave-up, with PR none and Tirion sessions sess_5e5ecef8dccad4b1, sess_5e5ecef8dccad4b1."}
+{"ts":"2026-12-22T17:48:56.531Z","agent":"triager","level":"agent","msg":"#20608 failing test ready (tests/format/markdown/replay-20608, snapshot, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T17:48:56.585Z","level":"info","msg":"cooldown 46.014s before next attempt"}
+{"ts":"2026-12-22T17:49:42.750Z","agent":"fixer","level":"agent","msg":"#20608 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T17:53:23.796Z","agent":"fixer","level":"agent","msg":"#20608 attempt 1 done (tirion sess_13fdb6c8d415f508, $0.030927, 2 files changed)"}
+{"event":"heartbeat","ts":"2026-12-22T17:53:41.524Z","level":"info","msg":"still working: issue #20608, gatekeeper attempt 1, 261 min into the night"}
+{"ts":"2026-12-22T17:53:51.444Z","agent":"gatekeeper","level":"agent","msg":"#20608 gates a+b passed, pushed replay/20608 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T17:54:56.738Z","agent":"gatekeeper","level":"agent","msg":"#20608 PASS tests 2619/2619, sonar OK, PR Techkeyy/prettier#30"}
+{"ts":"2026-12-22T17:54:57.394Z","agent":"notes","level":"agent","msg":"#20608 All gates passed for issue 20608: gate a passed, gate b had 2619/2619 tests passed, and gate c SonarQube was OK on PR Techkeyy/prettier#30. The one BLOCKER Sonar issue (javascript:S2187 in tests/format/markdown/replay-20608/format.test.js) was already known as Prettier's snapshot-test convention and not a real smell, across Tirion sessions sess_13fdb6c8d415f508."}
+{"ts":"2026-12-22T17:55:07.423Z","agent":"triager","level":"agent","msg":"#6392 failing test ready (tests/format/js/replay-6392, plain, fails on main)"}
+{"ts":"2026-12-22T17:55:07.531Z","agent":"fixer","level":"agent","msg":"#6392 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T17:59:08.520Z","agent":"fixer","level":"agent","msg":"#6392 attempt 1 done (tirion sess_3e21e7397d966f79, $0.024942, 1 files changed)"}
+{"ts":"2026-12-22T18:01:26.042Z","agent":"gatekeeper","level":"agent","msg":"#6392 gates a+b passed, pushed replay/6392 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T18:02:31.500Z","agent":"gatekeeper","level":"agent","msg":"#6392 PASS tests 28098/28098, sonar OK, PR Techkeyy/prettier#31"}
+{"ts":"2026-12-22T18:02:31.996Z","agent":"notes","level":"agent","msg":"#6392 Issue 6392 passed gate a, with gate b at 28098/28098 passed and gate c (SonarQube) OK on PR Techkeyy/prettier#31. There were no Sonar issues on the PR, and Tirion sessions sess_3e21e7397d966f79."}
+{"ts":"2026-12-22T18:02:38.437Z","agent":"triager","level":"agent","msg":"#8338 failing test ready (tests/format/html/replay-8338, snapshot, fails on main)"}
+{"ts":"2026-12-22T18:02:38.548Z","agent":"fixer","level":"agent","msg":"#8338 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T18:03:41.537Z","level":"info","msg":"still working: issue #8338, fixer attempt 1, 271 min into the night"}
+{"ts":"2026-12-22T18:07:55.688Z","agent":"fixer","level":"agent","msg":"#8338 attempt 1 done (tirion sess_22d97ff11f89cb0e, $0.053063, 1 files changed)"}
+{"ts":"2026-12-22T18:08:16.439Z","agent":"gatekeeper","level":"agent","msg":"#8338 gates a+b passed, pushed replay/8338 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T18:09:52.094Z","agent":"gatekeeper","level":"agent","msg":"#8338 PASS tests 1401/1401, sonar OK, PR Techkeyy/prettier#32"}
+{"ts":"2026-12-22T18:09:53.295Z","agent":"notes","level":"agent","msg":"#8338 All gates passed for issue 8338: gate a, gate b (1401/1401), and gate c. The SonarQube BLOCKER on tests/format/html/replay-8338/format.test.js is a known Prettier snapshot-test convention issue, not a real smell, on PR Techkeyy/prettier#32 (Tirion session sess_22d97ff11f89cb0e)."}
+{"ts":"2026-12-22T18:10:02.771Z","agent":"triager","level":"agent","msg":"#8879 failing test ready (tests/format/js/replay-8879, snapshot, fails on main)"}
+{"ts":"2026-12-22T18:10:02.969Z","agent":"fixer","level":"agent","msg":"#8879 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T18:13:41.617Z","level":"info","msg":"still working: issue #8879, fixer attempt 1, 281 min into the night"}
+{"ts":"2026-12-22T18:17:53.432Z","agent":"fixer","level":"agent","msg":"#8879 attempt 1 done (tirion sess_78a17ed53be120bf, $0.052747, 1 files changed)"}
+{"ts":"2026-12-22T18:20:08.921Z","agent":"gatekeeper","level":"agent","msg":"#8879 gates a+b passed, pushed replay/8879 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T18:21:43.855Z","agent":"gatekeeper","level":"agent","msg":"#8879 PASS tests 28104/28104, sonar OK, PR Techkeyy/prettier#33"}
+{"ts":"2026-12-22T18:21:44.476Z","agent":"notes","level":"agent","msg":"#8879 Gate a passed, gate b passed 28104/28104 tests, and gate c (SonarQube) was OK on PR Techkeyy/prettier#33; the sole Sonar issue, javascript:S2187 in tests/format/js/replay-8879/format.test.js, is known to be Prettier's snapshot-test convention rather than a real smell. Tirion sessions: sess_78a17ed53be120bf."}
+{"ts":"2026-12-22T18:21:51.250Z","agent":"triager","level":"agent","msg":"#9955 failing test ready (tests/format/graphql/replay-9955, snapshot, fails on main)"}
+{"ts":"2026-12-22T18:21:51.374Z","agent":"fixer","level":"agent","msg":"#9955 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T18:23:41.680Z","level":"info","msg":"still working: issue #9955, fixer attempt 1, 291 min into the night"}
+{"ts":"2026-12-22T18:24:43.040Z","agent":"fixer","level":"agent","msg":"#9955 attempt 1 done (tirion sess_1df026019c075534, $0.029021, 3 files changed)"}
+{"ts":"2026-12-22T18:25:00.408Z","agent":"gatekeeper","level":"agent","msg":"#9955 gates a+b passed, pushed replay/9955 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T18:26:05.053Z","agent":"gatekeeper","level":"agent","msg":"#9955 PASS tests 1230/1230, sonar OK, PR Techkeyy/prettier#34"}
+{"ts":"2026-12-22T18:26:05.933Z","agent":"notes","level":"agent","msg":"#9955 Gate a passed, gate b passed 1230/1230 tests, and gate c SonarQube was OK on PR Techkeyy/prettier#34. The sole Sonar issue, javascript:S2187 on tests/format/graphql/replay-9955/format.test.js, is a known Prettier snapshot-test convention and not a real smell."}
+{"ts":"2026-12-22T18:26:15.152Z","agent":"triager","level":"agent","msg":"#10641 failing test ready (tests/format/js/replay-10641, snapshot, fails on main)"}
+{"ts":"2026-12-22T18:26:15.317Z","agent":"fixer","level":"agent","msg":"#10641 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T18:31:28.737Z","agent":"fixer","level":"agent","msg":"#10641 attempt 1 done (tirion sess_42e82176e98876e9, $0.041178, 2 files changed)"}
+{"event":"heartbeat","ts":"2026-12-22T18:33:41.680Z","level":"info","msg":"still working: issue #10641, gatekeeper attempt 1, 301 min into the night"}
+{"ts":"2026-12-22T18:33:44.612Z","agent":"gatekeeper","level":"agent","msg":"#10641 gates a+b passed, pushed replay/10641 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T18:34:50.637Z","agent":"gatekeeper","level":"agent","msg":"#10641 PASS tests 28104/28104, sonar OK, PR Techkeyy/prettier#35"}
+{"ts":"2026-12-22T18:34:51.481Z","agent":"notes","level":"agent","msg":"#10641 For issue 10641, gate a passed, gate b passed 28104/28104, and gate c is OK on PR Techkeyy/prettier#35. The sole Sonar issue is a blocker in tests/format/js/replay-10641/format.test.js (javascript:S2187), already known as Prettier's snapshot-test convention rather than a real smell."}
+{"ts":"2026-12-22T18:35:00.310Z","agent":"triager","level":"agent","msg":"#10662 failing test ready (tests/format/js/replay-10662, snapshot, fails on main)"}
+{"ts":"2026-12-22T18:35:00.416Z","agent":"fixer","level":"agent","msg":"#10662 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T18:36:59.656Z","agent":"fixer","level":"agent","msg":"#10662 attempt 1 done (tirion sess_2089bf3ad57384ba, $0.016479, 1 files changed)"}
+{"ts":"2026-12-22T18:39:20.076Z","agent":"gatekeeper","level":"agent","msg":"#10662 gates a+b passed, pushed replay/10662 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T18:40:25.174Z","agent":"gatekeeper","level":"agent","msg":"#10662 PASS tests 28104/28104, sonar OK, PR Techkeyy/prettier#36"}
+{"ts":"2026-12-22T18:40:25.805Z","agent":"notes","level":"agent","msg":"#10662 Issue 10662 passed gate a and gate b (28104/28104 existing tests) and gate c was OK on PR Techkeyy/prettier#36. The one blocker Sonar issue on tests/format/js/replay-10662/format.test.js is a known Prettier snapshot-test convention, not a real smell."}
+{"ts":"2026-12-22T18:40:32.031Z","agent":"triager","level":"agent","msg":"#13041 failing test ready (tests/format/handlebars/replay-13041, snapshot, fails on main)"}
+{"ts":"2026-12-22T18:40:32.145Z","agent":"fixer","level":"agent","msg":"#13041 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T18:43:41.691Z","level":"info","msg":"still working: issue #13041, fixer attempt 1, 311 min into the night"}
+{"ts":"2026-12-22T18:48:15.682Z","agent":"fixer","level":"agent","msg":"#13041 attempt 1 done (tirion sess_3576a86eb67d2849, $0.116562, 2 files changed)"}
+{"ts":"2026-12-22T18:48:34.327Z","agent":"gatekeeper","level":"agent","msg":"#13041 gates a+b passed, pushed replay/13041 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T18:49:38.857Z","agent":"gatekeeper","level":"agent","msg":"#13041 PASS tests 1273/1273, sonar OK, PR Techkeyy/prettier#37"}
+{"ts":"2026-12-22T18:49:39.646Z","agent":"notes","level":"agent","msg":"#13041 Issue 13041 passed gate a, gate b (1273/1273 tests), and gate c for PR Techkeyy/prettier#37 in session sess_3576a86eb67d2849, but SonarQube flagged two MAJOR regex issues in src/language-handlebars/printer-glimmer.js at lines 497 and 501 and one BLOCKER in tests/format/handlebars/replay-13041/format.test.js that is known to be a Prettier snapshot-test convention rather than a real smell."}
+{"ts":"2026-12-22T18:49:48.592Z","agent":"triager","level":"agent","msg":"#13533 failing test ready (tests/format/js/replay-13533, snapshot, fails on main)"}
+{"ts":"2026-12-22T18:49:48.704Z","agent":"fixer","level":"agent","msg":"#13533 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T18:53:41.702Z","level":"info","msg":"still working: issue #13533, fixer attempt 1, 321 min into the night"}
+{"ts":"2026-12-22T18:53:57.457Z","agent":"fixer","level":"agent","msg":"#13533 attempt 1 done (tirion sess_1f284e1b9d9c6e09, $0.01479, 2 files changed)"}
+{"ts":"2026-12-22T18:56:13.085Z","agent":"gatekeeper","level":"agent","msg":"#13533 gates a+b passed, pushed replay/13533 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T18:57:48.434Z","agent":"gatekeeper","level":"agent","msg":"#13533 PASS tests 28104/28104, sonar OK, PR Techkeyy/prettier#38"}
+{"ts":"2026-12-22T18:57:49.123Z","agent":"notes","level":"agent","msg":"#13533 Issue 13533 passed gate a, gate b passed 28104/28104, and gate c was OK for PR Techkeyy/prettier#38; Tirion sessions sess_1f284e1b9d9c6e09. The SonarQube BLOCKER javascript:S2187 on tests/format/js/replay-13533/format.test.js is known as Prettier's snapshot-test convention, not a real smell."}
+{"ts":"2026-12-22T18:57:58.250Z","agent":"triager","level":"agent","msg":"#15921 failing test ready (tests/format/js/replay-15921, snapshot, fails on main)"}
+{"ts":"2026-12-22T18:57:58.378Z","agent":"fixer","level":"agent","msg":"#15921 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T19:03:41.738Z","level":"info","msg":"still working: issue #15921, fixer attempt 1, 331 min into the night"}
+{"ts":"2026-12-22T19:03:42.189Z","agent":"fixer","level":"agent","msg":"#15921 attempt 1 done (tirion sess_bd0cbc8ae830a3f7, $0.044236, 1 files changed)"}
+{"ts":"2026-12-22T19:05:57.435Z","agent":"gatekeeper","level":"agent","msg":"#15921 gates a+b passed, pushed replay/15921 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T19:07:02.561Z","agent":"gatekeeper","level":"agent","msg":"#15921 PASS tests 28104/28104, sonar OK, PR Techkeyy/prettier#39"}
+{"ts":"2026-12-22T19:07:03.214Z","agent":"notes","level":"agent","msg":"#15921 Issue 15921 passed gate a and gate b (28104/28104 tests), and SonarQube gate c was OK for PR Techkeyy/prettier#39, though it flagged a known blocker, javascript:S2187 in tests/format/js/replay-15921/format.test.js (Prettier's snapshot-test convention, not a real smell). Tirion session: sess_bd0cbc8ae830a3f7."}
+{"ts":"2026-12-22T19:07:12.206Z","agent":"triager","level":"agent","msg":"#16002 failing test ready (tests/format/js/replay-16002, snapshot, fails on main)"}
+{"ts":"2026-12-22T19:07:12.304Z","agent":"fixer","level":"agent","msg":"#16002 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T19:13:41.869Z","level":"info","msg":"still working: issue #16002, fixer attempt 1, 341 min into the night"}
+{"ts":"2026-12-22T19:15:21.490Z","agent":"fixer","level":"agent","msg":"#16002 attempt 1 done (tirion sess_799f9d39a7bd6dba, $0.018044, 1 files changed)"}
+{"ts":"2026-12-22T19:17:27.575Z","agent":"gatekeeper","level":"agent","msg":"#16002 -> fixer: gate b failed, sending back for attempt 2"}
+{"ts":"2026-12-22T19:17:27.640Z","agent":"fixer","level":"agent","msg":"#16002 attempt 2 started (tirion, resume)"}
+{"ts":"2026-12-22T19:18:26.769Z","agent":"fixer","level":"agent","msg":"#16002 attempt 2 no-change (tirion sess_799f9d39a7bd6dba, $0.001626, 0 files changed)"}
+{"ts":"2026-12-22T19:18:27.822Z","agent":"gatekeeper","level":"agent","msg":"#16002 GAVE UP gate b failed after 2 attempts (retry made no source change): tests/format/flow/flow-repo/config_module_system_node_resolve_dirname/subdir/custom_resolve_dir/testproj2"}
+{"ts":"2026-12-22T19:18:28.690Z","agent":"notes","level":"agent","msg":"#16002 Gate a passed, while gate b had 28103/28104 tests pass. Gate c was not-reached, no PR was created, and the outcome was gave-up after gate b failed on 2 attempts; Sonar issues: none."}
+{"ts":"2026-12-22T19:18:39.392Z","agent":"triager","level":"agent","msg":"#16490 failing test ready (tests/format/mdx/replay-16490, snapshot, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T19:18:39.443Z","level":"info","msg":"cooldown 47.329s before next attempt"}
+{"ts":"2026-12-22T19:19:26.923Z","agent":"fixer","level":"agent","msg":"#16490 attempt 1 started (tirion)"}
+{"event":"heartbeat","ts":"2026-12-22T19:23:41.870Z","level":"info","msg":"still working: issue #16490, fixer attempt 1, 351 min into the night"}
+{"ts":"2026-12-22T19:24:33.130Z","agent":"fixer","level":"agent","msg":"#16490 attempt 1 done (tirion sess_d1d9f8570b380fc9, $0.037699, 1 files changed)"}
+{"ts":"2026-12-22T19:24:55.159Z","agent":"gatekeeper","level":"agent","msg":"#16490 gates a+b passed, pushed replay/16490 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T19:25:59.863Z","agent":"gatekeeper","level":"agent","msg":"#16490 PASS tests 1130/1130, sonar OK, PR Techkeyy/prettier#40"}
+{"ts":"2026-12-22T19:26:00.504Z","agent":"notes","level":"agent","msg":"#16490 Issue 16490 passed gate a, gate b (1130/1130), and gate c (SonarQube OK) on PR Techkeyy/prettier#40. The only Sonar issue was a known BLOCKER on tests/format/mdx/replay-16490/format.test.js, which is Prettier's snapshot-test convention, not a real smell; Tirion sessions sess_d1d9f8570b380fc9."}
+{"ts":"2026-12-22T19:26:10.638Z","agent":"triager","level":"agent","msg":"#16589 failing test ready (tests/format/mdx/replay-16589, snapshot, fails on main)"}
+{"ts":"2026-12-22T19:26:10.812Z","agent":"fixer","level":"agent","msg":"#16589 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T19:30:50.061Z","agent":"fixer","level":"agent","msg":"#16589 attempt 1 done (tirion sess_ea83ad2e591b059b, $0.042869, 1 files changed)"}
+{"ts":"2026-12-22T19:31:11.664Z","agent":"gatekeeper","level":"agent","msg":"#16589 gates a+b passed, pushed replay/16589 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T19:32:16.406Z","agent":"gatekeeper","level":"agent","msg":"#16589 PASS tests 1130/1130, sonar OK, PR Techkeyy/prettier#41"}
+{"ts":"2026-12-22T19:32:17.022Z","agent":"notes","level":"agent","msg":"#16589 Issue 16589 passed gate a, gate b (1130/1130), and gate c (SonarQube) for PR Techkeyy/prettier#41, with Tirion sessions sess_ea83ad2e591b059b. The one Sonar blocker (javascript:S2187 in tests/format/mdx/replay-16589/format.test.js) is known to be Prettier's snapshot-test convention, not a real smell."}
+{"ts":"2026-12-22T19:32:23.482Z","agent":"triager","level":"agent","msg":"#16654 failing test ready (tests/format/graphql/replay-16654, snapshot, fails on main)"}
+{"ts":"2026-12-22T19:32:23.582Z","agent":"fixer","level":"agent","msg":"#16654 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T19:33:35.916Z","agent":"fixer","level":"agent","msg":"#16654 attempt 1 done (tirion sess_e9b403e8f7d72db9, $0.008704, 3 files changed)"}
+{"event":"heartbeat","ts":"2026-12-22T19:33:41.879Z","level":"info","msg":"still working: issue #16654, gatekeeper attempt 1, 361 min into the night"}
+{"ts":"2026-12-22T19:33:52.645Z","agent":"gatekeeper","level":"agent","msg":"#16654 gates a+b passed, pushed replay/16654 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T19:34:58.182Z","agent":"gatekeeper","level":"agent","msg":"#16654 PASS tests 1230/1230, sonar OK, PR Techkeyy/prettier#42"}
+{"ts":"2026-12-22T19:34:58.806Z","agent":"notes","level":"agent","msg":"#16654 For issue 16654, gate a passed, gate b passed with 1230/1230, and gate c was OK on PR Techkeyy/prettier#42. The SonarQube BLOCKER javascript:S2187 in tests/format/graphql/replay-16654/format.test.js was known as Prettier's snapshot-test convention, not a real smell."}
+{"ts":"2026-12-22T19:35:07.945Z","agent":"triager","level":"agent","msg":"#16955 failing test ready (tests/format/js/replay-16955, snapshot, fails on main)"}
+{"ts":"2026-12-22T19:35:08.071Z","agent":"fixer","level":"agent","msg":"#16955 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T19:40:58.049Z","agent":"fixer","level":"agent","msg":"#16955 attempt 1 done (tirion sess_e6917ddb70aba83a, $0.023793, 1 files changed)"}
+{"ts":"2026-12-22T19:43:13.737Z","agent":"gatekeeper","level":"agent","msg":"#16955 gates a+b passed, pushed replay/16955 to the fork, waiting for SonarQube (up to 15 min)"}
+{"event":"heartbeat","ts":"2026-12-22T19:43:41.949Z","level":"info","msg":"still working: issue #16955, gatekeeper attempt 1, 371 min into the night"}
+{"ts":"2026-12-22T19:44:19.420Z","agent":"gatekeeper","level":"agent","msg":"#16955 PASS tests 28104/28104, sonar OK, PR Techkeyy/prettier#43"}
+{"ts":"2026-12-22T19:44:19.995Z","agent":"notes","level":"agent","msg":"#16955 For issue 16955, gate a passed, gate b passed 28104/28104 existing tests, and gate c (SonarQube) was OK on PR Techkeyy/prettier#43. The one Sonar issue, [BLOCKER] javascript:S2187 in tests/format/js/replay-16955/format.test.js, is a known Prettier snapshot-test convention and not a real smell."}
+{"ts":"2026-12-22T19:44:27.028Z","agent":"triager","level":"agent","msg":"#18529 failing test ready (tests/format/html/replay-18529, snapshot, fails on main)"}
+{"ts":"2026-12-22T19:44:27.153Z","agent":"fixer","level":"agent","msg":"#18529 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T19:45:59.414Z","agent":"fixer","level":"agent","msg":"#18529 attempt 1 done (tirion sess_5c97e2b53b18c51b, $0.010941, 1 files changed)"}
+{"ts":"2026-12-22T19:46:27.540Z","agent":"gatekeeper","level":"agent","msg":"#18529 gates a+b passed, pushed replay/18529 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T19:47:34.784Z","agent":"gatekeeper","level":"agent","msg":"#18529 PASS tests 1401/1401, sonar OK, PR Techkeyy/prettier#44"}
+{"ts":"2026-12-22T19:47:35.288Z","agent":"notes","level":"agent","msg":"#18529 Issue 18529 passed gates a, b (1401/1401), and c, and PR Techkeyy/prettier#44 had one SonarQube blocker, javascript:S2187 in tests/format/html/replay-18529/format.test.js, which is known to be Prettier's snapshot-test convention rather than a real smell."}
+{"ts":"2026-12-22T19:47:43.726Z","agent":"triager","level":"agent","msg":"#20162 failing test ready (tests/format/typescript/replay-20162, snapshot, fails on main)"}
+{"ts":"2026-12-22T19:47:43.830Z","agent":"fixer","level":"agent","msg":"#20162 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T19:50:12.821Z","agent":"fixer","level":"agent","msg":"#20162 attempt 1 done (tirion sess_006454c884b80dfc, $0.011616, 1 files changed)"}
+{"ts":"2026-12-22T19:52:35.311Z","agent":"gatekeeper","level":"agent","msg":"#20162 gates a+b passed, pushed replay/20162 to the fork, waiting for SonarQube (up to 15 min)"}
+{"ts":"2026-12-22T19:53:37.252Z","agent":"gatekeeper","level":"agent","msg":"gatekeeper -> fixer #20162: sonar ERROR, sending 2 issues back (once)"}
+{"ts":"2026-12-22T19:53:37.252Z","agent":"gatekeeper","level":"agent","msg":"#20162 -> fixer: sonar ERROR, sending back for attempt 2"}
+{"ts":"2026-12-22T19:53:37.353Z","agent":"fixer","level":"agent","msg":"#20162 attempt 2 started (tirion, resume)"}
+{"event":"heartbeat","ts":"2026-12-22T19:53:41.969Z","level":"info","msg":"still working: issue #20162, gatekeeper attempt 2, 381 min into the night"}
+{"ts":"2026-12-22T19:54:53.996Z","agent":"fixer","level":"agent","msg":"#20162 attempt 2 no-change (tirion sess_006454c884b80dfc, $0.00957, 0 files changed)"}
+{"ts":"2026-12-22T19:54:59.402Z","agent":"gatekeeper","level":"agent","msg":"#20162 GAVE UP gate c failed after 2 attempts (retry made no source change)"}
+{"ts":"2026-12-22T19:55:00.011Z","agent":"notes","level":"agent","msg":"#20162 Issue 20162 passed gate a and gate b (28101/28101 passed), and PR none was involved. However, it gave up after gate c (SonarQube) reported ERROR following 2 attempts, with the retry making no source change."}
+{"ts":"2026-12-22T19:55:09.282Z","agent":"triager","level":"agent","msg":"#5903 failing test ready (tests/format/js/replay-5903, snapshot, fails on main)"}
+{"event":"cooldown","ts":"2026-12-22T19:55:09.335Z","level":"info","msg":"cooldown 44.662s before next attempt"}
+{"ts":"2026-12-22T19:55:54.118Z","agent":"fixer","level":"agent","msg":"#5903 attempt 1 started (tirion)"}
+{"ts":"2026-12-22T20:01:36.362Z","agent":"fixer","level":"agent","msg":"#5903 attempt 1 done (tirion sess_a6849fafb2347e96, $0.032408, 1 files changed)"}
+{"ts":"2026-12-22T20:01:38.610Z","agent":"gatekeeper","level":"agent","msg":"#5903 -> fixer: gate a failed, sending back for attempt 2"}
+{"event":"cooldown","ts":"2026-12-22T20:01:38.613Z","level":"info","msg":"cooldown 57.756s before next attempt"}
+{"ts":"2026-12-22T20:02:36.449Z","agent":"fixer","level":"agent","msg":"#5903 attempt 2 started (tirion, resume)"}
+{"event":"heartbeat","ts":"2026-12-22T20:03:41.998Z","level":"info","msg":"still working: issue #5903, gatekeeper attempt 2, 391 min into the night"}
+{"ts":"2026-12-22T20:04:28.597Z","agent":"fixer","level":"agent","msg":"#5903 attempt 2 failed (tirion sess_a6849fafb2347e96, $0.006433, 0 files changed)"}
+{"ts":"2026-12-22T20:04:29.573Z","agent":"gatekeeper","level":"agent","msg":"#5903 GAVE UP gate a failed after 2 attempts (retry made no source change)"}
+{"ts":"2026-12-22T20:04:30.409Z","agent":"notes","level":"agent","msg":"#5903 Issue 5903 gave up after gate a (reporter's expected output) failed following 2 attempts, with the retry making no source change; gate b (existing tests) was 0/0 passed and gate c (SonarQube) was not-reached. There was no PR, with Tirion sessions sess_a6849fafb2347e96, sess_a6849fafb2347e96."}
+{"event":"night-end","reason":"time up","night":"2026-12-22","ts":"2026-12-22T20:04:30.568Z","level":"info","msg":"night ended (time up)"}

@@ -1,0 +1,170 @@
+diff --git a/src/language-js/comments/attach/handle-switch-statement-comments.js b/src/language-js/comments/attach/handle-switch-statement-comments.js
+index b24fa90..b1866d0 100644
+--- a/src/language-js/comments/attach/handle-switch-statement-comments.js
++++ b/src/language-js/comments/attach/handle-switch-statement-comments.js
+@@ -19,20 +19,26 @@ function handleSwitchStatementComments({
+   if (
+     enclosingNode &&
+     precedingNode &&
+-    !followingNode &&
+     ((enclosingNode.type === "SwitchStatement" &&
+       precedingNode === enclosingNode.discriminant) ||
+       ((enclosingNode.type === "MatchExpression" ||
+         enclosingNode.type === "MatchStatement") &&
+-        precedingNode === enclosingNode.argument)) &&
+-    enclosingNode.cases.length === 0
++        precedingNode === enclosingNode.argument))
+   ) {
+     const nextCharacter = getNextNonSpaceNonCommentCharacter(
+       text,
+       locEnd(comment),
+     );
+ 
+-    if (nextCharacter === "}") {
++    if (enclosingNode.type === "SwitchStatement" && nextCharacter === "{") {
++      return addDanglingComment(enclosingNode, comment, "commentBeforeBody");
++    }
++
++    if (
++      !followingNode &&
++      enclosingNode.cases.length === 0 &&
++      nextCharacter === "}"
++    ) {
+       return addDanglingComment(enclosingNode, comment);
+     }
+   }
+diff --git a/src/language-js/print/switch-statement.js b/src/language-js/print/switch-statement.js
+index 7c6dc23..8c2d9dd 100644
+--- a/src/language-js/print/switch-statement.js
++++ b/src/language-js/print/switch-statement.js
+@@ -6,6 +6,9 @@ import {
+   softline,
+ } from "../../document/index.js";
+ import { printDanglingComments } from "../../main/comments/print.js";
++import hasNewline from "../../utilities/has-newline.js";
++import { locEnd, locStart } from "../location/index.js";
++import { isLineComment } from "../utilities/comment-types.js";
+ import { CommentCheckFlags, hasComment } from "../utilities/comments.js";
+ import { isNextLineEmpty } from "../utilities/is-next-line-empty.js";
+ import { printStatementSequence } from "./statement-sequence.js";
+@@ -15,6 +18,36 @@ import { printStatementSequence } from "./statement-sequence.js";
+ - `MatchExpression` (Flow)
+ - `MatchStatement` (Flow)
+ */
++function printCommentsBeforeBody(path, options) {
++  const comments = path.node.comments?.filter(
++    (comment) => comment.marker === "commentBeforeBody",
++  );
++  if (!comments?.length) {
++    return "";
++  }
++
++  const { originalText } = options;
++  const firstComment = comments[0];
++  const lastComment = comments.at(-1);
++  const separator = ({ previous }) =>
++    isLineComment(previous) || hasNewline(originalText, locEnd(previous))
++      ? hardline
++      : " ";
++
++  return [
++    hasNewline(originalText, locStart(firstComment), { backwards: true })
++      ? hardline
++      : " ",
++    printDanglingComments(path, options, {
++      marker: "commentBeforeBody",
++      separator,
++    }),
++    isLineComment(lastComment) || hasNewline(originalText, locEnd(lastComment))
++      ? hardline
++      : " ",
++  ];
++}
++
+ function printSwitchStatementLike(
+   path,
+   options,
+@@ -29,7 +62,8 @@ function printSwitchStatementLike(
+       softline,
+       ")",
+     ]),
+-    " {",
++    printCommentsBeforeBody(path, options) || " ",
++    "{",
+     path.node.cases.length > 0
+       ? indent([
+           hardline,
+diff --git a/tests/format/js/comments/while-like/__snapshots__/format.test.js.snap b/tests/format/js/comments/while-like/__snapshots__/format.test.js.snap
+index 7edc0bf..e949bd3 100644
+--- a/tests/format/js/comments/while-like/__snapshots__/format.test.js.snap
++++ b/tests/format/js/comments/while-like/__snapshots__/format.test.js.snap
+@@ -145,21 +145,19 @@ switch (
+ ) {
+ }
+ 
+-switch (
+-  true // 2
+-) {
++switch (true) // 2
++{
+ }
+ 
+-switch (
+-  true
+-  // 22
+-) {
++switch (true)
++// 22
++{
+ }
+ 
+ switch (true) {
+ } // 3
+ 
+-switch (true /*4*/) {
++switch (true) /*4*/ {
+ }
+ 
+ switch (
+diff --git a/tests/format/js/replay-19582/__snapshots__/format.test.js.snap b/tests/format/js/replay-19582/__snapshots__/format.test.js.snap
+new file mode 100644
+index 0000000..2d3a110
+--- /dev/null
++++ b/tests/format/js/replay-19582/__snapshots__/format.test.js.snap
+@@ -0,0 +1,19 @@
++// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
++
++exports[`input.js format 1`] = `
++====================================options=====================================
++parsers: ["babel"]
++                                                      printWidth: 80 (default) |
++=====================================input======================================
++if (a) /*c*/{}
++while (a) /*c*/{}
++switch (a) /*c*/{}
++=====================================output=====================================
++if (a) /*c*/ {
++}
++while (a) /*c*/ {}
++switch (a) /*c*/ {
++}
++
++================================================================================
++`;
+diff --git a/tests/format/js/replay-19582/format.test.js b/tests/format/js/replay-19582/format.test.js
+new file mode 100644
+index 0000000..f509b70
+--- /dev/null
++++ b/tests/format/js/replay-19582/format.test.js
+@@ -0,0 +1 @@
++runFormatTest(import.meta, ["babel"]);
+diff --git a/tests/format/js/replay-19582/input.js b/tests/format/js/replay-19582/input.js
+new file mode 100644
+index 0000000..dfbf7a4
+--- /dev/null
++++ b/tests/format/js/replay-19582/input.js
+@@ -0,0 +1,3 @@
++if (a) /*c*/{}
++while (a) /*c*/{}
++switch (a) /*c*/{}
+\ No newline at end of file

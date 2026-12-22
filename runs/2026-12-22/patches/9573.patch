@@ -1,0 +1,64 @@
+diff --git a/src/language-css/print/value/comma-separated-value-group.js b/src/language-css/print/value/comma-separated-value-group.js
+index 38babff..6e34222 100644
+--- a/src/language-css/print/value/comma-separated-value-group.js
++++ b/src/language-css/print/value/comma-separated-value-group.js
+@@ -552,6 +552,16 @@ function printCommaSeparatedValueGroup(path, options, print) {
+       continue;
+     }
+ 
++    // Keep a function-like word attached to its parenthesis when the value
++    // parser swallowed it into a preceding number's unit (e.g. after NBSP).
++    if (
++      iNode.type === "value-number" &&
++      isParenGroupNode(iNextNode) &&
++      locEnd(iNode) === locStart(iNextNode.open)
++    ) {
++      continue;
++    }
++
+     if (iNode.value === "with" && isParenGroupNode(iNextNode)) {
+       parts = [[fill(parts), " "]];
+       continue;
+diff --git a/tests/format/css/replay-9573/__snapshots__/format.test.js.snap b/tests/format/css/replay-9573/__snapshots__/format.test.js.snap
+new file mode 100644
+index 0000000..324ca9b
+--- /dev/null
++++ b/tests/format/css/replay-9573/__snapshots__/format.test.js.snap
+@@ -0,0 +1,20 @@
++// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
++
++exports[`input.css - {"jsxBracketSameLine":false,"printWidth":120,"trailingComma":"es5"} format 1`] = `
++====================================options=====================================
++jsxBracketSameLine: false
++parsers: ["css"]
++printWidth: 120
++trailingComma: "es5"
++                                                                                                       printWidth: 120 |
++=====================================input======================================
++:root {
++  --switch-thumb-box-shadow:                     0px 0.125rem 0.25rem 0px rgba(var(--oj-core-box-shadow-rgb),0.1); /* NOSONAR */
++}
++=====================================output=====================================
++:root {
++  --switch-thumb-box-shadow: 0px 0.125rem 0.25rem 0px rgba(var(--oj-core-box-shadow-rgb), 0.1); /* NOSONAR */
++}
++
++================================================================================
++`;
+diff --git a/tests/format/css/replay-9573/format.test.js b/tests/format/css/replay-9573/format.test.js
+new file mode 100644
+index 0000000..49e107b
+--- /dev/null
++++ b/tests/format/css/replay-9573/format.test.js
+@@ -0,0 +1 @@
++runFormatTest(import.meta, ["css"], {"jsxBracketSameLine":false,"printWidth":120,"trailingComma":"es5"}); // NOSONAR
+diff --git a/tests/format/css/replay-9573/input.css b/tests/format/css/replay-9573/input.css
+new file mode 100644
+index 0000000..82105f5
+--- /dev/null
++++ b/tests/format/css/replay-9573/input.css
+@@ -0,0 +1,3 @@
++:root {
++  --switch-thumb-box-shadow:                     0px 0.125rem 0.25rem 0px rgba(var(--oj-core-box-shadow-rgb),0.1); /* NOSONAR */
++}
+\ No newline at end of file

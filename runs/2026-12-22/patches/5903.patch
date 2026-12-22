@@ -1,0 +1,210 @@
+diff --git a/src/language-js/parse/postprocess/index.js b/src/language-js/parse/postprocess/index.js
+index d1a776f..6417c1e 100644
+--- a/src/language-js/parse/postprocess/index.js
++++ b/src/language-js/parse/postprocess/index.js
+@@ -86,6 +86,9 @@ function postprocess(ast, options) {
+ 
+   ast = visitNode(ast, {
+     onEnter(node) {
++      if (node.type === "Program") {
++        splitAsiHazardVariableDeclarations(node, text);
++      }
+       setContentEnd(node, comments, text);
+       const { type } = node;
+ 
+@@ -261,6 +264,150 @@ function postprocess(ast, options) {
+   return ast;
+ }
+ 
++function setNodeStart(node, start) {
++  if (node.range) {
++    node.range[0] = start;
++  }
++  if (node.start !== undefined) {
++    node.start = start;
++  }
++}
++
++function setNodeEnd(node, end) {
++  if (node.range) {
++    node.range[1] = end;
++  }
++  if (node.end !== undefined) {
++    node.end = end;
++  }
++}
++
++/*
++When a newline is followed by `[` after a complete expression, the parser
++continues the expression with a computed member access, but the newline makes
++ASI protection necessary. Split such a variable declaration into the variable
++declaration and an expression statement starting with an array literal.
++*/
++function splitAsiHazardVariableDeclarations(program, text) {
++  const { body } = program;
++
++  if (!Array.isArray(body)) {
++    return;
++  }
++
++  for (let index = 0; index < body.length; index++) {
++    const statement = body[index];
++    const declarator = statement.declarations?.[0];
++
++    if (
++      statement.type !== "VariableDeclaration" ||
++      statement.declarations.length !== 1 ||
++      !declarator.init
++    ) {
++      continue;
++    }
++
++    const expression = declarator.init;
++    let node = expression;
++    let parent;
++    let key;
++    const ancestors = [];
++    let target;
++
++    while (node) {
++      if (
++        (node.type === "MemberExpression" ||
++          node.type === "OptionalMemberExpression") &&
++        node.computed
++      ) {
++        const objectEnd = locEnd(node.object);
++        const match = /^(\s*)\[/.exec(text.slice(objectEnd));
++
++        if (match && match[1].includes("\n")) {
++          target = {
++            node,
++            bracketIndex: objectEnd + match[1].length,
++          };
++          break;
++        }
++      }
++
++      let nextNode;
++      let nextKey;
++      switch (node.type) {
++        case "CallExpression":
++        case "OptionalCallExpression":
++        case "NewExpression":
++          nextNode = node.callee;
++          nextKey = "callee";
++          break;
++        case "MemberExpression":
++        case "OptionalMemberExpression":
++          nextNode = node.object;
++          nextKey = "object";
++          break;
++        case "TaggedTemplateExpression":
++          nextNode = node.tag;
++          nextKey = "tag";
++          break;
++      }
++
++      if (!nextNode) {
++        break;
++      }
++
++      ancestors.push(node);
++      parent = node;
++      key = nextKey;
++      node = nextNode;
++    }
++
++    if (!target) {
++      continue;
++    }
++
++    const { node: member } = target;
++    const { bracketIndex } = target;
++    const memberEnd = locEnd(member);
++    const arrayExpression = {
++      type: "ArrayExpression",
++      elements: [member.property],
++      ...(member.range ? { range: [bracketIndex, memberEnd] } : {}),
++      ...(member.start !== undefined
++        ? { start: bracketIndex, end: memberEnd }
++        : {}),
++    };
++
++    if (parent) {
++      parent[key] = arrayExpression;
++    }
++
++    for (const ancestor of ancestors) {
++      setNodeStart(ancestor, bracketIndex);
++    }
++
++    const leftInit = member.object;
++    declarator.init = leftInit;
++    setNodeEnd(declarator, locEnd(leftInit));
++    setNodeEnd(statement, locEnd(leftInit));
++
++    const rightExpression = parent ? expression : arrayExpression;
++    const rightStatement = {
++      type: "ExpressionStatement",
++      expression: rightExpression,
++      ...(statement.range
++        ? { range: [bracketIndex, locEnd(rightExpression)] }
++        : {}),
++      ...(statement.start !== undefined
++        ? { start: bracketIndex, end: locEnd(rightExpression) }
++        : {}),
++    };
++
++    body.splice(index, 1, statement, rightStatement);
++    index++;
++  }
++}
++
+ function isUnbalancedLogicalTree(node) {
+   return (
+     node.type === "LogicalExpression" &&
+diff --git a/tests/format/js/replay-5903/__snapshots__/format.test.js.snap b/tests/format/js/replay-5903/__snapshots__/format.test.js.snap
+new file mode 100644
+index 0000000..96f7f28
+--- /dev/null
++++ b/tests/format/js/replay-5903/__snapshots__/format.test.js.snap
+@@ -0,0 +1,23 @@
++// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
++
++exports[`input.js - {"arrowParens":"avoid","jsxBracketSameLine":false,"semi":false,"singleQuote":true,"trailingComma":"none"} format 1`] = `
++====================================options=====================================
++arrowParens: "avoid"
++jsxBracketSameLine: false
++parsers: ["babel"]
++semi: false
++singleQuote: true
++trailingComma: "none"
++                                                      printWidth: 80 (default) |
++=====================================input======================================
++const str = 'abc'
++
++[1, 2, 3].forEach(secondaryEffectFn)
++
++=====================================output=====================================
++const str = 'abc'
++
++;[(1, 2, 3)].forEach(secondaryEffectsFn)
++
++================================================================================
++`;
+diff --git a/tests/format/js/replay-5903/format.test.js b/tests/format/js/replay-5903/format.test.js
+new file mode 100644
+index 0000000..aa21d8d
+--- /dev/null
++++ b/tests/format/js/replay-5903/format.test.js
+@@ -0,0 +1 @@
++runFormatTest(import.meta, ["babel"], {"arrowParens":"avoid","jsxBracketSameLine":false,"semi":false,"singleQuote":true,"trailingComma":"none"});
+diff --git a/tests/format/js/replay-5903/input.js b/tests/format/js/replay-5903/input.js
+new file mode 100644
+index 0000000..5db90b2
+--- /dev/null
++++ b/tests/format/js/replay-5903/input.js
+@@ -0,0 +1,3 @@
++const str = 'abc'
++
++[1, 2, 3].forEach(secondaryEffectFn)

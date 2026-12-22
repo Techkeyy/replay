@@ -1,0 +1,152 @@
+diff --git a/src/language-js/print/jsx.js b/src/language-js/print/jsx.js
+index 58c74c9..d2a708b 100644
+--- a/src/language-js/print/jsx.js
++++ b/src/language-js/print/jsx.js
+@@ -14,6 +14,10 @@ import {
+   softline,
+   willBreak,
+ } from "../../document/index.js";
++import {
++  CSS_DISPLAY_DEFAULT,
++  CSS_DISPLAY_TAGS,
++} from "../../language-html/constants.evaluate.js";
+ import {
+   printComments,
+   printDanglingComments,
+@@ -129,6 +133,7 @@ function printJsxElementInternal(path, options, print) {
+     print,
+     whitespace,
+     isFacebookTranslationTag,
++    shouldTrimJsxWhitespace(node, options),
+   );
+ 
+   const containsText = node.children.some((child) =>
+@@ -314,6 +319,7 @@ function printJsxChildren(
+   print,
+   whitespace,
+   isFacebookTranslationTag,
++  trimWhitespace,
+ ) {
+   /** @type {Doc} */
+   let prevPart = "";
+@@ -331,12 +337,36 @@ function printJsxChildren(
+     prevPart = doc;
+     parts.push(doc, "");
+   }
++  const getText = (node, index) => {
++    let text = getRaw(node);
++    if (
++      trimWhitespace &&
++      jsxWhitespace.hasLeadingWhitespace(text) &&
++      jsxWhitespace.hasTrailingWhitespace(text) &&
++      jsxWhitespace.hasNonWhitespaceCharacter(text)
++    ) {
++      if (index === 0) {
++        text = jsxWhitespace.trimStart(text);
++      }
++      if (index === path.siblings.length - 1) {
++        text = jsxWhitespace.trimEnd(text);
++      }
++    }
++    return text;
++  };
++  const isMeaningfulText = (text) =>
++    text !== "" &&
++    (jsxWhitespace.hasNonWhitespaceCharacter(text) || !/\n/.test(text));
+   path.each(({ node, next }) => {
+     if (node.type === "JSXText") {
+-      const text = getRaw(node);
++      const text = getText(node, path.index);
++
++      if (text === "") {
++        return;
++      }
+ 
+       // Contains a non-whitespace character
+-      if (isMeaningfulJsxText(node)) {
++      if (isMeaningfulText(text)) {
+         const words = jsxWhitespace.split(text, /* captureWhitespace */ true);
+ 
+         // Starts with whitespace
+@@ -418,10 +448,13 @@ function printJsxChildren(
+       const printedChild = print();
+       push(printedChild);
+ 
++      const nextIndex = path.index + 1;
+       const directlyFollowedByMeaningfulText =
+-        next && isMeaningfulJsxText(next);
++        next &&
++        next.type === "JSXText" &&
++        isMeaningfulText(getText(next, nextIndex));
+       if (directlyFollowedByMeaningfulText) {
+-        const trimmed = jsxWhitespace.trim(getRaw(next));
++        const trimmed = jsxWhitespace.trim(getText(next, nextIndex));
+         const [firstWord] = jsxWhitespace.split(trimmed);
+         pushLine(
+           separatorNoWhitespace(
+@@ -440,6 +473,36 @@ function printJsxChildren(
+   return parts;
+ }
+ 
++function shouldTrimJsxWhitespace(node, options) {
++  switch (options.htmlWhitespaceSensitivity) {
++    case "strict":
++      return false;
++    case "ignore":
++      return true;
++    default:
++      break;
++  }
++
++  if (node.type !== "JSXElement") {
++    return false;
++  }
++
++  const { name } = node.openingElement;
++  if (name.type !== "JSXIdentifier") {
++    return false;
++  }
++
++  const cssDisplay = Object.hasOwn(CSS_DISPLAY_TAGS, name.name)
++    ? CSS_DISPLAY_TAGS[name.name]
++    : CSS_DISPLAY_DEFAULT;
++
++  return (
++    cssDisplay === "block" ||
++    cssDisplay === "list-item" ||
++    cssDisplay.startsWith("table")
++  );
++}
++
+ function separatorNoWhitespace(
+   isFacebookTranslationTag,
+   child,
+diff --git a/tests/format/typescript/replay-16437/format.test.js b/tests/format/typescript/replay-16437/format.test.js
+new file mode 100644
+index 0000000..2976a35
+--- /dev/null
++++ b/tests/format/typescript/replay-16437/format.test.js
+@@ -0,0 +1,13 @@
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import prettier from "../../../config/prettier-entry.js";
++
++const input = fs.readFileSync(new URL("./input.ts", import.meta.url), "utf8");
++const expected = "function Foo() {\n  return <div>hello world</div>;\n}";
++const options = {"parser":"typescript"};
++
++test("replay 16437 formats input as expected", async () => {
++  const output = await prettier.format(input, options);
++  const actual = String(output).replace(/\r\n?/g, "\n").trimEnd();
++  assert.equal(actual, expected);
++});
+diff --git a/tests/format/typescript/replay-16437/input.ts b/tests/format/typescript/replay-16437/input.ts
+new file mode 100644
+index 0000000..54bc0a3
+--- /dev/null
++++ b/tests/format/typescript/replay-16437/input.ts
+@@ -0,0 +1,3 @@
++function Foo() {
++  return <div> hello world </div>;
++}
+\ No newline at end of file

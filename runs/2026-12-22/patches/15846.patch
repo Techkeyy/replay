@@ -1,0 +1,70 @@
+diff --git a/src/language-js/print/jsx.js b/src/language-js/print/jsx.js
+index 58c74c9..cff43eb 100644
+--- a/src/language-js/print/jsx.js
++++ b/src/language-js/print/jsx.js
+@@ -134,6 +134,11 @@ function printJsxElementInternal(path, options, print) {
+   const containsText = node.children.some((child) =>
+     isMeaningfulJsxText(child),
+   );
++  const containsNonWhitespaceText = node.children.some(
++    (child) =>
++      child.type === "JSXText" &&
++      jsxWhitespace.hasNonWhitespaceCharacter(getRaw(child)),
++  );
+ 
+   // We can end up we multiple whitespace elements with empty string
+   // content between them.
+@@ -166,7 +171,7 @@ function printJsxElementInternal(path, options, print) {
+         children[i + 2] === softline);
+ 
+     if (
+-      (isPairOfHardlines && containsText) ||
++      (isPairOfHardlines && containsNonWhitespaceText) ||
+       isPairOfEmptyStrings ||
+       isLineFollowedByJsxWhitespace ||
+       isDoubleJsxWhitespace ||
+diff --git a/tests/format/typescript/replay-15846/format.test.js b/tests/format/typescript/replay-15846/format.test.js
+new file mode 100644
+index 0000000..2f26107
+--- /dev/null
++++ b/tests/format/typescript/replay-15846/format.test.js
+@@ -0,0 +1,13 @@
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import prettier from "../../../config/prettier-entry.js";
++
++const input = fs.readFileSync(new URL("./input.ts", import.meta.url), "utf8");
++const expected = "export const MyComponent = () => (\n  <table>\n    <tr>\n      <td>first</td>\n\n      <td>second</td> {/* this removes empty lines */}\n\n      <td>third</td>\n    </tr>\n    <tr>\n      <td>first</td>\n\n      {/* this works */}\n      <td>second</td>\n\n      <td>third</td>\n    </tr>\n  </table>\n);";
++const options = {"trailingComma":"es5","parser":"typescript"};
++
++test("replay 15846 formats input as expected", async () => {
++  const output = await prettier.format(input, options);
++  const actual = String(output).replace(/\r\n?/g, "\n").trimEnd();
++  assert.equal(actual, expected);
++});
+diff --git a/tests/format/typescript/replay-15846/input.ts b/tests/format/typescript/replay-15846/input.ts
+new file mode 100644
+index 0000000..2c4561e
+--- /dev/null
++++ b/tests/format/typescript/replay-15846/input.ts
+@@ -0,0 +1,19 @@
++export const MyComponent = () => (
++  <table>
++    <tr>
++      <td>first</td>
++
++      <td>second</td> {/* this removes empty lines */}
++      
++      <td>third</td>
++    </tr>
++    <tr>
++      <td>first</td>
++
++      {/* this works */}
++      <td>second</td> 
++      
++      <td>third</td>
++    </tr>
++  </table>
++);
+\ No newline at end of file

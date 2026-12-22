@@ -1,0 +1,121 @@
+diff --git a/src/language-js/print/ternary.js b/src/language-js/print/ternary.js
+index 2b89f53..984f4d5 100644
+--- a/src/language-js/print/ternary.js
++++ b/src/language-js/print/ternary.js
+@@ -12,6 +12,7 @@ import { printDanglingComments } from "../../main/comments/print.js";
+ import hasNewlineInRange from "../../utilities/has-newline-in-range.js";
+ import { locEnd, locStart } from "../location/index.js";
+ import needsParentheses from "../parentheses/needs-parentheses.js";
++import { shouldConditionalExpressionPrintLeadingSemicolon } from "../semicolon/semicolon.js";
+ import { isBlockComment } from "../utilities/comment-types.js";
+ import {
+   CommentCheckFlags,
+@@ -134,8 +135,8 @@ function shouldExtraIndentForConditionalExpression(path) {
+   return parent[ancestorNameMap.get(parent.type)] === child;
+ }
+ 
+-const wrapInParens = (doc) => [
+-  ifBreak("("),
++const wrapInParens = (doc, shouldPrintLeadingSemicolon = false) => [
++  ifBreak(shouldPrintLeadingSemicolon ? ";(" : "("),
+   indent([softline, doc]),
+   softline,
+   ifBreak(")"),
+@@ -297,7 +298,10 @@ function printTernary(path, options, print, args) {
+ 
+   const printedTest = isConditionalExpression
+     ? [
+-        wrapInParens(print("test")),
++        wrapInParens(
++          print("test"),
++          shouldConditionalExpressionPrintLeadingSemicolon(path, options),
++        ),
+         node.test.type === "ConditionalExpression" ? breakParent : "",
+       ]
+     : [
+diff --git a/src/language-js/semicolon/semicolon.js b/src/language-js/semicolon/semicolon.js
+index 409b818..8ccd360 100644
+--- a/src/language-js/semicolon/semicolon.js
++++ b/src/language-js/semicolon/semicolon.js
+@@ -39,6 +39,17 @@ function isEligibleForLeadingSemicolon(path, options) {
+   return false;
+ }
+ 
++function shouldConditionalExpressionPrintLeadingSemicolon(path, options) {
++  return (
++    path.parent.type === "ExpressionStatement" &&
++    path.callParent(
++      () =>
++        isEligibleForLeadingSemicolon(path, options) &&
++        !shouldExpressionStatementPrintLeadingSemicolon(path, options),
++    )
++  );
++}
++
+ function shouldExpressionStatementPrintLeadingSemicolon(path, options) {
+   return (
+     isEligibleForLeadingSemicolon(path, options) &&
+@@ -155,6 +166,7 @@ export {
+   isSingleHtmlEventHandlerExpressionStatement,
+   isSingleJsxExpressionStatementInMarkdown,
+   isSingleVueEventBindingExpressionStatement,
++  shouldConditionalExpressionPrintLeadingSemicolon,
+   shouldExpressionStatementPrintLeadingSemicolon,
+   shouldIgnoredExpressionStatementPrintLeadingSemicolon,
+ };
+diff --git a/tests/format/js/replay-18965/__snapshots__/format.test.js.snap b/tests/format/js/replay-18965/__snapshots__/format.test.js.snap
+new file mode 100644
+index 0000000..3dd03c5
+--- /dev/null
++++ b/tests/format/js/replay-18965/__snapshots__/format.test.js.snap
+@@ -0,0 +1,30 @@
++// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
++
++exports[`input.js - {"experimentalTernaries":true,"semi":false,"tabWidth":4} format 1`] = `
++====================================options=====================================
++experimentalTernaries: true
++parsers: ["babel"]
++semi: false
++tabWidth: 4
++                                                      printWidth: 80 (default) |
++=====================================input======================================
++let o = 1;
++( // NOSONAR
++    1 || // NOSONAR
++    12345678901234567890123456789012345678901234567890123456789012345678901234567890 // NOSONAR
++) ?
++    2
++:   3
++
++=====================================output=====================================
++let o = 1
++;(
++    // NOSONAR
++    1 || // NOSONAR
++    12345678901234567890123456789012345678901234567890123456789012345678901234567890 // NOSONAR
++) ?
++    2
++:   3
++
++================================================================================
++`;
+diff --git a/tests/format/js/replay-18965/format.test.js b/tests/format/js/replay-18965/format.test.js
+new file mode 100644
+index 0000000..f513b6e
+--- /dev/null
++++ b/tests/format/js/replay-18965/format.test.js
+@@ -0,0 +1 @@
++runFormatTest(import.meta, ["babel"], {"experimentalTernaries":true,"semi":false,"tabWidth":4}); // NOSONAR
+diff --git a/tests/format/js/replay-18965/input.js b/tests/format/js/replay-18965/input.js
+new file mode 100644
+index 0000000..102082b
+--- /dev/null
++++ b/tests/format/js/replay-18965/input.js
+@@ -0,0 +1,7 @@
++let o = 1;
++( // NOSONAR
++    1 || // NOSONAR
++    12345678901234567890123456789012345678901234567890123456789012345678901234567890 // NOSONAR
++) ?
++    2
++:   3

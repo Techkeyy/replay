@@ -1,0 +1,126 @@
+diff --git a/src/language-markdown/print/list.js b/src/language-markdown/print/list.js
+index 755d767..5e75979 100644
+--- a/src/language-markdown/print/list.js
++++ b/src/language-markdown/print/list.js
+@@ -94,6 +94,7 @@ function printList(path, options, print) {
+ 
+ function printListItem(path, options, print, listPrefix) {
+   const { node } = path;
++  const isOrderedParentList = path.parent.ordered;
+   const prefix = node.checked === null ? "" : node.checked ? "[x] " : "[ ] ";
+   return [
+     prefix,
+@@ -108,7 +109,19 @@ function printListItem(path, options, print, listPrefix) {
+         }
+ 
+         const alignment = " ".repeat(
+-          clamp(options.tabWidth - listPrefix.length, 0, 3), // 4+ will cause indented code block
++          node.type === "list" &&
++            !node.ordered &&
++            isOrderedParentList &&
++            !prefix &&
++            !isFirst &&
++            options.tabWidth > 0
++            ? clamp(
++                (options.tabWidth - (listPrefix.length % options.tabWidth)) %
++                  options.tabWidth,
++                0,
++                3,
++              ) // 4+ will cause indented code block
++            : clamp(options.tabWidth - listPrefix.length, 0, 3), // 4+ will cause indented code block
+         );
+         return [alignment, align(alignment, print())];
+       },
+@@ -203,6 +216,7 @@ function printListLegacy(path, options, print) {
+ 
+ function printListItemLegacy(path, options, print, listPrefix) {
+   const { node } = path;
++  const isOrderedParentList = path.parent.ordered;
+   const prefix = node.checked === null ? "" : node.checked ? "[x] " : "[ ] ";
+   return [
+     prefix,
+@@ -217,7 +231,19 @@ function printListItemLegacy(path, options, print, listPrefix) {
+         }
+ 
+         const alignment = " ".repeat(
+-          clamp(options.tabWidth - listPrefix.length, 0, 3), // 4+ will cause indented code block
++          node.type === "list" &&
++            !node.ordered &&
++            isOrderedParentList &&
++            !prefix &&
++            !isFirst &&
++            options.tabWidth > 0
++            ? clamp(
++                (options.tabWidth - (listPrefix.length % options.tabWidth)) %
++                  options.tabWidth,
++                0,
++                3,
++              ) // 4+ will cause indented code block
++            : clamp(options.tabWidth - listPrefix.length, 0, 3), // 4+ will cause indented code block
+         );
+         return [alignment, align(alignment, print())];
+       },
+diff --git a/tests/format/markdown/replay-5635/__snapshots__/format.test.js.snap b/tests/format/markdown/replay-5635/__snapshots__/format.test.js.snap
+new file mode 100644
+index 0000000..6b2296e
+--- /dev/null
++++ b/tests/format/markdown/replay-5635/__snapshots__/format.test.js.snap
+@@ -0,0 +1,22 @@
++// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
++
++exports[`input.md - {"arrowParens":"avoid","jsxBracketSameLine":false,"trailingComma":"none"} format 1`] = `
++====================================options=====================================
++arrowParens: "avoid"
++jsxBracketSameLine: false
++parsers: ["markdown"]
++trailingComma: "none"
++                                                      printWidth: 80 (default) |
++=====================================input======================================
++Hello world
++
++1. Here is my list item
++    - and here is a nested bullet
++=====================================output=====================================
++Hello world
++
++1. Here is my list item
++    - and here is a nested bullet
++
++================================================================================
++`;
+diff --git a/tests/format/markdown/replay-5635/format.test.js b/tests/format/markdown/replay-5635/format.test.js
+new file mode 100644
+index 0000000..8295626
+--- /dev/null
++++ b/tests/format/markdown/replay-5635/format.test.js
+@@ -0,0 +1,19 @@
++import getPrettier from "../../../config/get-prettier.js";
++
++runFormatTest(import.meta, ["markdown"], {
++  arrowParens: "avoid",
++  jsxBracketSameLine: false,
++  trailingComma: "none",
++});
++
++let prettier;
++beforeAll(async () => {
++  prettier = await getPrettier();
++});
++
++test("nested list follows tabWidth", async () => {
++  const code =
++    "Hello world\n\n1. Here is my list item\n    - and here is a nested bullet\n";
++
++  expect(await prettier.format(code, { parser: "markdown" })).toBe(code);
++});
+diff --git a/tests/format/markdown/replay-5635/input.md b/tests/format/markdown/replay-5635/input.md
+new file mode 100644
+index 0000000..075e6c4
+--- /dev/null
++++ b/tests/format/markdown/replay-5635/input.md
+@@ -0,0 +1,4 @@
++Hello world
++
++1. Here is my list item
++    - and here is a nested bullet
+\ No newline at end of file
