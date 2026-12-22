@@ -9,8 +9,61 @@ function fakePath(name) {
   return fileURLToPath(new URL(`./fakes/${name}`, import.meta.url));
 }
 
+let resolvedGitBinary = null;
+
+function gitBinary() {
+  if (resolvedGitBinary) return resolvedGitBinary;
+  const pathValue = process.env.PATH || process.env.Path || '';
+  const dirs = pathValue.split(path.delimiter).filter(Boolean);
+  const exts =
+    process.platform === 'win32'
+      ? String(process.env.PATHEXT || '.COM;.EXE;.BAT;.CMD')
+          .split(';')
+          .filter(Boolean)
+      : [''];
+  for (const dir of dirs) {
+    let cleanDir = dir;
+    if (cleanDir.startsWith('"')) cleanDir = cleanDir.slice(1);
+    if (cleanDir.endsWith('"')) cleanDir = cleanDir.slice(0, -1);
+    for (const ext of exts) {
+      const candidate = path.join(cleanDir, `git${ext}`);
+      if (process.platform === 'win32') {
+        if (fs.existsSync(candidate)) {
+          resolvedGitBinary = candidate;
+          return candidate;
+        }
+      } else {
+        try {
+          fs.accessSync(candidate, fs.constants.X_OK);
+          resolvedGitBinary = candidate;
+          return candidate;
+        } catch {
+          // try the next PATH entry
+        }
+      }
+    }
+  }
+  resolvedGitBinary = 'git';
+  return resolvedGitBinary;
+}
+
+function explicitGitEnv() {
+  const env = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value === undefined) continue;
+    env[key] = value;
+  }
+  // Keep PATH in the explicit env: git resolves hooks and remote helpers through it.
+  return env;
+}
+
 function git(cwd, args) {
-  const result = spawnSync('git', args, { cwd, encoding: 'utf8', windowsHide: true });
+  const result = spawnSync(gitBinary(), args, {
+    cwd,
+    encoding: 'utf8',
+    windowsHide: true,
+    env: explicitGitEnv(),
+  });
   if (result.status !== 0) {
     const detail = (result.stderr || result.stdout || '').trim();
     throw new Error(`git ${args.join(' ')} failed (${result.status}): ${detail}`);

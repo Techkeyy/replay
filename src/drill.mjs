@@ -236,13 +236,30 @@ function spawnStart(env, cwd, issues) {
   return { child, exited, getStdout: () => stdout, getStderr: () => stderr };
 }
 
+function envWithoutPath() {
+  const env = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value === undefined) continue;
+    if (key.toUpperCase() === 'PATH') continue;
+    env[key] = value;
+  }
+  return env;
+}
+
+function taskkillPath() {
+  const systemRoot = process.env.SystemRoot || process.env.windir || 'C:\\Windows';
+  return path.join(systemRoot, 'System32', 'taskkill.exe');
+}
+
 function killWholeTree(pid) {
   if (!pid) return;
   if (process.platform === 'win32') {
     try {
-      spawnSync('taskkill', ['/F', '/T', '/PID', String(pid)], {
+      // taskkill is spawned by its fixed system path, so PATH is dropped from the explicit env.
+      spawnSync(taskkillPath(), ['/F', '/T', '/PID', String(pid)], {
         windowsHide: true,
         stdio: 'ignore',
+        env: envWithoutPath(),
       });
     } catch {
       // fall through to the direct kill
@@ -431,9 +448,11 @@ export async function runDrill({
     // Poll the ledger until the last issue's first fixer attempt is in flight.
     let inFlight = null;
     let firstExited = false;
-    firstChild.exited.then(() => {
-      firstExited = true;
-    });
+    void firstChild.exited
+      .then(() => {
+        firstExited = true;
+      })
+      .catch(() => {});
     const pollDeadline = Date.now() + totalTimeoutMs;
     const lastIssue = issueNumbers[issueNumbers.length - 1];
     while (Date.now() < pollDeadline) {

@@ -209,9 +209,31 @@ function latestPrettierVersion(records) {
   if (versions.length === 0) return 'unknown';
 
   const parse = (value) => {
-    const match = /^(\d+)\.(\d+)\.(\d+)(.*)$/.exec(value);
-    if (!match) return null;
-    return [Number(match[1]), Number(match[2]), Number(match[3]), match[4] || ''];
+    const text = String(value);
+    let index = 0;
+    const readDigits = () => {
+      const start = index;
+      while (index < text.length) {
+        const code = text.charCodeAt(index);
+        if (code < 48 || code > 57) break;
+        index += 1;
+      }
+      return index > start ? text.slice(start, index) : null;
+    };
+    const major = readDigits();
+    if (major === null || text[index] !== '.') return null;
+    index += 1;
+    const minor = readDigits();
+    if (minor === null || text[index] !== '.') return null;
+    index += 1;
+    const patch = readDigits();
+    if (patch === null) return null;
+    const rest = text.slice(index);
+    for (let i = 0; i < rest.length; i += 1) {
+      const ch = rest[i];
+      if (ch === '\n' || ch === '\r' || ch === '\u2028' || ch === '\u2029') return null;
+    }
+    return [Number(major), Number(minor), Number(patch), rest];
   };
   const parsed = versions
     .map((version) => ({ version, parts: parse(version) }))

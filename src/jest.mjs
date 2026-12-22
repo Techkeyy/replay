@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { run } from './proc.mjs';
+import { lastTestsSummary, parseMarkerName, summaryCount } from './text.mjs';
 
 const ANSI_RE = /\u001B\[[0-?]*[ -/]*[@-~]/g;
 const TAIL_CHARS = 6000;
@@ -11,24 +12,23 @@ function stripAnsi(text) {
 }
 
 function parseTestsSummary(output) {
-  const matches = [...output.matchAll(/^Tests:\s*(.+)$/gm)];
-  const summary = matches.length > 0 ? matches[matches.length - 1][1] : '';
-  const failedMatch = /(\d+)\s+failed/.exec(summary);
-  const passedMatch = /(\d+)\s+passed/.exec(summary);
-  const totalMatch = /(\d+)\s+total/.exec(summary);
-  const failed = failedMatch ? Number(failedMatch[1]) : 0;
-  const passedCount = passedMatch ? Number(passedMatch[1]) : 0;
-  const total = totalMatch ? Number(totalMatch[1]) : failed + passedCount;
-  return { passed: passedCount, failed, total };
+  const summary = lastTestsSummary(output);
+  const failedCount = summary === null ? null : summaryCount(summary, 'failed');
+  const passedCount = summary === null ? null : summaryCount(summary, 'passed');
+  const totalCount = summary === null ? null : summaryCount(summary, 'total');
+  const failed = failedCount === null ? 0 : failedCount;
+  const passed = passedCount === null ? 0 : passedCount;
+  const total = totalCount === null ? failed + passed : totalCount;
+  return { passed, failed, total };
 }
 
 function parseFailedSuites(output) {
   const suites = [];
   const seen = new Set();
   for (const line of output.split(/\r?\n/)) {
-    const match = /^\s*FAIL\s+(.+?)\s*$/.exec(line);
-    if (!match) continue;
-    let name = match[1];
+    const captured = parseMarkerName(line, 'FAIL');
+    if (captured === null) continue;
+    let name = captured;
     name = name.replace(/ \(\d+(?:\.\d+)?\s*m?s\)$/, '');
     if (!seen.has(name)) {
       seen.add(name);

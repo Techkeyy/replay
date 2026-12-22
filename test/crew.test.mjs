@@ -16,7 +16,7 @@ import {
   issueWorkflow,
   notesAgentSpec,
   notesModel,
-  notesSource,
+  getNotesSource,
 } from '../src/night.mjs';
 import { ROLE_TOOL_NAMES, buildFacts, cooldownIfNeeded, createRoleTools } from '../src/roles.mjs';
 
@@ -140,7 +140,7 @@ test('processIssue runs the whole crew for two issues, checkpoints before each r
     assert.equal(result.outcome, 'pr-opened');
   }
 
-  assert.equal(notesSource, 'template');
+  assert.equal(getNotesSource(), 'template');
   assert.equal(ctx.crew.notesSource, 'template');
   assert.equal(ctx.crew.toolJournal, 'file');
   assert.match(TOOL_JOURNAL_STATUS, /file/);
@@ -300,14 +300,14 @@ test('notesAgentSpec, notesModel and template replies follow the no-key contract
 
   const template = notesModel({}, { REPLAY_NO_LLM: '1', DEEPSEEK_API_KEY: 'sk-fake' });
   assert.equal(template.id, 'template');
-  assert.equal(notesSource, 'template');
+  assert.equal(getNotesSource(), 'template');
 
   const deepseek = notesModel({}, { DEEPSEEK_API_KEY: 'sk-fake-not-real' });
   assert.equal(deepseek.id, 'deepseek');
-  assert.equal(notesSource, 'deepseek');
+  assert.equal(getNotesSource(), 'deepseek');
   // Reset the module-level binding for other readers in this process.
   notesModel({}, {});
-  assert.equal(notesSource, 'template');
+  assert.equal(getNotesSource(), 'template');
 });
 
 test('template model writes a fact-backed sentence tagged as a template note', async () => {

@@ -58,9 +58,20 @@ export function buildCliArgs(options) {
   return args;
 }
 
+function explicitNodeEnv() {
+  const env = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value === undefined) continue;
+    if (key.toUpperCase() === 'PATH') continue;
+    env[key] = value;
+  }
+  return env;
+}
+
 function runSpawn(args, input) {
   return new Promise((resolve, reject) => {
-    const child = spawn('node', args, { windowsHide: true });
+    // The fixed Node binary needs no PATH lookup, so PATH is omitted from the explicit env.
+    const child = spawn(process.execPath, args, { windowsHide: true, env: explicitNodeEnv() });
     let stdout = '';
     let stderr = '';
     let settled = false;

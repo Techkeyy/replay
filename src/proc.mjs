@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
+import path from 'node:path';
 
 const MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
 
@@ -35,13 +36,30 @@ function collector(limit) {
  * Kill a process and its children.
  * @param {number} pid
  */
+function envWithoutPath() {
+  const env = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value === undefined) continue;
+    if (key.toUpperCase() === 'PATH') continue;
+    env[key] = value;
+  }
+  return env;
+}
+
+function taskkillPath() {
+  const systemRoot = process.env.SystemRoot || process.env.windir || 'C:\\Windows';
+  return path.join(systemRoot, 'System32', 'taskkill.exe');
+}
+
 export function killTree(pid) {
   if (!pid) return;
   if (process.platform === 'win32') {
     try {
-      spawnSync('taskkill', ['/F', '/T', '/PID', String(pid)], {
+      // taskkill is spawned by its fixed system path, so PATH is dropped from the explicit env.
+      spawnSync(taskkillPath(), ['/F', '/T', '/PID', String(pid)], {
         windowsHide: true,
         stdio: 'ignore',
+        env: envWithoutPath(),
       });
     } catch {
       // ignore kill failures

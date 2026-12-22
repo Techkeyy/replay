@@ -260,7 +260,10 @@ async function evaluateGateB({ config, worktree, testDir }) {
 }
 
 function sonarBase(config) {
-  return String(config.sonarHost || 'https://sonarcloud.io').replace(/\/+$/, '');
+  const base = String(config.sonarHost || 'https://sonarcloud.io');
+  let end = base.length;
+  while (end > 0 && base[end - 1] === '/') end -= 1;
+  return base.slice(0, end);
 }
 
 function sonarHeaders(config) {
@@ -404,11 +407,72 @@ function prShortName(url) {
   return match ? `${match[1]}#${match[2]}` : String(url || 'unknown');
 }
 
-function safeCloseComment(reason) {
-  return String(reason ?? 'gate C failed').replace(
-    /(?:[\w.-]+\/[\w.-]+)?#(\d+)\b/g,
-    (_match, number) => `issue ${number}`,
+function isIssueWordChar(ch) {
+  if (!ch) return false;
+  const code = ch.charCodeAt(0);
+  return (
+    (code >= 48 && code <= 57) ||
+    (code >= 65 && code <= 90) ||
+    (code >= 97 && code <= 122) ||
+    code === 95
   );
+}
+
+function isIssueRefChar(ch) {
+  return ch === '.' || ch === '-' || isIssueWordChar(ch);
+}
+
+function issueRefMatchStart(value, hashIndex, minStart) {
+  if (hashIndex === 0 || !isIssueRefChar(value[hashIndex - 1])) return -1;
+  let repoStart = hashIndex - 1;
+  while (repoStart > 0 && isIssueRefChar(value[repoStart - 1])) repoStart -= 1;
+  const slash = repoStart - 1;
+  if (slash < 0 || value[slash] !== '/') return -1;
+  const ownerEnd = slash - 1;
+  if (ownerEnd < 0 || !isIssueRefChar(value[ownerEnd])) return -1;
+  let ownerStart = ownerEnd;
+  while (ownerStart > 0 && isIssueRefChar(value[ownerStart - 1])) ownerStart -= 1;
+  if (ownerStart >= minStart) return ownerStart;
+  if (minStart <= ownerEnd && minStart >= ownerStart && isIssueRefChar(value[minStart])) {
+    return minStart;
+  }
+  return -1;
+}
+
+function replaceIssueRefs(text) {
+  const value = String(text ?? 'gate C failed');
+  let output = '';
+  let cursor = 0;
+  let index = 0;
+  while (index < value.length) {
+    if (value[index] !== '#') {
+      index += 1;
+      continue;
+    }
+    let digitsEnd = index + 1;
+    while (digitsEnd < value.length) {
+      const code = value.charCodeAt(digitsEnd);
+      if (code < 48 || code > 57) break;
+      digitsEnd += 1;
+    }
+    const hasDigits = digitsEnd > index + 1;
+    const boundary = digitsEnd >= value.length || !isIssueWordChar(value[digitsEnd]);
+    if (!hasDigits || !boundary) {
+      index += 1;
+      continue;
+    }
+    let start = issueRefMatchStart(value, index, cursor);
+    if (start < 0) start = index;
+    output += value.slice(cursor, start);
+    output += `issue ${value.slice(index + 1, digitsEnd)}`;
+    cursor = digitsEnd;
+    index = digitsEnd;
+  }
+  return output + value.slice(cursor);
+}
+
+function safeCloseComment(reason) {
+  return replaceIssueRefs(reason ?? 'gate C failed');
 }
 
 function buildPrBody({

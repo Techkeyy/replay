@@ -8,6 +8,17 @@ import { resolveCommand } from './config.mjs';
 const execFileAsync = promisify(execFile);
 
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+
+function stripTrailingVersionPunctuation(text) {
+  let end = text.length;
+  while (end > 0) {
+    const ch = text[end - 1];
+    if (ch !== '.' && ch !== ',' && ch !== ';' && ch !== ':') break;
+    end -= 1;
+  }
+  return text.slice(0, end);
+}
+
 const REPORTER_VERSION_RE = /(?:^|[^A-Za-z0-9])Prettier\s+v?([0-9][0-9A-Za-z.+-]*)/i;
 
 const loadedModules = new Map();
@@ -25,7 +36,7 @@ export function parseReporterVersion(body) {
   for (const line of lines) {
     const m = REPORTER_VERSION_RE.exec(line);
     if (!m) continue;
-    const candidate = m[1].replace(/[.,;:]+$/, '');
+    const candidate = stripTrailingVersionPunctuation(m[1]);
     return SEMVER_RE.test(candidate) ? candidate : null;
   }
   return null;

@@ -88,7 +88,9 @@ for (const rel of paths) {
   const base = path.basename(path.normalize(rel));
   if (base.startsWith('replay-')) {
     if (!fs.existsSync(path.join(cwd, '.fixed'))) {
-      failedPaths.push(`${rel.replace(/\/+$/, '')}/format.test.js`);
+      let end = rel.length;
+      while (end > 0 && rel[end - 1] === '/') end -= 1;
+      failedPaths.push(`${rel.slice(0, end)}/format.test.js`);
     }
     continue;
   }

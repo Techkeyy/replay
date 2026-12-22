@@ -3,6 +3,15 @@ import { resolveCommand } from './config.mjs';
 import { run as procRun } from './proc.mjs';
 import { buildCliArgs } from './replayer.mjs';
 import { getAttempts, recordAttempt } from './attempts.mjs';
+import {
+  isSpaceChar,
+  lastTestsSummary,
+  parseMarkerName,
+  splitLines,
+  stripTrailingSlashes,
+  stripTrailingSpacesTabs,
+  summaryCount,
+} from './text.mjs';
 
 const FAILURE_TAIL_CHARS = 5400;
 const FINAL_TEXT_CHARS = 4000;
@@ -42,10 +51,63 @@ function isGateBFailureText(failure) {
 }
 
 function parseJestFailedCount(output) {
-  const matches = [...output.matchAll(/^Tests:\s*(.+)$/gm)];
-  if (matches.length === 0) return 0;
-  const match = /(\d+)\s+failed/.exec(matches[matches.length - 1][1]);
-  return match ? Number(match[1]) : 0;
+  const summary = lastTestsSummary(output);
+  if (summary === null) return 0;
+  const count = summaryCount(summary, 'failed');
+  return count === null ? 0 : count;
+}
+
+function isJestDuration(inner) {
+  let index = 0;
+  const digitsStart = index;
+  while (index < inner.length) {
+    const code = inner.charCodeAt(index);
+    if (code < 48 || code > 57) break;
+    index += 1;
+  }
+  if (index === digitsStart) return false;
+  if (inner[index] === '.') {
+    index += 1;
+    const fractionStart = index;
+    while (index < inner.length) {
+      const code = inner.charCodeAt(index);
+      if (code < 48 || code > 57) break;
+      index += 1;
+    }
+    if (index === fractionStart) return false;
+  }
+  while (index < inner.length && isSpaceChar(inner[index])) index += 1;
+  if (inner[index] === 'm') index += 1;
+  if (inner[index] !== 's') return false;
+  return index + 1 === inner.length;
+}
+
+function parseCrossTestName(line) {
+  const text = String(line);
+  let index = 0;
+  while (index < text.length && isSpaceChar(text[index])) index += 1;
+  if (!text.startsWith('✕', index)) return null;
+  index += 1;
+  if (index >= text.length || !isSpaceChar(text[index])) return null;
+  const segment = text.slice(index);
+  let start = 0;
+  while (start < segment.length && isSpaceChar(segment[start])) start += 1;
+  if (start === segment.length) {
+    return segment.length >= 2 ? segment.slice(-1) : null;
+  }
+  const rest = segment.slice(start);
+  let end = rest.length;
+  while (end > 0 && isSpaceChar(rest[end - 1])) end -= 1;
+  const trimmed = rest.slice(0, end);
+  if (trimmed[trimmed.length - 1] === ')') {
+    const open = trimmed.lastIndexOf('(');
+    if (open > 0 && isSpaceChar(trimmed[open - 1]) && isJestDuration(trimmed.slice(open + 1, -1))) {
+      let captureEnd = open;
+      while (captureEnd > 0 && isSpaceChar(trimmed[captureEnd - 1])) captureEnd -= 1;
+      if (captureEnd > 0) return trimmed.slice(0, captureEnd);
+    }
+  }
+  return trimmed;
 }
 
 function parseJestFailedTestNames(output) {
@@ -53,12 +115,10 @@ function parseJestFailedTestNames(output) {
   const seen = new Set();
   for (const rawLine of output.split(/\r?\n/)) {
     const line = rawLine.replace(ANSI_RE, '');
-    let match = /^\s*●\s+(.+?)\s*$/.exec(line);
-    if (!match) {
-      match = /^\s*✕\s+(.+?)(?:\s+\(\d+(?:\.\d+)?\s*m?s\))?\s*$/.exec(line);
-    }
-    if (!match) continue;
-    let name = match[1].replace(/\s+/g, ' ').trim();
+    let name = parseMarkerName(line, '●');
+    if (name === null) name = parseCrossTestName(line);
+    if (name === null) continue;
+    name = name.replace(/\s+/g, ' ').trim();
     if (!name || /^console$/i.test(name)) continue;
     if (name.length > MAX_TEST_NAME_CHARS) {
       name = `${name.slice(0, MAX_TEST_NAME_CHARS - 3)}...`;
@@ -69,9 +129,9 @@ function parseJestFailedTestNames(output) {
   }
   if (names.length === 0) {
     for (const rawLine of output.split(/\r?\n/)) {
-      const match = /^\s*FAIL\s+(.+?)\s*$/.exec(rawLine.replace(ANSI_RE, ''));
-      if (!match) continue;
-      const name = match[1].replace(/\(\d+(?:\.\d+)?\s*m?s\)$/, '').trim();
+      const captured = parseMarkerName(rawLine.replace(ANSI_RE, ''), 'FAIL');
+      if (captured === null) continue;
+      const name = captured.replace(/\(\d+(?:\.\d+)?\s*m?s\)$/, '').trim();
       if (!name || seen.has(name)) continue;
       seen.add(name);
       names.push(name);
@@ -82,6 +142,18 @@ function parseJestFailedTestNames(output) {
 
 function looksLikeDiffLine(line) {
   return /^\s*(?:@@|[-+]\s|[-+]$)/.test(line);
+}
+
+function hasChangeMark(text) {
+  for (const line of splitLines(text)) {
+    let index = 0;
+    while (index < line.length && isSpaceChar(line[index])) index += 1;
+    const ch = line[index];
+    if (ch !== '-' && ch !== '+') continue;
+    const next = line[index + 1];
+    if (next === undefined || isSpaceChar(next)) return true;
+  }
+  return false;
 }
 
 function extractJestDiffs(output) {
@@ -117,7 +189,7 @@ function extractJestDiffs(output) {
     }
     while (block.length > 0 && block[block.length - 1].trim() === '') block.pop();
     const text = block.join('\n').trim();
-    const hasChange = /^\s*[-+]\s/m.test(text) || /^\s*[-+]$/m.test(text) || /@@/.test(text);
+    const hasChange = hasChangeMark(text) || /@@/.test(text);
     if (text && hasChange && !diffs.includes(text)) {
       diffs.push(text);
       index = Math.max(cursor, index + 1);
@@ -391,7 +463,7 @@ function parsePorcelainStatus(text) {
     .replace(/\r\n?/g, '\n')
     .split('\n')) {
     if (rawLine.trim() === '') continue;
-    const line = rawLine.replace(/[ \t]+$/, '');
+    const line = stripTrailingSpacesTabs(rawLine);
     let filePart = line.length > 3 ? line.slice(3) : line.slice(2).trim();
     if (filePart.includes(' -> ')) filePart = filePart.split(' -> ').pop();
     if (filePart.startsWith('"') && filePart.endsWith('"')) {
@@ -411,12 +483,12 @@ function buildIgnoreFilter(worktree, testDir) {
   if (testDir) {
     const abs = path.isAbsolute(testDir) ? testDir : path.resolve(worktree, testDir);
     const rel = path.relative(path.resolve(worktree), abs).split(path.sep).join('/');
-    if (rel && !rel.startsWith('..')) testRel = rel.replace(/\/+$/, '');
+    if (rel && !rel.startsWith('..')) testRel = stripTrailingSlashes(rel);
   }
   const ignoredNames = ['node_modules', '.tirion', '.agents', '.claude'];
   return (filePath) => {
     if (!filePath) return true;
-    const norm = filePath.replace(/^\.\//, '').replace(/\/+$/, '');
+    const norm = stripTrailingSlashes(filePath.replace(/^\.\//, ''));
     if (testRel && (norm === testRel || norm.startsWith(`${testRel}/`))) return true;
     for (const name of ignoredNames) {
       if (norm === name || norm.startsWith(`${name}/`)) return true;

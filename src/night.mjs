@@ -28,7 +28,11 @@ export const TOOL_JOURNAL_STATUS = 'file (state/tool-journal)';
 export const NOTES_INSTRUCTIONS =
   'Write one or two plain sentences saying what happened to this issue. Copy every number and id exactly from the facts; do not add any number that is not in the facts.';
 
-export let notesSource = 'template';
+let notesSource = 'template';
+
+export function getNotesSource() {
+  return notesSource;
+}
 
 function textOf(content) {
   if (typeof content === 'string') return content;

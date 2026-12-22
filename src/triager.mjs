@@ -7,6 +7,7 @@ import {
   worktreePath,
 } from './gitops.mjs';
 import { runJest } from './jest.mjs';
+import { stripTrailingLineWhitespace } from './text.mjs';
 
 export const SKIP_LABELS = [
   'status:needs discussion',
@@ -210,7 +211,7 @@ function computeNonDefaultOptions(options, supportInfo) {
 
   const source = options && typeof options === 'object' ? options : {};
   const result = {};
-  const keys = Object.keys(source).sort();
+  const keys = Object.keys(source).sort((a, b) => a.localeCompare(b));
   for (const key of keys) {
     if (EXCLUDED_OPTION_KEYS.has(key)) continue;
     const value = source[key];
@@ -274,10 +275,9 @@ export function substituteSnapshotOutput(snapshotText, expected) {
   const closing = CLOSING_RULE_RE.exec(rest);
   if (!closing) return null;
   const closingIndex = afterMarker + closing.index;
-  const escaped = String(expected ?? '')
-    .replace(/\r\n?/g, '\n')
-    .replace(/[ \t\r\n]+$/, '')
-    .replace(/`|\\|\$\{/g, '\\$&');
+  const escaped = stripTrailingLineWhitespace(
+    String(expected ?? '').replace(/\r\n?/g, '\n'),
+  ).replace(/`|\\|\$\{/g, '\\$&');
   const before = snapshotText.slice(0, afterMarker);
   const after = snapshotText.slice(closingIndex);
   return `${before}\n${escaped}\n\n${after}`;
@@ -293,9 +293,9 @@ function makePlainTestJs({ worktree, testDir, inputName, lang, options, expected
   const prettierEntry = path.join(worktree, 'tests', 'config', 'prettier-entry.js');
   const importPath = relativeImport(testDir, prettierEntry);
   const formatOptions = { ...options, parser: lang.parser };
-  const expectedText = String(expected ?? '')
-    .replace(/\r\n?/g, '\n')
-    .replace(/[ \t\r\n]+$/, '');
+  const expectedText = stripTrailingLineWhitespace(
+    String(expected ?? '').replace(/\r\n?/g, '\n'),
+  );
   return [
     'import assert from "node:assert/strict";',
     'import fs from "node:fs";',

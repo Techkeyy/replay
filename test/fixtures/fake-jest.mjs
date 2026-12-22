@@ -89,7 +89,9 @@ if (outputIndex >= 0 && closingIndex > outputIndex) {
   while (inner.length > 0 && inner[inner.length - 1] === '') inner.pop();
   snapshotOutput = inner.join('\n');
 }
-const actual = wrongOutput.replace(/\n+$/, '');
+let actualEnd = wrongOutput.length;
+while (actualEnd > 0 && wrongOutput[actualEnd - 1] === '\n') actualEnd -= 1;
+const actual = wrongOutput.slice(0, actualEnd);
 if (snapshotOutput === actual) {
   console.log('Tests: 1 passed, 1 total');
   process.exit(0);

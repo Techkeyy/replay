@@ -236,38 +236,39 @@ function parseStartArgs(args) {
     if (index + 1 >= args.length) return { value: undefined, next: index };
     return { value: args[index + 1], next: index + 1 };
   }
-  for (let i = 0; i < args.length; i++) {
+  let i = 0;
+  while (i < args.length) {
     const arg = args[i];
     if (arg === '--hours' || arg.startsWith('--hours=')) {
       const got = valueFor(arg, '--hours', i);
-      i = got.next;
       const value = Number(got.value);
       if (got.value === undefined || !Number.isFinite(value) || value < 0) {
         return { error: 'invalid --hours value' };
       }
       opts.hours = value;
+      i = got.next + 1;
     } else if (arg === '--max-issues' || arg.startsWith('--max-issues=')) {
       const got = valueFor(arg, '--max-issues', i);
-      i = got.next;
       if (got.value === undefined || !/^\d+$/.test(String(got.value)) || Number(got.value) <= 0) {
         return { error: 'invalid --max-issues value' };
       }
       opts.maxIssues = Number(got.value);
+      i = got.next + 1;
     } else if (arg === '--cooldown-sec' || arg.startsWith('--cooldown-sec=')) {
       const got = valueFor(arg, '--cooldown-sec', i);
-      i = got.next;
       const value = Number(got.value);
       if (got.value === undefined || !Number.isFinite(value) || value < 0) {
         return { error: 'invalid --cooldown-sec value' };
       }
       opts.cooldownSec = value;
+      i = got.next + 1;
     } else if (arg === '--max-workers' || arg.startsWith('--max-workers=')) {
       const got = valueFor(arg, '--max-workers', i);
-      i = got.next;
       if (got.value === undefined || !/^\d+$/.test(String(got.value)) || Number(got.value) <= 0) {
         return { error: 'invalid --max-workers value' };
       }
       opts.maxWorkers = Number(got.value);
+      i = got.next + 1;
     } else {
       return { error: `unknown argument: ${arg}` };
     }
