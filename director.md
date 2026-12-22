@@ -92,3 +92,7 @@ Writes go only to our own fork and our own repo. No comments or PRs upstream wit
   - BLOCKER found: SonarCloud automatic analysis never analyses a plain pushed branch (404 after 20 min). SOLVED by director probe: a DRAFT PR inside the fork (Techkeyy/prettier#1) went from gate NONE to OK in about 90 s. Gate c is redesigned around fork draft PRs (OK leads to gh pr ready; ERROR leads to one Tirion retry with the Sonar issues; else close).
   - Also sent: gate b by language family, notes attribution, a trimmed judge-facing report.
 - Name locked by owner: **Replay**.
+- 2026-12-22 13:32 UTC: **6.5 h unattended night STARTED on the VPS** (systemd unit replay-night, CPUQuota 70%, MemoryMax 1500M, Restart=on-failure). Ends about 20:03 UTC. Log: /opt/replay/runs/2026-12-22/shift.log.
+  - Before it: VPS trials opened Techkeyy/prettier#3 (#18005, Sonar OK). An old gh 2.45 failed on `pr edit` (Projects classic), so it was upgraded to 2.108. The drill passed on the VPS. The second trial resumed #18005 from its checkpoint with no duplicate PR.
+  - Tirion fixed all 34 SonarQube issues on replay main (sess_c87bc3eb9f443146); 160/160 tests run by the director; pushed f2b59e1.
+  - Known: test 73 fails only as root (chmod doesn't bind root); not a product bug.
