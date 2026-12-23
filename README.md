@@ -2,17 +2,18 @@
 
 Replay works through Prettier's open bug reports overnight, re-runs each reporter's playground link, has Tirion fix the ones that are still broken, and keeps a fix only if it passes three gates.
 
-**[Demo video (2:33)](https://youtu.be/idBqVx7qZF4)** · **[29 gated PRs on my Prettier fork](https://github.com/Techkeyy/prettier/pulls?q=is%3Apr+is%3Aopen+-is%3Adraft)** · **[The night's log](runs/2026-12-22/shift.log)** · **[Morning report](runs/2026-12-22/morning-report.md)** · **[Pull-the-plug recording](docs/evidence/kill-resume.cast)** · **[SonarQube: this repo](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main)** · **[SonarQube: the fixes](https://sonarcloud.io/project/pull_requests_list?id=Techkeyy_prettier)** · [Every Tirion session](docs/tirion-sessions.md)
+**[Demo video (2:33)](https://youtu.be/idBqVx7qZF4)** · **[29 gated PRs on my Prettier fork](https://github.com/Techkeyy/prettier/pulls?q=is%3Apr+is%3Aopen+-is%3Adraft)** · **[The night's log](runs/2026-12-22/shift.log)** · **[Morning report](https://techkeyy.github.io/replay/runs/2026-12-22/morning-report.html)** · **[Pull-the-plug recording](docs/evidence/kill-resume.cast)** · **[SonarQube: this repo](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main)** · **[SonarQube: the fixes](https://sonarcloud.io/project/pull_requests_list?id=Techkeyy_prettier)** · [Every Tirion session](docs/tirion-sessions.md)
 
 ### Judges, start here
 
 | | |
 |---|---|
 | **Watch** | [Demo video, 2:33](https://youtu.be/idBqVx7qZF4) |
-| **6 hours unattended** | [shift.log](runs/2026-12-22/shift.log), 13:32 to 20:04 UTC, and the [morning report](runs/2026-12-22/morning-report.md) it left |
+| **6 hours unattended** | [shift.log](runs/2026-12-22/shift.log), 13:32 to 20:04 UTC, and the morning report it left ([web page](https://techkeyy.github.io/replay/runs/2026-12-22/morning-report.html), [Markdown](runs/2026-12-22/morning-report.md)) |
 | **SonarQube gate on main** | [Passing, on SonarQube Cloud](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main) |
 | **Pull the plug** | [What happened when I killed the real night](#pulling-the-plug-on-the-real-night). Try it without accounts: `npm ci`, then `node bin/replay.mjs drill` |
 | **Best catch** | [#20590](#sonarqube-said-no-and-it-was-right): 2,620 tests said yes, SonarQube said no |
+| **The catch that held up** | [PR 26](https://github.com/Techkeyy/prettier/pull/26) (#20046): SonarQube sent it back too, Tirion fixed it, and it still held up when tried on [new inputs](runs/2026-12-22/hand-check.md) |
 | **Are the fixes right?** | **28 of 29 pass Prettier's full test suite** ([results](runs/2026-12-22/full-suite.json)). A closer look found a real problem in **7 of the 29**, including the best catch, and 4 more that only fix part of the bug ([what's wrong with each](runs/2026-12-22/second-look.md)) |
 | **Judged one by one** | [10 fixes, before and after](runs/2026-12-22/hand-check.md), picked by a fixed rule: 5 good, 4 partly, 1 wrong. Judged by Claude Code, not by a person |
 
