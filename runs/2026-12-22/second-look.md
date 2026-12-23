@@ -9,7 +9,7 @@ What was done:
 3. The source change of all 29 was read (by Claude Code), and every suspicious one was run on inputs the reporter didn't give.
 4. **Ten fixes, picked by a rule**, were judged one by one on new inputs, also by Claude Code. [Verdicts](hand-check.md)
 
-Nothing was sent to prettier/prettier. PR 34 went back to draft on the fork, and PR 28 has a note. The night's log, patches and morning report are unchanged.
+Nothing was sent to prettier/prettier. PRs 33 and 34 went back to draft on the fork, and PR 28 has a note. The night's log, patches and morning report are unchanged.
 
 ## The seven with a problem
 

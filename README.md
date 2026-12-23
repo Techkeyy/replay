@@ -2,7 +2,7 @@
 
 Replay works through Prettier's open bug reports overnight, re-runs each reporter's playground link, has Tirion fix the ones that are still broken, and keeps a fix only if it passes three gates.
 
-**[Demo video (2:33)](https://youtu.be/idBqVx7qZF4)** · **[30 gated PRs on my Prettier fork](https://github.com/Techkeyy/prettier/pulls?q=is%3Apr+is%3Aopen+-is%3Adraft)** · **[The night's log](runs/2026-12-22/shift.log)** · **[Morning report](runs/2026-12-22/morning-report.md)** · **[Pull-the-plug recording](docs/evidence/kill-resume.cast)** · **[SonarQube: this repo](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main)** · **[SonarQube: the fixes](https://sonarcloud.io/project/pull_requests_list?id=Techkeyy_prettier)** · [Every Tirion session](docs/tirion-sessions.md)
+**[Demo video (2:33)](https://youtu.be/idBqVx7qZF4)** · **[29 gated PRs on my Prettier fork](https://github.com/Techkeyy/prettier/pulls?q=is%3Apr+is%3Aopen+-is%3Adraft)** · **[The night's log](runs/2026-12-22/shift.log)** · **[Morning report](runs/2026-12-22/morning-report.md)** · **[Pull-the-plug recording](docs/evidence/kill-resume.cast)** · **[SonarQube: this repo](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main)** · **[SonarQube: the fixes](https://sonarcloud.io/project/pull_requests_list?id=Techkeyy_prettier)** · [Every Tirion session](docs/tirion-sessions.md)
 
 ### Judges, start here
 
@@ -55,7 +55,7 @@ Replay answers that while you sleep. In the morning you get one report: what's a
 | Restarts | 1 (the deliberate kill below) |
 | Tirion cost (66 attempts) | $1.65 |
 
-**Why the fork shows 30 ready PRs.** The 29 above, plus 2 from a trial run before the night ([#2](https://github.com/Techkeyy/prettier/pull/2), [#3](https://github.com/Techkeyy/prettier/pull/3)), minus [#34](https://github.com/Techkeyy/prettier/pull/34), which went back to draft after the [second look](#are-the-29-fixes-right).
+**Why the fork shows 29 ready PRs.** The 29 above, plus 2 from a trial run before the night ([#2](https://github.com/Techkeyy/prettier/pull/2), [#3](https://github.com/Techkeyy/prettier/pull/3)), minus [#33](https://github.com/Techkeyy/prettier/pull/33) and [#34](https://github.com/Techkeyy/prettier/pull/34), which went back to draft after the [second look](#are-the-29-fixes-right).
 
 **What I touched while it ran.** Nothing in Replay's code, state or decisions. The small server nearly ran out of disk (low point: 108 MB), because Tirion's caches and finished checkouts piled up, so I set up a timer that cleaned finished issues' files and tightened it twice. Replay now does that itself (`disk-care.mjs`), but that part was written after the night.
 
