@@ -2,7 +2,7 @@
 
 Replay works through Prettier's open bug reports overnight, re-runs each reporter's playground link, has Tirion fix the ones that are still broken, and keeps a fix only if it passes three gates.
 
-**[31 gated PRs on my Prettier fork](https://github.com/Techkeyy/prettier/pulls?q=is%3Apr+is%3Aopen+-is%3Adraft)** · **[The night's log](runs/2026-12-22/shift.log)** · **[Morning report](runs/2026-12-22/morning-report.md)** · **[Pull-the-plug recording](docs/evidence/kill-resume.cast)** · **[SonarQube: this repo](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main)** · **[SonarQube: the fixes](https://sonarcloud.io/project/pull_requests_list?id=Techkeyy_prettier)** · [Every Tirion session](docs/tirion-sessions.md)
+**[Demo video (2:33)](https://youtu.be/idBqVx7qZF4)** · **[31 gated PRs on my Prettier fork](https://github.com/Techkeyy/prettier/pulls?q=is%3Apr+is%3Aopen+-is%3Adraft)** · **[The night's log](runs/2026-12-22/shift.log)** · **[Morning report](runs/2026-12-22/morning-report.md)** · **[Pull-the-plug recording](docs/evidence/kill-resume.cast)** · **[SonarQube: this repo](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main)** · **[SonarQube: the fixes](https://sonarcloud.io/project/pull_requests_list?id=Techkeyy_prettier)** · [Every Tirion session](docs/tirion-sessions.md)
 
 Open-source projects carry hundreds of open reports. Some are already fixed and nobody noticed. Many are still broken, and checking each one by hand takes time nobody has. A maintainer opening the tracker on a Monday asks:
 
