@@ -15,7 +15,7 @@ Replay works through Prettier's open bug reports overnight, re-runs each reporte
 | **Best catch** | [#20590](#sonarqube-said-no-and-it-was-right): 2,620 tests said yes, SonarQube said no |
 | **The catch that held up** | [PR 26](https://github.com/Techkeyy/prettier/pull/26) (#20046): SonarQube sent it back too, Tirion fixed it, and it still held up when tried on [new inputs](runs/2026-12-22/hand-check.md) |
 | **Are the fixes right?** | **28 of 29 pass Prettier's full test suite** ([results](runs/2026-12-22/full-suite.json)). A closer look found a real problem in **7 of the 29**, including the best catch, and 4 more that only fix part of the bug ([what's wrong with each](runs/2026-12-22/second-look.md)) |
-| **Judged one by one** | [10 fixes, before and after](runs/2026-12-22/hand-check.md), picked by a fixed rule: 5 good, 4 partly, 1 wrong. Judged by Claude Code, not by a person |
+| **Judged one by one** | [10 fixes, before and after](runs/2026-12-22/hand-check.md), picked by a fixed rule: 5 good, 4 partly, 1 wrong. Judged by Claude Code; I then judged three of them myself (PRs 20, 30 and 36) and agreed |
 
 Open-source projects carry hundreds of open reports. Some are already fixed and nobody noticed. Many are still broken, and checking each one by hand takes time nobody has. A maintainer opening the tracker on a Monday asks:
 

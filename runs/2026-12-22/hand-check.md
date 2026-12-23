@@ -1,6 +1,8 @@
 # 10 fixes, judged one by one
 
-**Judged by Claude Code (an AI), not by a person.** The entrant asked it to. Claude Code also directed the build, so this is not an independent review. The outputs are below, so you can judge for yourself.
+**All ten were judged by Claude Code (an AI). Three of them, PRs 20, 30 and 36, were then also judged by a person**, Techkeyy, who entered Replay. Techkeyy read each code change, the original issue and the test results, but had seen Claude Code's verdicts first and didn't try new inputs.
+
+The entrant asked Claude Code to judge them. Claude Code also directed the build, so this is not an independent review. The outputs are below, so you can judge for yourself.
 
 **Result: 5 good, 4 partly, 1 wrong.**
 
@@ -289,6 +291,8 @@ Issue [#17907](https://github.com/prettier/prettier/issues/17907) · [PR 20](htt
 
 **Why:** The brackets stay, so Vue's linter no longer mistakes `|` for a filter. It also works in `{{ }}`, and real filters without brackets are untouched.
 
+**Techkeyy's verdict:** Good. It keeps brackets only where you wrote them around a chain of `|`, only in Vue templates, which is what the reporter asked. Real filters are left alone, and it passes Prettier's full suite.
+
 Input:
 
 ````vue
@@ -541,6 +545,8 @@ Issue [#20608](https://github.com/prettier/prettier/issues/20608) · [PR 30](htt
 
 **Why:** The link works again. `&amp;`, escaped characters and `[x][label]` links are also right.
 
+**Techkeyy's verdict:** Good. It prints the label exactly as written, so `[RFC&nbsp;9111]` works as a link again. It passes the full suite and the tests from two other fixes for the same bug.
+
 Input:
 
 ````markdown
@@ -732,6 +738,8 @@ Issue [#10662](https://github.com/prettier/prettier/issues/10662) · [PR 36](htt
 **Verdict:** Good
 
 **Why:** The closing bracket gets its own line, so the loop body is easy to see. `for...in` and `for await` work too, and short loops stay on one line.
+
+**Techkeyy's verdict:** Good, with one doubt. The `) {` moves to its own line as the reporter asked, and it passes the full suite. Prettier's maintainers might want the chain indented too, so expect style comments.
 
 Input:
 
