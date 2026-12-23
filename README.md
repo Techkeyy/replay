@@ -13,8 +13,8 @@ Replay works through Prettier's open bug reports overnight, re-runs each reporte
 | **SonarQube gate on main** | [Passing, on SonarQube Cloud](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main) |
 | **Pull the plug** | [What happened when I killed the real night](#pulling-the-plug-on-the-real-night). Try it without accounts: `npm ci`, then `node bin/replay.mjs drill` |
 | **Best catch** | [#20590](#sonarqube-said-no-and-it-was-right): 2,620 tests said yes, SonarQube said no |
-| **Are the fixes right?** | **28 of 29 pass Prettier's full test suite** ([results](runs/2026-12-22/full-suite.json)). A closer look found a real problem in **6 of the 29**, including the best catch ([what's wrong with each](runs/2026-12-22/second-look.md)) |
-| **Judged by a person** | [10 fixes, before and after](runs/2026-12-22/hand-check.md), picked by a fixed rule |
+| **Are the fixes right?** | **28 of 29 pass Prettier's full test suite** ([results](runs/2026-12-22/full-suite.json)). A closer look found a real problem in **7 of the 29**, including the best catch, and 4 more that only fix part of the bug ([what's wrong with each](runs/2026-12-22/second-look.md)) |
+| **Judged one by one** | [10 fixes, before and after](runs/2026-12-22/hand-check.md), picked by a fixed rule: 5 good, 4 partly, 1 wrong. Judged by Claude Code, not by a person |
 
 Open-source projects carry hundreds of open reports. Some are already fixed and nobody noticed. Many are still broken, and checking each one by hand takes time nobody has. A maintainer opening the tracker on a Monday asks:
 
@@ -49,7 +49,7 @@ Replay answers that while you sleep. In the morning you get one report: what's a
 | Passed the gates as they were that night | 32 |
 | Pulled by me afterwards: they had rewritten Prettier's existing snapshots ([below](#the-hole-i-found-after-the-night)) | 3 |
 | **Fixes left standing after the night** | **29** |
-| ...with no problem found in the [second look](#are-the-29-fixes-right) the next morning | 23 |
+| ...with no problem found in the [second look](#are-the-29-fixes-right) the next morning | 18 |
 | Fixes SonarQube sent back to Tirion | 11 |
 | ...that Tirion then fixed, and passed all three gates | 2 |
 | Restarts | 1 (the deliberate kill below) |
@@ -203,8 +203,9 @@ Three gates passing doesn't make a fix right, so the next morning I had all 29 c
 - **Prettier's full test suite, on clean GitHub machines:** 28 of 29 pass all of its 34,700+ tests. [PR 34](https://github.com/Techkeyy/prettier/pull/34) breaks one: Replay had only run the GraphQL tests, and the broken one is GraphQL inside JavaScript. It is back in draft. [Public run](https://github.com/Techkeyy/replay/actions/runs/51273819794)
 - **Tests written by other people:** contributors have open pull requests for 11 of the same bugs. For 3 of the fixes, a contributor's tests for the bug fail on plain Prettier and all pass on Replay's version ([PR 18](https://github.com/Techkeyy/prettier/pull/18), [27](https://github.com/Techkeyy/prettier/pull/27), [30](https://github.com/Techkeyy/prettier/pull/30)). Another contributor's test found the problem in #20590 below. The [full table](runs/2026-12-22/second-look.md#contributors-tests) has the rest.
 - **Reading every change and trying new inputs:** this found five more with a real problem. Two add a line break only for the reporter's kind of input, one is partial with a side effect, one leaves extra spaces inside a sentence, and the best catch, #20590, can turn plain text into a list in a rare case.
+- **Judging ten fixes one by one:** Claude Code tried ten fixes, picked by a rule, on more new inputs. It found a seventh problem ([PR 33](https://github.com/Techkeyy/prettier/pull/33) only works if there is a comment after the bracket) and four that only fix part of the bug. [Verdicts](runs/2026-12-22/hand-check.md)
 
-So 23 of 29 have no known problem. That isn't proof they are right. [second-look.md](runs/2026-12-22/second-look.md) shows each problem with its input and output, and what Replay should do about it.
+So 18 of 29 have no known problem. That isn't proof they are right, and only ten got the closest check. [second-look.md](runs/2026-12-22/second-look.md) shows each problem with its input and output, and what Replay should do about it.
 
 ---
 

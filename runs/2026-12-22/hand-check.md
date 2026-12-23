@@ -1,23 +1,29 @@
-# Hand check: 10 fixes, judged by a person
+# 10 fixes, judged one by one
 
-These 10 were picked by a rule, not by looks: every third fix by pull request number, starting with the first. The rule happens to miss all six fixes with a known problem, so these 10 look better than the full 29. Those six are in [second-look.md](second-look.md).
+**Judged by Claude Code (an AI), not by a person.** The entrant asked it to. Claude Code also directed the build, so this is not an independent review. The outputs are below, so you can judge for yourself.
 
-The outputs below were made by running plain Prettier (`0bf0ad528`) and the fix on the reporter's own input. The verdicts are filled in by hand. An empty verdict means nobody has judged that fix yet.
+**Result: 5 good, 4 partly, 1 wrong.**
 
-For each one: does the new output match what the reporter asked for, and would you want it in your own code?
+These 10 were picked by a rule, not by looks: every third fix by pull request number, starting with the first. None of the six fixes already known to have a problem is among them. This check found a seventh. All seven are in [second-look.md](second-look.md).
+
+Each verdict compares the output with what the reporter asked for, then tries the fix on inputs the reporter didn't give. The outputs were made by running plain Prettier (`0bf0ad528`) and the fix on the reporter's own input.
+
+- **Good**: does what the reporter asked, and held up on the other inputs tried.
+- **Partly**: right for the reporter's example, but the same bug remains in close variations.
+- **Wrong**: the bug is still there without a detail of the reporter's example that has nothing to do with it.
 
 | # | Issue | Pull request | Verdict |
 |---|---|---|---|
-| 1 | [#5736](https://github.com/prettier/prettier/issues/5736) trailingComma setting is not respected in SCSS lists/maps. | [PR 6](https://github.com/Techkeyy/prettier/pull/6) |  |
-| 2 | [#12992](https://github.com/prettier/prettier/issues/12992) [Markdown] Leading spaces aren't trimmed completely from numbered lists | [PR 11](https://github.com/Techkeyy/prettier/pull/11) |  |
-| 3 | [#15998](https://github.com/prettier/prettier/issues/15998) Unnecessary parentheses for calculation. | [PR 16](https://github.com/Techkeyy/prettier/pull/16) |  |
-| 4 | [#17907](https://github.com/prettier/prettier/issues/17907) Format | [PR 20](https://github.com/Techkeyy/prettier/pull/20) |  |
-| 5 | [#20046](https://github.com/prettier/prettier/issues/20046) Markdown: double underscores inside emphasis can truncate the span | [PR 26](https://github.com/Techkeyy/prettier/pull/26) |  |
-| 6 | [#20608](https://github.com/prettier/prettier/issues/20608) Markdown: reference definition labels are decoded, breaking the link (regression in 3.9.0) | [PR 30](https://github.com/Techkeyy/prettier/pull/30) |  |
-| 7 | [#8879](https://github.com/prettier/prettier/issues/8879) issue with a nested unary (not) condition | [PR 33](https://github.com/Techkeyy/prettier/pull/33) |  |
-| 8 | [#10662](https://github.com/prettier/prettier/issues/10662) Poor readability in for loop with modified array | [PR 36](https://github.com/Techkeyy/prettier/pull/36) |  |
-| 9 | [#15921](https://github.com/prettier/prettier/issues/15921) Element after one with comment in number array can overrun print width | [PR 39](https://github.com/Techkeyy/prettier/pull/39) |  |
-| 10 | [#16955](https://github.com/prettier/prettier/issues/16955) Unexpected formatting with parenthesized ternary and `--experimental-ternaries` | [PR 43](https://github.com/Techkeyy/prettier/pull/43) |  |
+| 1 | [#5736](https://github.com/prettier/prettier/issues/5736) trailingComma setting is not respected in SCSS lists/maps. | [PR 6](https://github.com/Techkeyy/prettier/pull/6) | Partly |
+| 2 | [#12992](https://github.com/prettier/prettier/issues/12992) [Markdown] Leading spaces aren't trimmed completely from numbered lists | [PR 11](https://github.com/Techkeyy/prettier/pull/11) | Partly |
+| 3 | [#15998](https://github.com/prettier/prettier/issues/15998) Unnecessary parentheses for calculation. | [PR 16](https://github.com/Techkeyy/prettier/pull/16) | Partly |
+| 4 | [#17907](https://github.com/prettier/prettier/issues/17907) Format | [PR 20](https://github.com/Techkeyy/prettier/pull/20) | Good |
+| 5 | [#20046](https://github.com/prettier/prettier/issues/20046) Markdown: double underscores inside emphasis can truncate the span | [PR 26](https://github.com/Techkeyy/prettier/pull/26) | Good |
+| 6 | [#20608](https://github.com/prettier/prettier/issues/20608) Markdown: reference definition labels are decoded, breaking the link (regression in 3.9.0) | [PR 30](https://github.com/Techkeyy/prettier/pull/30) | Good |
+| 7 | [#8879](https://github.com/prettier/prettier/issues/8879) issue with a nested unary (not) condition | [PR 33](https://github.com/Techkeyy/prettier/pull/33) | Wrong |
+| 8 | [#10662](https://github.com/prettier/prettier/issues/10662) Poor readability in for loop with modified array | [PR 36](https://github.com/Techkeyy/prettier/pull/36) | Good |
+| 9 | [#15921](https://github.com/prettier/prettier/issues/15921) Element after one with comment in number array can overrun print width | [PR 39](https://github.com/Techkeyy/prettier/pull/39) | Good |
+| 10 | [#16955](https://github.com/prettier/prettier/issues/16955) Unexpected formatting with parenthesized ternary and `--experimental-ternaries` | [PR 43](https://github.com/Techkeyy/prettier/pull/43) | Partly |
 
 ---
 
@@ -25,9 +31,9 @@ For each one: does the new output match what the reporter asked for, and would y
 
 Issue [#5736](https://github.com/prettier/prettier/issues/5736) · [PR 6](https://github.com/Techkeyy/prettier/pull/6) · options `{"parser":"scss","arrowParens":"avoid"}`
 
-**Verdict:** 
+**Verdict:** Partly
 
-**Why:** 
+**Why:** The reporter's list now keeps its last comma. A list whose last item is another list still doesn't get one: `("a", "b", ("c", "d"))` when it is broken over several lines.
 
 Input:
 
@@ -111,9 +117,9 @@ index 109f675..303b19a 100644
 
 Issue [#12992](https://github.com/prettier/prettier/issues/12992) · [PR 11](https://github.com/Techkeyy/prettier/pull/11) · options `{"parser":"markdown","trailingComma":"es5"}`
 
-**Verdict:** 
+**Verdict:** Partly
 
-**Why:** 
+**Why:** `1.` followed by six spaces now becomes one space, as asked. With two or three spaces (`1.  a`) it still prints two, so a smaller mistake gets a worse result. A contributor also suggested in the thread that this alignment may be on purpose.
 
 Input:
 
@@ -218,9 +224,9 @@ index bffce2c..4c8141a 100644
 
 Issue [#15998](https://github.com/prettier/prettier/issues/15998) · [PR 16](https://github.com/Techkeyy/prettier/pull/16) · options `{"parser":"babel"}`
 
-**Verdict:** 
+**Verdict:** Partly
 
-**Why:** 
+**Why:** The reporter's line is right. The same sum as an argument, `f(a * b / c)`, or inside an addition, `a * b / c + d`, still gets the extra brackets, so the style is now inconsistent. The value never changes.
 
 Input:
 
@@ -279,9 +285,9 @@ index 6e94bb4..619139f 100644
 
 Issue [#17907](https://github.com/prettier/prettier/issues/17907) · [PR 20](https://github.com/Techkeyy/prettier/pull/20) · options `{"parser":"vue"}`
 
-**Verdict:** 
+**Verdict:** Good
 
-**Why:** 
+**Why:** The brackets stay, so Vue's linter no longer mistakes `|` for a filter. It also works in `{{ }}`, and real filters without brackets are untouched.
 
 Input:
 
@@ -365,9 +371,9 @@ index 40f9738..bb459b9 100644
 
 Issue [#20046](https://github.com/prettier/prettier/issues/20046) · [PR 26](https://github.com/Techkeyy/prettier/pull/26) · options `{"parser":"markdown"}`
 
-**Verdict:** 
+**Verdict:** Good
 
-**Why:** 
+**Why:** The whole word stays emphasised instead of being cut in half. It also works for bold text, inside longer sentences and in links.
 
 Input:
 
@@ -531,9 +537,9 @@ index 0e5fbe4..4fd88f7 100644
 
 Issue [#20608](https://github.com/prettier/prettier/issues/20608) · [PR 30](https://github.com/Techkeyy/prettier/pull/30) · options `{"parser":"markdown"}`
 
-**Verdict:** 
+**Verdict:** Good
 
-**Why:** 
+**Why:** The link works again. `&amp;`, escaped characters and `[x][label]` links are also right.
 
 Input:
 
@@ -621,9 +627,9 @@ index 4cb22d8..e15ded7 100644
 
 Issue [#8879](https://github.com/prettier/prettier/issues/8879) · [PR 33](https://github.com/Techkeyy/prettier/pull/33) · options `{"parser":"babel","trailingComma":"es5"}`
 
-**Verdict:** 
+**Verdict:** Wrong
 
-**Why:** 
+**Why:** It only works because the reporter's example has a comment after the bracket, and that comment (`// <===`) was just an arrow pointing at the problem. Take the comment away and the output is the same as plain Prettier's: the bug is still there.
 
 Input:
 
@@ -723,9 +729,9 @@ index 40f9738..b7c6cb3 100644
 
 Issue [#10662](https://github.com/prettier/prettier/issues/10662) · [PR 36](https://github.com/Techkeyy/prettier/pull/36) · options `{"parser":"babel","trailingComma":"es5"}`
 
-**Verdict:** 
+**Verdict:** Good
 
-**Why:** 
+**Why:** The closing bracket gets its own line, so the loop body is easy to see. `for...in` and `for await` work too, and short loops stay on one line.
 
 Input:
 
@@ -798,9 +804,9 @@ index 6c895d8..9567a85 100644
 
 Issue [#15921](https://github.com/prettier/prettier/issues/15921) · [PR 39](https://github.com/Techkeyy/prettier/pull/39) · options `{"parser":"babel","printWidth":30}`
 
-**Verdict:** 
+**Verdict:** Good
 
-**Why:** 
+**Why:** The long number moves to its own line and fits the width. Several comments in a row also work, and arrays that were already right are unchanged.
 
 Input:
 
@@ -973,9 +979,9 @@ index 9dd3c10..b5df857 100644
 
 Issue [#16955](https://github.com/prettier/prettier/issues/16955) · [PR 43](https://github.com/Techkeyy/prettier/pull/43) · options `{"parser":"babel","experimentalTernaries":true,"printWidth":72}`
 
-**Verdict:** 
+**Verdict:** Partly
 
-**Why:** 
+**Why:** The reporter's line is right. With names long enough to split the condition over several lines, or with `[0]` after the bracket, the closing bracket is still in the wrong place.
 
 Input:
 

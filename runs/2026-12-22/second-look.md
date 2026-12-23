@@ -1,16 +1,17 @@
 # Second look: are the 29 fixes right?
 
-Passing three gates is not the same as being right. On 23 December, the morning after the night, the 29 fixes left standing got a second check. **Six have a real problem. No problem was found in the other 23**, which is not proof that they are right.
+Passing three gates is not the same as being right. On 23 December, the morning after the night, the 29 fixes left standing got a second check. **Seven have a real problem, and four more only fix part of the bug. No problem was found in the other 18**, which is not proof that they are right.
 
 What was done:
 
 1. Prettier's **full** test suite on every fix, on clean GitHub machines. Plain Prettier was run first as a control and had no failures. [Results](full-suite.json) · [public run](https://github.com/Techkeyy/replay/actions/runs/51273819794)
 2. Tests written by **other contributors** for the same bugs, taken from their open pull requests on prettier/prettier, run on Replay's fixes.
 3. The source change of all 29 was read (by Claude Code), and every suspicious one was run on inputs the reporter didn't give.
+4. **Ten fixes, picked by a rule**, were judged one by one on new inputs, also by Claude Code. [Verdicts](hand-check.md)
 
-Nothing was sent to prettier/prettier. The night's log, patches and morning report are unchanged.
+Nothing was sent to prettier/prettier. PR 34 went back to draft on the fork, and PR 28 has a note. The night's log, patches and morning report are unchanged.
 
-## The six with a problem
+## The seven with a problem
 
 Inputs and outputs below are real, from plain Prettier `0bf0ad528` and from the fix. `\n` is a line break.
 
@@ -47,6 +48,14 @@ Same cause: Replay's generated test asked for a line break the reporter didn't. 
 ### PR 32, #8338 (Angular i18n text): puts extra spaces inside a sentence
 
 To avoid a line break in translatable text, it leaves the indentation spaces in the middle of the sentence: `do eiusmod tempor    incididunt ut labore`. The reporter's expected output had a double space at that point, and the fix reproduces it.
+
+### PR 33, #8879 (closing bracket in a long condition): special-cased
+
+The reporter put a comment, `// <===`, after the bracket to point at the problem. The fix only acts when there is a comment there. Without one, the output is the same as plain Prettier's and the bug remains. Reading the code didn't raise this one; the check of ten fixes did.
+
+## The four that only fix part of the bug
+
+PRs 6 (#5736), 11 (#12992), 16 (#15998) and 43 (#16955) are right for the reporter's example, but close variations still show the bug. Each is explained in [hand-check.md](hand-check.md). Only ten fixes got that closer check, so there may be more like these among the rest.
 
 ## Contributors' tests
 
