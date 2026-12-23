@@ -4,6 +4,18 @@ Replay works through Prettier's open bug reports overnight, re-runs each reporte
 
 **[Demo video (2:33)](https://youtu.be/idBqVx7qZF4)** · **[31 gated PRs on my Prettier fork](https://github.com/Techkeyy/prettier/pulls?q=is%3Apr+is%3Aopen+-is%3Adraft)** · **[The night's log](runs/2026-12-22/shift.log)** · **[Morning report](runs/2026-12-22/morning-report.md)** · **[Pull-the-plug recording](docs/evidence/kill-resume.cast)** · **[SonarQube: this repo](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main)** · **[SonarQube: the fixes](https://sonarcloud.io/project/pull_requests_list?id=Techkeyy_prettier)** · [Every Tirion session](docs/tirion-sessions.md)
 
+### Judges, start here
+
+| | |
+|---|---|
+| **Watch** | [Demo video, 2:33](https://youtu.be/idBqVx7qZF4) |
+| **6 hours unattended** | [shift.log](runs/2026-12-22/shift.log), 13:32 to 20:04 UTC, and the [morning report](runs/2026-12-22/morning-report.md) it left |
+| **SonarQube gate on main** | [Passing, on SonarQube Cloud](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main) |
+| **Pull the plug** | [What happened when I killed the real night](#pulling-the-plug-on-the-real-night). Try it without accounts: `npm ci`, then `node bin/replay.mjs drill` |
+| **Best catch** | [#20590](#sonarqube-said-no-and-it-was-right): 2,620 tests said yes, SonarQube said no |
+| **Are the fixes right?** | **28 of 29 pass Prettier's full test suite** ([results](runs/2026-12-22/full-suite.json)). A closer look found a real problem in **6 of the 29**, including the best catch ([what's wrong with each](runs/2026-12-22/second-look.md)) |
+| **Judged by a person** | [10 fixes, before and after](runs/2026-12-22/hand-check.md), picked by a fixed rule |
+
 Open-source projects carry hundreds of open reports. Some are already fixed and nobody noticed. Many are still broken, and checking each one by hand takes time nobody has. A maintainer opening the tracker on a Monday asks:
 
 > *"Which of these 1,145 issues are still real, and is there a fix for any of them I can actually trust?"*
@@ -36,7 +48,8 @@ Replay answers that while you sleep. In the morning you get one report: what's a
 | Thrown away by the gates | 16 |
 | Passed the gates as they were that night | 32 |
 | Pulled by me afterwards: they had rewritten Prettier's existing snapshots ([below](#the-hole-i-found-after-the-night)) | 3 |
-| **Clean fixes left standing** | **29** |
+| **Fixes left standing after the night** | **29** |
+| ...with no problem found in the [second look](#are-the-29-fixes-right) the next morning | 23 |
 | Fixes SonarQube sent back to Tirion | 11 |
 | ...that Tirion then fixed, and passed all three gates | 2 |
 | Restarts | 1 (the deliberate kill below) |
@@ -159,6 +172,8 @@ Replay sent the finding back, Tirion rewrote it as a plain loop, and three minut
 
 [![PR #28 on the fork](docs/img/pull-request.png)](https://github.com/Techkeyy/prettier/pull/28)
 
+SonarQube was right about the regular expression. The fix still isn't perfect: [the next morning](#are-the-29-fixes-right) I found a rare case where it changes the meaning of the text.
+
 ---
 
 ## Why the throwaway rate matters
@@ -178,6 +193,18 @@ Two examples:
 - [#16437](https://github.com/prettier/prettier/issues/16437): the fix worked for the report but changed output in `tests/format/js/comments/flow-types`, `jsx/text-wrap` and `jsx/escape`. Thrown away, and the [patch is kept](runs/2026-12-22/patches/16437.patch) for a human to look at.
 
 Every rejection has its patch in [runs/2026-12-22/patches](runs/2026-12-22/patches) and its reason in the report.
+
+---
+
+## Are the 29 fixes right?
+
+Three gates passing doesn't make a fix right, so the next morning I had all 29 checked again. The video and the morning report were made before this and say 29.
+
+- **Prettier's full test suite, on clean GitHub machines:** 28 of 29 pass all of its 34,700+ tests. [PR 34](https://github.com/Techkeyy/prettier/pull/34) breaks one: Replay had only run the GraphQL tests, and the broken one is GraphQL inside JavaScript. [Public run](https://github.com/Techkeyy/replay/actions/runs/51273819794)
+- **Tests written by other people:** contributors have open pull requests for 11 of the same bugs. For 3 of the fixes, a contributor's tests for the bug fail on plain Prettier and all pass on Replay's version ([PR 18](https://github.com/Techkeyy/prettier/pull/18), [27](https://github.com/Techkeyy/prettier/pull/27), [30](https://github.com/Techkeyy/prettier/pull/30)). Another contributor's test found the problem in #20590 below. The [full table](runs/2026-12-22/second-look.md#contributors-tests) has the rest.
+- **Reading every change and trying new inputs:** this found five more with a real problem. Two add a line break only for the reporter's kind of input, one is partial with a side effect, one leaves extra spaces inside a sentence, and the best catch, #20590, can turn plain text into a list in a rare case.
+
+So 23 of 29 have no known problem. That isn't proof they are right. [second-look.md](runs/2026-12-22/second-look.md) shows each problem with its input and output, and what Replay should do about it.
 
 ---
 
@@ -237,6 +264,7 @@ It ended as one pull request, [#6](https://github.com/Techkeyy/prettier/pull/6).
 - **The kill test hit the Gatekeeper, not Tirion.** The recording's on-screen comment says "Tirion is mid-fix", but the log above it shows Tirion had just finished. Killing a Tirion attempt halfway is only covered by the drill, with fakes.
 - **SonarQube flags every generated test.** Rule `javascript:S2187` ("add some tests to this file") fires on Prettier's `format.test.js` snapshot convention. The report marks it as known on each PR. It is not suppressed, and the gate still passes on the other conditions.
 - **A reliability issue inside the reporter's own example** (for example `await { then() {} }` in [#20096](https://github.com/prettier/prettier/issues/20096)) fails gate c. Editing the example would change the bug, and excluding it would weaken the gate, so these are given up.
+- **Gate b is too narrow.** It runs the tests of the language being fixed, not Prettier's full suite. That let [PR 34](https://github.com/Techkeyy/prettier/pull/34) through ([details](#are-the-29-fixes-right)).
 - **"Passed three gates" is not "a maintainer would merge it".** The PRs are proposals on my fork, and none have been reviewed by Prettier maintainers.
 
 ---
@@ -260,16 +288,33 @@ It ended as one pull request, [#6](https://github.com/Techkeyy/prettier/pull/6).
 - The `runs/` folder is excluded from analysis because it holds generated logs and reports, not source.
 - Vortex is a paid add-on, so it wasn't available on the free plan I used.
 
-**Omega (Future AGI)** runs the crew.
-- `@future-agi/omega-core` provides the per-issue workflow, the tools that wrap Tirion and the gates, and checkpoint events written to disk before each next step.
-- The four roles are fixed steps, not free-roaming agents: the order and the gates are code on purpose. The model-driven parts are Tirion and the one-sentence notes agent.
-- `runner.resume(workflow, { checkpoint })` is what made the kill test above work.
+**Omega (Future AGI)** is why the night survives a kill.
+- **One workflow per issue.** `defineWorkflow` from `@future-agi/omega-core` runs Replayer, Triager, Fixer and Gatekeeper as tool steps, then the notes agent as an agent step.
+- **A checkpoint before every next step.** Omega emits `workflow.checkpointed`, and Replay writes it to `state/checkpoints/<issue>.json` before the next step can start. Tool calls also go into Omega's durable journal on disk.
+- **Resume after SIGKILL.** On restart, `runner.resume(workflow, { checkpoint })` carries on at the step that was interrupted. On the real night that was the Gatekeeper on #5736, and it ended as one pull request, not two.
+- **A failed gate goes back to the same Tirion session.** The Gatekeeper step resumes the session that wrote the fix, so Tirion still has its context. This loop is Replay's code inside one Omega step.
+
+```mermaid
+flowchart LR
+  R[Replayer] --> T[Triager] --> F[Fixer: Tirion] --> G{Gatekeeper}
+  G -->|gate failed: resume the session| F2[Same Tirion session]
+  F2 --> G
+  G -->|passed or given up| N[Notes agent]
+  R -.-> C[(Checkpoint on disk)]
+  T -.-> C
+  F -.-> C
+  G -.-> C
+  K[SIGKILL and restart] --> C
+  C -->|runner.resume| G
+```
+
+The four roles are fixed steps, not free-roaming agents: the order and the gates are code on purpose. The model-driven parts are Tirion and the one-sentence notes agent.
 
 **Other tools**
 
 | Tool | What I used it for |
 |---|---|
-| Claude Code | Director: planned, wrote Tirion's prompts, ran tests, ran the VPS |
+| Claude Code | Director: planned, wrote Tirion's prompts, ran tests, ran the VPS. Also wrote the [second look](runs/2026-12-22/second-look.md) and its checking workflow |
 | Claude Sonnet and Haiku | Sub-agents that drove the Tirion build sessions |
 | DeepSeek | Tirion's model and the notes agent |
 | GitHub CLI | Issues and PRs |
