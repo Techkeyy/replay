@@ -1,0 +1,127 @@
+# Runs Prettier's full test suite on every fix that is still open, on clean machines,
+# and runs tests written by other contributors against the same fixes.
+# It only reads: nothing is pushed, and nothing is sent to prettier/prettier.
+name: Verify fixes
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+env:
+  FORK: https://github.com/Techkeyy/prettier
+  UPSTREAM: https://github.com/prettier/prettier
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.read.outputs.full }}
+      contributors: ${{ steps.read.outputs.contributors }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: read
+        run: |
+          echo "full=$(jq -c '[{pr:"main",issue:"none",sha:.base}] + .fixes' scripts/verify/fixes.json)" >> "$GITHUB_OUTPUT"
+          echo "contributors=$(jq -c '.contributors' scripts/verify/fixes.json)" >> "$GITHUB_OUTPUT"
+
+  full-suite:
+    needs: list
+    name: "full suite: ${{ matrix.fix.pr == 'main' && 'plain Prettier' || format('PR {0}', matrix.fix.pr) }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        fix: ${{ fromJson(needs.list.outputs.full) }}
+    env:
+      PR: ${{ matrix.fix.pr }}
+      ISSUE: ${{ matrix.fix.issue }}
+      SHA: ${{ matrix.fix.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Check out the fix
+        run: |
+          git init -q prettier && cd prettier
+          git fetch -q --depth 1 "$FORK" "$SHA" && git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SHA"
+      - name: Install
+        working-directory: prettier
+        run: corepack enable && yarn --immutable
+      - name: Run Prettier's full test suite
+        working-directory: prettier
+        run: yarn jest --ci --json --outputFile="$RUNNER_TEMP/result.json"
+      - name: Record the result
+        if: always()
+        run: node scripts/verify/compact.mjs "$RUNNER_TEMP/result.json" "full-$PR.json" "pr=$PR" "issue=$ISSUE" "sha=$SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: full-${{ matrix.fix.pr }}
+          path: full-${{ matrix.fix.pr }}.json
+
+  contributor-tests:
+    needs: list
+    name: "contributor tests: prettier/prettier ${{ matrix.item.upstreamPr }} on PR ${{ matrix.item.pr }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        item: ${{ fromJson(needs.list.outputs.contributors) }}
+    env:
+      PR: ${{ matrix.item.pr }}
+      ISSUE: ${{ matrix.item.issue }}
+      SHA: ${{ matrix.item.sha }}
+      UP_PR: ${{ matrix.item.upstreamPr }}
+      UP_SHA: ${{ matrix.item.upstreamSha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Take only the contributor's test files
+        run: |
+          base=$(jq -r .base scripts/verify/fixes.json)
+          git clone -q --filter=blob:none --no-checkout "$UPSTREAM" prettier && cd prettier
+          git fetch -q origin "$UP_SHA"
+          git fetch -q "$FORK" "$SHA"
+          git diff "$(git merge-base origin/main "$UP_SHA")" "$UP_SHA" -- tests > ../contributor.diff
+          # Older pull requests use the test file's previous name.
+          sed -i 's/jsfmt\.spec\.js/format.test.js/g' ../contributor.diff
+          git apply --numstat ../contributor.diff | cut -f3 | sed -E 's#/__snapshots__/.*##; s#/[^/]+\.[a-z]+$##' | sort -u > ../dirs.txt
+          cat ../dirs.txt
+          git checkout -q "$base" && git apply --check ../contributor.diff
+      - name: Install
+        working-directory: prettier
+        run: corepack enable && yarn --immutable
+      - name: Control, the same tests on plain Prettier
+        working-directory: prettier
+        run: |
+          git apply ../contributor.diff
+          xargs -a ../dirs.txt yarn jest --ci --json --outputFile="$RUNNER_TEMP/control.json" || true
+          git reset -q --hard && git clean -fdq tests
+      - name: The contributor's tests on Replay's fix
+        working-directory: prettier
+        run: |
+          git checkout -q "$SHA" && git apply ../contributor.diff
+          xargs -a ../dirs.txt yarn jest --ci --json --outputFile="$RUNNER_TEMP/fix.json"
+      - name: Record the result
+        if: always()
+        run: |
+          node scripts/verify/compact.mjs "$RUNNER_TEMP/control.json" "contrib-$UP_PR-control.json" "on=plain Prettier" "pr=$PR" "issue=$ISSUE" "upstreamPr=$UP_PR" "upstreamSha=$UP_SHA"
+          node scripts/verify/compact.mjs "$RUNNER_TEMP/fix.json" "contrib-$UP_PR-fix.json" "on=fix" "pr=$PR" "issue=$ISSUE" "sha=$SHA" "upstreamPr=$UP_PR" "upstreamSha=$UP_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: contrib-${{ matrix.item.upstreamPr }}
+          path: contrib-*.json
