@@ -3,13 +3,16 @@
 Tirion wrote the source and the tests in this repo. One line per session.
 
 The exception: when my model credit ran out during the last report session, I finished
-five small edits by hand:
+seven small edits by hand:
 
 - one CSS rule in `src/report-html.mjs` that stops table columns wrapping
 - two wrong expectations in `test/reporter.test.mjs`
 - two findings from SonarQube on that last push: a slow regular expression in
   `src/night-facts.mjs` (rule S8786, the same one it caught in Tirion's fix for #20590)
   and a sort without a compare function in `src/gitops.mjs`
+- a longer wait and a guaranteed clean-up in `test/durability.test.mjs`, which could hang on a
+  very busy machine
+- two tests in `test/night.test.mjs` that expected a fixed date and failed after midnight UTC
 
 | Session id | Purpose | Outcome |
 |---|---|---|

@@ -199,21 +199,28 @@ test('crash at an in-flight Tirion attempt re-runs attempt 1 once on resume and 
   const child = spawnChild(ctx, { FAKE_TIRION_SLEEP_MS_FIRST: '60000' });
 
   const ledgerPath = path.join(ctx.config.stateDir, 'ledger.json');
-  await waitFor(
-    () => {
-      try {
-        const raw = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
-        const attempts = raw.issues && raw.issues['1'] && raw.issues['1'].fixer
-          ? raw.issues['1'].fixer.attempts || []
-          : [];
-        return attempts.some((attempt) => attempt && attempt.status === 'in-flight');
-      } catch {
-        return false;
-      }
-    },
-    30_000,
-    'in-flight attempt 1 in the ledger',
-  );
+  try {
+    await waitFor(
+      () => {
+        try {
+          const raw = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
+          const attempts = raw.issues && raw.issues['1'] && raw.issues['1'].fixer
+            ? raw.issues['1'].fixer.attempts || []
+            : [];
+          return attempts.some((attempt) => attempt && attempt.status === 'in-flight');
+        } catch {
+          return false;
+        }
+      },
+      180_000,
+      'in-flight attempt 1 in the ledger',
+    );
+  } catch (err) {
+    // Never leave the child running: its open pipes would keep the test process alive.
+    killTree(child.child.pid);
+    await child.exited;
+    throw err;
+  }
 
   killTree(child.child.pid);
   const exit = await child.exited;

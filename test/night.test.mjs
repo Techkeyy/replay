@@ -378,7 +378,7 @@ test('heartbeat logs still working lines during a long Tirion attempt', async (t
     cooldownSec: 0,
   });
   assert.equal(result.exitCode, 0);
-  const logText = fs.readFileSync(path.join(ctx.runsDir, NIGHT, 'shift.log'), 'utf8');
+  const logText = fs.readFileSync(path.join(ctx.runsDir, result.night, 'shift.log'), 'utf8');
   assert.match(logText, /still working: issue #1/);
 });
 
@@ -423,7 +423,10 @@ test('CLI: status without state, start/status/report in the fake world, and unkn
     encoding: 'utf8',
   });
   assert.equal(status.status, 0, status.stderr);
-  assert.match(status.stdout, new RegExp(`night: ${NIGHT}`));
+  // The CLI runs on the real clock, so ask the state which night it started.
+  const { night } = readJson(path.join(ctx.config.stateDir, 'night.json'));
+  assert.match(night, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(status.stdout, new RegExp(`night: ${night}`));
   assert.match(status.stdout, /queue: \d+/);
   assert.match(status.stdout, /running: (yes|no)/);
   assert.match(status.stdout, /report: .*morning-report\.md/);
@@ -437,7 +440,7 @@ test('CLI: status without state, start/status/report in the fake world, and unkn
   assert.match(report.stdout, /morning-report\.md/);
   assert.match(report.stdout, /morning-report\.html/);
   assert.match(report.stdout, /morning-report-full\.md/);
-  const reportMd = fs.readFileSync(path.join(ctx.runsDir, NIGHT, 'morning-report.md'), 'utf8');
+  const reportMd = fs.readFileSync(path.join(ctx.runsDir, night, 'morning-report.md'), 'utf8');
   assert.match(reportMd, /Omega tool journal status: file \(state\/tool-journal\)\./);
 
   const bad = spawnSync(process.execPath, [BIN, 'start', '--bogus-flag'], {
