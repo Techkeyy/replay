@@ -1,6 +1,6 @@
 # Hand check: 10 fixes, judged by a person
 
-These 10 were picked by a rule, not by looks: every third fix by pull request number, starting with the first. The rule was set before any output was looked at. It happens to miss the six fixes with a known problem, which are in [second-look.md](second-look.md).
+These 10 were picked by a rule, not by looks: every third fix by pull request number, starting with the first. The rule happens to miss all six fixes with a known problem, so these 10 look better than the full 29. Those six are in [second-look.md](second-look.md).
 
 The outputs below were made by running plain Prettier (`0bf0ad528`) and the fix on the reporter's own input. The verdicts are filled in by hand. An empty verdict means nobody has judged that fix yet.
 
