@@ -743,7 +743,7 @@ test('nightFacts matches the committed 2026-12-22 shift log', () => {
   assert.ok(reasons.has('SonarQube never answered'));
 });
 
-test('html report is self-contained with the night-to-morning look, timeline and escaped text', () => {
+test('html report is self-contained, plays the night back and escapes text', () => {
   const html = renderHtml({
     night: NIGHT,
     records: makeShortRecords(),
@@ -754,11 +754,13 @@ test('html report is self-contained with the night-to-morning look, timeline and
   });
 
   assert.ok(html.startsWith('<!DOCTYPE html>'));
-  assert.equal(/<script/i.test(html), false);
+  assert.equal(html.match(/<script/gi).length, 1, 'only the built-in player script');
+  assert.ok(html.includes('<script>\n// Plays the night back'));
   assert.equal(/<link\b/i.test(html), false);
   assert.equal(/<img\b/i.test(html), false);
   assert.equal(html.includes('<pre>'), false);
   assert.ok(html.includes('<style>'));
+  assert.ok(html.includes('src: url(data:font/woff2;base64,'));
   assert.equal(html.includes('fonts.googleapis'), false);
   assert.equal(/@import/i.test(html), false);
 
@@ -769,38 +771,20 @@ test('html report is self-contained with the night-to-morning look, timeline and
   assert.ok(html.includes('href="https://github.com/Techkeyy/prettier/pull/78"'));
   assert.ok(html.includes('href="patches/202.patch"'));
 
-  for (const token of [
-    '#0B1026',
-    '#3B2A6B',
-    '#F2785C',
-    '#FFC857',
-    'linear-gradient',
-    'Georgia, serif',
-    '#FBF7EF',
-    '#161A2B',
-    '#2FBF71',
-    '#E5484D',
-    '#8B8FA3',
-    'min-width: 4px',
-    'text-decoration: underline',
-    '@media print',
-    'system-ui',
-  ]) {
-    assert.ok(html.includes(token), `missing ${token}`);
+  assert.ok(html.includes('Good morning.'));
+  const tapes = html.match(/<a class="tape [^>]+>/g) || [];
+  assert.equal(tapes.length, 4);
+  for (const outcome of ['passed', 'thrown-away', 'withdrawn']) {
+    assert.ok(tapes.some((tape) => tape.includes(`class="tape ${outcome}"`)), `no ${outcome} tape`);
   }
-  assert.ok(html.includes('Passed'));
-  assert.ok(html.includes('Thrown away'));
-  assert.ok(html.includes('Withdrawn'));
-  assert.ok(html.includes('Killed, resumed'));
-  assert.ok(html.includes('⚡ killed, resumed'));
-  const blocks = html.match(/<span class="timeline-block [^"]+"[^>]*title="[^"]+"/g) || [];
-  assert.equal(blocks.length, 4);
-  assert.ok(blocks.some((block) => block.includes('timeline-block passed')));
-  assert.ok(blocks.some((block) => block.includes('timeline-block thrown-away')));
-  assert.ok(blocks.some((block) => block.includes('timeline-block withdrawn')));
-  assert.ok(html.includes('title="#203 — withdrawn'));
-  assert.ok(html.includes('title="22:05 killed, resumed #203 at the gatekeeper"'));
-  assert.ok(html.includes('>22:00<'));
+  for (const tape of tapes) {
+    const target = /href="#([^"]+)"/.exec(tape)[1];
+    assert.ok(html.includes(`<li id="${target}">`), `tape points at a missing row: ${target}`);
+    assert.match(tape, /data-start="\d+" data-end="\d+"/);
+  }
+  assert.ok(html.includes('aria-label="#203, passed, then pulled by a human"'));
+  assert.match(html, /data-killed="\d+">Back on at 22:0\d\. Picked up #203 at the gatekeeper, where it left off\.</);
+  assert.equal(html.includes('id="after"'), false, 'no update box without corrections');
 
   assert.ok(html.includes('&lt;tag&gt; &amp; html'));
   assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
@@ -834,6 +818,39 @@ test('html report is self-contained with the night-to-morning look, timeline and
     assert.ok(html.includes(label), `missing stat tile ${label}`);
   }
   assert.ok(html.includes('Omega tool journal status: file (state/tool-journal).'));
+});
+
+test('corrections.json adds an update to the web page only, and flags the pull requests', async (t) => {
+  const runsDir = makeTmp(t, 'replay-report-corrections-');
+  writeShortEvents(runsDir);
+  const ledger = { all: () => makeShortRecords() };
+  const before = await writeReports({ runsDir, night: NIGHT, ledger });
+  const mdBefore = fs.readFileSync(before.mdPath, 'utf8');
+  const corrections = {
+    date: '2026-12-23',
+    summary: 'Checked <again>.',
+    items: [
+      { n: 201, problem: 'Breaks a <test>.' },
+      { n: 203, partial: true, problem: 'Fixes `half` of it.' },
+      { n: 999, problem: 'Not from this night.' },
+    ],
+  };
+  const file = path.join(runsDir, NIGHT, 'corrections.json');
+  fs.writeFileSync(file, JSON.stringify(corrections));
+  const after = await writeReports({ runsDir, night: NIGHT, ledger });
+  const html = fs.readFileSync(after.htmlPath, 'utf8');
+  assert.equal(fs.readFileSync(after.mdPath, 'utf8'), mdBefore);
+  assert.ok(html.includes('Update: 1 of the 2 have a real problem'));
+  assert.ok(html.includes('1 more only fix part of the bug'));
+  assert.ok(html.includes('Breaks a &lt;test&gt;.'));
+  assert.ok(html.includes('Checked &lt;again&gt;.'));
+  assert.ok(html.includes('Fixes <code>half</code> of it.'));
+  assert.ok(html.includes('<span class="flag">Has a problem</span>'));
+  assert.ok(html.includes('<span class="flag">Fixes part of it</span>'));
+  assert.equal(html.includes('Not from this night.'), false);
+  fs.writeFileSync(file, '{broken');
+  const broken = await writeReports({ runsDir, night: NIGHT, ledger });
+  assert.equal(fs.readFileSync(broken.htmlPath, 'utf8').includes('id="after"'), false);
 });
 
 test('writeReports writes both files atomically, ignores introText in the short report, and rewrites without leftovers', async (t) => {

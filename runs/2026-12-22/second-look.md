@@ -9,7 +9,7 @@ What was done:
 3. The source change of all 29 was read (by Claude Code), and every suspicious one was run on inputs the reporter didn't give.
 4. **Ten fixes, picked by a rule**, were judged one by one on new inputs, also by Claude Code. [Verdicts](hand-check.md)
 
-Nothing was sent to prettier/prettier. PRs 33 and 34 went back to draft on the fork, and PRs 9, 15, 28, 32 and 37 have a note. The night's log, patches and morning report are unchanged.
+Nothing was sent to prettier/prettier. PRs 33 and 34 went back to draft on the fork, and PRs 9, 15, 28, 32 and 37 have a note. The night's log, patches and Markdown morning report are unchanged. The web version was redesigned on 23 December and now lists the problems below.
 
 ## The seven with a problem
 

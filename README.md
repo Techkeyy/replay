@@ -25,7 +25,7 @@ Replay answers that while you sleep. In the morning you get one report: what's a
 
 <sub>Built for the WeMakeDevs Night Shift hackathon (Sonar + Future AGI). Solo entry.</sub>
 
-[![The morning report: 48 fixes tried, 16 thrown away, 29 left standing](docs/img/morning-report.png)](runs/2026-12-22/morning-report.md)
+[![The morning report: 48 fixes tried, 16 thrown away, 29 left standing](docs/img/morning-report.png)](https://techkeyy.github.io/replay/runs/2026-12-22/morning-report.html)
 
 ---
 
@@ -274,7 +274,7 @@ It ended as one pull request, [#6](https://github.com/Techkeyy/prettier/pull/6).
 ## Sonar and Future AGI: how I used them
 
 **Tirion (Sonar)** built Replay and is the Fixer inside it.
-- Tirion wrote the source and tests in this repo. [docs/tirion-sessions.md](docs/tirion-sessions.md) lists every build session, and the seven small edits I finished by hand when my model credit ran out.
+- Tirion wrote the source and tests in this repo. [docs/tirion-sessions.md](docs/tirion-sessions.md) lists every build session, and the seven small edits I finished by hand when my model credit ran out. After that, Claude Code redesigned the morning report's web page.
 
 ![Tirion building disk care for Replay](docs/img/tirion-building-replay.png)
 
@@ -316,7 +316,7 @@ The four roles are fixed steps, not free-roaming agents: the order and the gates
 
 | Tool | What I used it for |
 |---|---|
-| Claude Code | Director: planned, wrote Tirion's prompts, ran tests, ran the VPS. Also wrote the [second look](runs/2026-12-22/second-look.md) and its checking workflow |
+| Claude Code | Director: planned, wrote Tirion's prompts, ran tests, ran the VPS. Also wrote the [second look](runs/2026-12-22/second-look.md) and its checking workflow, and redesigned the morning report's web page on 23 December. The night's facts on it did not change |
 | Claude Sonnet and Haiku | Sub-agents that drove the Tirion build sessions |
 | DeepSeek | Tirion's model and the notes agent |
 | GitHub CLI | Issues and PRs |

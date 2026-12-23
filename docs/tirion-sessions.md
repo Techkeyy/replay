@@ -14,6 +14,10 @@ seven small edits by hand:
   very busy machine
 - two tests in `test/night.test.mjs` that expected a fixed date and failed after midnight UTC
 
+On 23 December Claude Code, not Tirion, redesigned the morning report's web page:
+`src/report-html.mjs`, `src/report-page/`, the part of `src/reporter.mjs` that reads
+`corrections.json`, and their tests in `test/reporter.test.mjs`.
+
 | Session id | Purpose | Outcome |
 |---|---|---|
 | sess_a27cd1b421dd5d2c | Phase 1 scaffold: package.json, deps, .gitignore, .env.example, LICENSE | completed |

@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-23",
+  "summary": "Passing three gates turned out not to be the same as being right.",
+  "details": "https://github.com/Techkeyy/replay/blob/main/runs/2026-12-22/second-look.md",
+  "footnote": "The page was redesigned on 23 December. The night's facts have not changed.",
+  "items": [
+    {
+      "n": 9955,
+      "problem": "Breaks one of Prettier's existing tests. Replay had only run the GraphQL tests."
+    },
+    {
+      "n": 20590,
+      "problem": "Right for the reporter's bug, but in a rare case it turns plain text into a list."
+    },
+    {
+      "n": 8879,
+      "problem": "Only works when a comment follows the bracket. Without one, the bug is still there."
+    },
+    {
+      "n": 15970,
+      "problem": "Only fixes some tables, and keeps a blank line it should remove."
+    },
+    {
+      "n": 13041,
+      "problem": "Adds a line break at the end of the file, but only for input shaped like the reporter's."
+    },
+    {
+      "n": 10847,
+      "problem": "Ends the file with a line break only if the last tag has a tilde."
+    },
+    {
+      "n": 8338,
+      "problem": "Leaves extra spaces in the middle of a sentence."
+    },
+    {
+      "n": 5736,
+      "partial": true,
+      "problem": "A list that ends with another list still gets no trailing comma."
+    },
+    {
+      "n": 12992,
+      "partial": true,
+      "problem": "With only two or three extra spaces, it still prints two."
+    },
+    {
+      "n": 15998,
+      "partial": true,
+      "problem": "The extra brackets stay when the sum is inside a function call or an addition."
+    },
+    {
+      "n": 16955,
+      "partial": true,
+      "problem": "With longer names, the closing bracket is still in the wrong place."
+    }
+  ]
+}

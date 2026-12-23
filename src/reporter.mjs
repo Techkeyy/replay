@@ -640,6 +640,17 @@ function readReviewFile(runsDir, night) {
   }
 }
 
+/** Problems found after the night, added by hand. They appear only on the web page. */
+function readCorrectionsFile(runsDir, night) {
+  const filePath = path.join(runsDir || 'runs', String(night ?? ''), 'corrections.json');
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    return Array.isArray(parsed?.items) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 function patchSetFor(runsDir, night) {
   const patchDir = path.join(runsDir || 'runs', String(night ?? ''), 'patches');
   try {
@@ -753,6 +764,7 @@ function buildShortReportModel(params = {}) {
     pileSummary: `${facts.pile.stillBroken} still broken, ${facts.pile.unclear} unclear, ${facts.pile.notReplayable} not replayable.`,
     limits: buildShortLimits(records, params),
     fullReport: FULL_REPORT_FILENAME,
+    corrections: params.corrections ?? null,
   };
 }
 
@@ -1115,6 +1127,7 @@ export async function writeReports(params = {}) {
   const records = sortedRecords(ledger);
   const events = readNightEvents(runsDir, night);
   const review = readReviewFile(runsDir, night);
+  const corrections = readCorrectionsFile(runsDir, night);
   const patchFiles = patchSetFor(runsDir, night);
   const counts = computeCounts(records);
   const intro =
@@ -1131,6 +1144,7 @@ export async function writeReports(params = {}) {
     counts,
     intro: finalIntro,
     review,
+    corrections,
     patchFiles,
     ...rest,
   };
