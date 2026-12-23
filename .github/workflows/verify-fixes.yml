@@ -11,6 +11,8 @@ permissions:
 env:
   FORK: https://github.com/Techkeyy/prettier
   UPSTREAM: https://github.com/prettier/prettier
+  # No install scripts from packages. Prettier's own config says the same.
+  YARN_ENABLE_SCRIPTS: "false"
 
 jobs:
   list:
@@ -54,7 +56,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SHA"
       - name: Install
         working-directory: prettier
-        run: corepack enable && yarn --immutable
+        run: corepack enable && yarn install --immutable --mode=skip-build
       - name: Run Prettier's full test suite
         working-directory: prettier
         run: yarn jest --ci --json --outputFile="$RUNNER_TEMP/result.json"
@@ -103,7 +105,7 @@ jobs:
           git checkout -q "$base" && git apply --check ../contributor.diff
       - name: Install
         working-directory: prettier
-        run: corepack enable && yarn --immutable
+        run: corepack enable && yarn install --immutable --mode=skip-build
       - name: Control, the same tests on plain Prettier
         working-directory: prettier
         run: |
