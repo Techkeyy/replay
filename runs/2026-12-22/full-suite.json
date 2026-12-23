@@ -1,0 +1,752 @@
+{
+  "what": "Prettier's full test suite (yarn jest --ci) on every fix left standing, plus tests from other contributors' open pull requests",
+  "run": "https://github.com/Techkeyy/replay/actions/runs/51273819794",
+  "date": "2026-12-23",
+  "node": 24,
+  "os": "ubuntu-latest",
+  "base": "0bf0ad5287d8a3af4cb03f9d87b3419f05924fbd",
+  "plainPrettier": {
+    "finished": true,
+    "passed": 34713,
+    "failed": 0,
+    "skipped": 5,
+    "total": 34718,
+    "failedTests": []
+  },
+  "summary": {
+    "fixes": 29,
+    "passedAll": 28,
+    "failedSome": 1
+  },
+  "fixes": [
+    {
+      "pr": 6,
+      "issue": 5736,
+      "sha": "af75a01b4e03fa78310e0a1ff5809d6cd59fbfeb",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 7,
+      "issue": 7562,
+      "sha": "9c7d1c92265135f1ef1f6e0459cf06e960941e21",
+      "result": "pass",
+      "finished": true,
+      "passed": 34720,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34725,
+      "failedTests": []
+    },
+    {
+      "pr": 9,
+      "issue": 10847,
+      "sha": "8b7ab6f7cc9335e5585e41f183c60d458bd671ff",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 11,
+      "issue": 12992,
+      "sha": "762de5abefc535ddbd6ceb7d23026224b4fdb463",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 12,
+      "issue": 15611,
+      "sha": "918c4587264730c91dbd76820bede94975714779",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 15,
+      "issue": 15970,
+      "sha": "fdc774d775ae3ad2aec2b912a0f0ac9bd1cf9ec5",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 16,
+      "issue": 15998,
+      "sha": "3c71e4f6884c13dfa062448c90e683fec3d1d9a7",
+      "result": "pass",
+      "finished": true,
+      "passed": 34720,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34725,
+      "failedTests": []
+    },
+    {
+      "pr": 17,
+      "issue": 16167,
+      "sha": "f012f445379927addd080aee4a49ded75f037a6a",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 18,
+      "issue": 16183,
+      "sha": "b4a42aee5aeb6442042c405e97a6f73514bebd4d",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 20,
+      "issue": 17907,
+      "sha": "b6dbc5241a8979e5f669314b67284ce8870c0a91",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 21,
+      "issue": 18704,
+      "sha": "7b2448bec4ad4b34cffe8f64e60ec6119c870834",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 24,
+      "issue": 19530,
+      "sha": "cb4b1325dd042eb99a98fae0a316d77832907faa",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 26,
+      "issue": 20046,
+      "sha": "2ad0e803a7715c5364053752a851031968beafad",
+      "result": "pass",
+      "finished": true,
+      "passed": 34715,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34720,
+      "failedTests": []
+    },
+    {
+      "pr": 27,
+      "issue": 20560,
+      "sha": "3727836671ba3d8b3d18b05bbc0e9a0e964a3a21",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 28,
+      "issue": 20590,
+      "sha": "8b7dcf1d79fb910ae7967d09b135b2b674e70bda",
+      "result": "pass",
+      "finished": true,
+      "passed": 34715,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34720,
+      "failedTests": []
+    },
+    {
+      "pr": 30,
+      "issue": 20608,
+      "sha": "3eb4a488a368744ccd40b42e429ee10c864e4838",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 31,
+      "issue": 6392,
+      "sha": "0a1b6904dd55bfdaf7da8790ec6ef3a1170ffe5f",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 32,
+      "issue": 8338,
+      "sha": "faaebad1bb09bee5dc616e3fd48558124da353b1",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 33,
+      "issue": 8879,
+      "sha": "49373c542db5a083c68fb354c868db1f15403cbf",
+      "result": "pass",
+      "finished": true,
+      "passed": 34720,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34725,
+      "failedTests": []
+    },
+    {
+      "pr": 34,
+      "issue": 9955,
+      "sha": "cc16c2d60b67eae79cfd8445b802f8ecd302d187",
+      "result": "fail",
+      "finished": true,
+      "passed": 34713,
+      "failed": 1,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": [
+        "tests/format/js/multiparser-graphql/format.test.js > graphql-tag.js format"
+      ]
+    },
+    {
+      "pr": 35,
+      "issue": 10641,
+      "sha": "7cf5777b686a67f17dd0da29468b20f8ed1c74d6",
+      "result": "pass",
+      "finished": true,
+      "passed": 34720,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34725,
+      "failedTests": []
+    },
+    {
+      "pr": 36,
+      "issue": 10662,
+      "sha": "67f5468abf553d50a9bdc9440d0812f55323ce1c",
+      "result": "pass",
+      "finished": true,
+      "passed": 34720,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34725,
+      "failedTests": []
+    },
+    {
+      "pr": 37,
+      "issue": 13041,
+      "sha": "94c853ad949aa5ebb0d89f6a4db8cdaa6b54d0d7",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 38,
+      "issue": 13533,
+      "sha": "a1b10d5ec9f0225f854ec6c2a41a5b50384b1b61",
+      "result": "pass",
+      "finished": true,
+      "passed": 34720,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34725,
+      "failedTests": []
+    },
+    {
+      "pr": 39,
+      "issue": 15921,
+      "sha": "3328b1489c3fb7ae88bb0b0424d6203b9be935a5",
+      "result": "pass",
+      "finished": true,
+      "passed": 34720,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34725,
+      "failedTests": []
+    },
+    {
+      "pr": 40,
+      "issue": 16490,
+      "sha": "43572289969e81c7b2249215950f294d7cde798e",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 41,
+      "issue": 16589,
+      "sha": "7efc02a9ebe46410baaa6928520bbd049f947375",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    },
+    {
+      "pr": 43,
+      "issue": 16955,
+      "sha": "236b6c9c9b70821582d2f6c3d93184ce6397d910",
+      "result": "pass",
+      "finished": true,
+      "passed": 34720,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34725,
+      "failedTests": []
+    },
+    {
+      "pr": 44,
+      "issue": 18529,
+      "sha": "de6f23e2e948adb2e2c2f5ca657e48a09203129d",
+      "result": "pass",
+      "finished": true,
+      "passed": 34714,
+      "failed": 0,
+      "skipped": 5,
+      "total": 34719,
+      "failedTests": []
+    }
+  ],
+  "contributorTests": [
+    {
+      "upstreamPr": 20706,
+      "upstreamSha": "bfc319d6d23bd71c76c5bec4a8687a1825788236",
+      "issue": 5736,
+      "pr": 6,
+      "result": "differs",
+      "onPlainPrettier": {
+        "finished": true,
+        "passed": 28,
+        "failed": 2,
+        "skipped": 0,
+        "total": 30,
+        "failedTests": [
+          "tests/format/scss/trailing-comma/format.test.js > issue-5736.scss - {\"trailingComma\":\"es5\"} format",
+          "tests/format/scss/scss/format.test.js > 3930.scss - {\"trailingComma\":\"es5\"} format"
+        ]
+      },
+      "onFix": {
+        "finished": true,
+        "passed": 29,
+        "failed": 1,
+        "skipped": 0,
+        "total": 30,
+        "failedTests": [
+          "tests/format/scss/scss/format.test.js > 3930.scss - {\"trailingComma\":\"es5\"} format"
+        ]
+      }
+    },
+    {
+      "upstreamPr": 14838,
+      "upstreamSha": "ed986c4fcded561e6a0e28b20f59730611d13c48",
+      "issue": 9955,
+      "pr": 34,
+      "result": "too old to apply",
+      "onPlainPrettier": null,
+      "onFix": null
+    },
+    {
+      "upstreamPr": 16231,
+      "upstreamSha": "4a98cd714c0a21e2f77259acf720971588853742",
+      "issue": 15970,
+      "pr": 15,
+      "result": "differs",
+      "onPlainPrettier": {
+        "finished": true,
+        "passed": 12,
+        "failed": 2,
+        "skipped": 0,
+        "total": 14,
+        "failedTests": [
+          "tests/format/markdown/table/format.test.js > empty.md - {\"proseWrap\":\"always\"} format",
+          "tests/format/markdown/table/format.test.js > missing-columns.md - {\"proseWrap\":\"always\"} format"
+        ]
+      },
+      "onFix": {
+        "finished": true,
+        "passed": 12,
+        "failed": 2,
+        "skipped": 0,
+        "total": 14,
+        "failedTests": [
+          "tests/format/markdown/table/format.test.js > empty.md - {\"proseWrap\":\"always\"} format",
+          "tests/format/markdown/table/format.test.js > missing-columns.md - {\"proseWrap\":\"always\"} format"
+        ]
+      }
+    },
+    {
+      "upstreamPr": 20000,
+      "upstreamSha": "931bdca3eeca2487cebcfe69ebb483ea12556a22",
+      "issue": 16183,
+      "pr": 18,
+      "result": "pass",
+      "onPlainPrettier": {
+        "finished": true,
+        "passed": 0,
+        "failed": 9,
+        "skipped": 0,
+        "total": 9,
+        "failedTests": [
+          "tests/format/yaml/block-value/explicit-indent/format.test.js > scalars.yml format",
+          "tests/format/yaml/block-value/explicit-indent/format.test.js > snippet: indentless sequence with a literal scalar (issue 16183) format",
+          "tests/format/yaml/block-value/explicit-indent/format.test.js > snippet: indentless sequence with a folded scalar format",
+          "tests/format/yaml/block-value/explicit-indent/format.test.js > scalars.yml - {\"tabWidth\":1,\"proseWrap\":\"preserve\"} format",
+          "tests/format/yaml/block-value/explicit-indent/format.test.js > scalars.yml - {\"tabWidth\":1,\"proseWrap\":\"always\"} format",
+          "tests/format/yaml/block-value/explicit-indent/format.test.js > scalars.yml - {\"tabWidth\":4,\"proseWrap\":\"preserve\"} format",
+          "tests/format/yaml/block-value/explicit-indent/format.test.js > scalars.yml - {\"tabWidth\":4,\"proseWrap\":\"always\"} format",
+          "tests/format/yaml/block-value/explicit-indent/format.test.js > scalars.yml - {\"tabWidth\":8,\"proseWrap\":\"preserve\"} format",
+          "tests/format/yaml/block-value/explicit-indent/format.test.js > scalars.yml - {\"tabWidth\":8,\"proseWrap\":\"always\"} format"
+        ]
+      },
+      "onFix": {
+        "finished": true,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "total": 9,
+        "failedTests": []
+      }
+    },
+    {
+      "upstreamPr": 20862,
+      "upstreamSha": "6789247fcb01f54418089f2e2019966d00bcf56c",
+      "issue": 18529,
+      "pr": 44,
+      "result": "differs",
+      "onPlainPrettier": {
+        "finished": true,
+        "passed": 95,
+        "failed": 25,
+        "skipped": 0,
+        "total": 120,
+        "failedTests": [
+          "tests/format/html/empty-elements/format.test.js > empty.html - {\"bracketSameLine\":true,\"htmlWhitespaceSensitivity\":\"ignore\",\"singleAttributePerLine\":true} format",
+          "tests/format/html/bracket-same-line/format.test.js > block.html - {\"bracketSameLine\":true} format",
+          "tests/format/html/bracket-same-line/format.test.js > inline.html - {\"bracketSameLine\":true} format",
+          "tests/format/html/bracket-same-line/format.test.js > block.html - {\"bracketSameLine\":false} format",
+          "tests/format/html/bracket-same-line/format.test.js > inline.html - {\"bracketSameLine\":false} format",
+          "tests/format/html/attributes/iframe-allow-attribute/small-print-width/format.test.js > allow-attribute.html - {\"printWidth\":1} format",
+          "tests/format/html/attributes/no-semi/format.test.js > event-attributes.html - {\"semi\":false} format",
+          "tests/format/html/attributes/iframe-allow-attribute/format.test.js > allow-attribute.html format",
+          "tests/format/html/case/format.test.js > case.html format",
+          "tests/format/html/script/format.test.js > script.html format",
+          "tests/format/html/basics/format.test.js > html5-boilerplate.html format",
+          "tests/format/html/tags/format.test.js > tags.html format",
+          "tests/format/html/tags/format.test.js > tags2.html format",
+          "tests/format/html/tags/format.test.js > tags.html - {\"printWidth\":1} format",
+          "tests/format/html/tags/format.test.js > tags2.html - {\"printWidth\":1} format",
+          "tests/format/html/tags/format.test.js > tags.html - {\"htmlWhitespaceSensitivity\":\"strict\"} format",
+          "tests/format/html/tags/format.test.js > tags2.html - {\"htmlWhitespaceSensitivity\":\"strict\"} format",
+          "tests/format/html/tags/format.test.js > tags.html - {\"htmlWhitespaceSensitivity\":\"ignore\"} format",
+          "tests/format/html/attributes/format.test.js > attributes.html format",
+          "tests/format/html/attributes/format.test.js > class-bem1.html format",
+          "tests/format/html/attributes/format.test.js > class-colon.html format",
+          "tests/format/html/attributes/format.test.js > class-leading-dashes.html format",
+          "tests/format/html/attributes/format.test.js > class-print-width-edge.html format",
+          "tests/format/html/attributes/format.test.js > smart-quotes.html format",
+          "tests/format/html/attributes/format.test.js > style.html format"
+        ]
+      },
+      "onFix": {
+        "finished": true,
+        "passed": 96,
+        "failed": 24,
+        "skipped": 0,
+        "total": 120,
+        "failedTests": [
+          "tests/format/html/attributes/format.test.js > attributes.html format",
+          "tests/format/html/attributes/format.test.js > class-bem1.html format",
+          "tests/format/html/attributes/format.test.js > class-colon.html format",
+          "tests/format/html/attributes/format.test.js > class-leading-dashes.html format",
+          "tests/format/html/attributes/format.test.js > class-print-width-edge.html format",
+          "tests/format/html/attributes/format.test.js > smart-quotes.html format",
+          "tests/format/html/attributes/format.test.js > style.html format",
+          "tests/format/html/bracket-same-line/format.test.js > block.html - {\"bracketSameLine\":true} format",
+          "tests/format/html/bracket-same-line/format.test.js > inline.html - {\"bracketSameLine\":true} format",
+          "tests/format/html/bracket-same-line/format.test.js > block.html - {\"bracketSameLine\":false} format",
+          "tests/format/html/bracket-same-line/format.test.js > inline.html - {\"bracketSameLine\":false} format",
+          "tests/format/html/basics/format.test.js > html5-boilerplate.html format",
+          "tests/format/html/attributes/no-semi/format.test.js > event-attributes.html - {\"semi\":false} format",
+          "tests/format/html/attributes/iframe-allow-attribute/small-print-width/format.test.js > allow-attribute.html - {\"printWidth\":1} format",
+          "tests/format/html/case/format.test.js > case.html format",
+          "tests/format/html/attributes/iframe-allow-attribute/format.test.js > allow-attribute.html format",
+          "tests/format/html/script/format.test.js > script.html format",
+          "tests/format/html/tags/format.test.js > tags.html format",
+          "tests/format/html/tags/format.test.js > tags2.html format",
+          "tests/format/html/tags/format.test.js > tags.html - {\"printWidth\":1} format",
+          "tests/format/html/tags/format.test.js > tags2.html - {\"printWidth\":1} format",
+          "tests/format/html/tags/format.test.js > tags.html - {\"htmlWhitespaceSensitivity\":\"strict\"} format",
+          "tests/format/html/tags/format.test.js > tags2.html - {\"htmlWhitespaceSensitivity\":\"strict\"} format",
+          "tests/format/html/tags/format.test.js > tags.html - {\"htmlWhitespaceSensitivity\":\"ignore\"} format"
+        ]
+      }
+    },
+    {
+      "upstreamPr": 20126,
+      "upstreamSha": "49a0fe412166eefb14a4e78d3f5b0480a291a109",
+      "issue": 18704,
+      "pr": 21,
+      "result": "differs",
+      "onPlainPrettier": {
+        "finished": true,
+        "passed": 2,
+        "failed": 3,
+        "skipped": 0,
+        "total": 5,
+        "failedTests": [
+          "tests/format/markdown/list/issue-18704/format.test.js > issue-18704.md - {\"tabWidth\":4} format",
+          "tests/format/markdown/list/indent/format.test.js > indent.md - {\"proseWrap\":\"always\",\"tabWidth\":4} format",
+          "tests/format/markdown/list/indent/format.test.js > indent.md - {\"proseWrap\":\"always\",\"tabWidth\":999} format"
+        ]
+      },
+      "onFix": {
+        "finished": true,
+        "passed": 3,
+        "failed": 2,
+        "skipped": 0,
+        "total": 5,
+        "failedTests": [
+          "tests/format/markdown/list/indent/format.test.js > indent.md - {\"proseWrap\":\"always\",\"tabWidth\":4} format",
+          "tests/format/markdown/list/indent/format.test.js > indent.md - {\"proseWrap\":\"always\",\"tabWidth\":999} format"
+        ]
+      }
+    },
+    {
+      "upstreamPr": 20498,
+      "upstreamSha": "ff4c566ce3d587d53ed8686d2bd6cde8c08b6ea6",
+      "issue": 19530,
+      "pr": 24,
+      "result": "too old to apply",
+      "onPlainPrettier": null,
+      "onFix": null
+    },
+    {
+      "upstreamPr": 20057,
+      "upstreamSha": "4a61e0212b312262567e92b6d3bca10337c14d27",
+      "issue": 20046,
+      "pr": 26,
+      "result": "differs",
+      "onPlainPrettier": {
+        "finished": true,
+        "passed": 10,
+        "failed": 1,
+        "skipped": 0,
+        "total": 11,
+        "failedTests": [
+          "tests/format/markdown/emphasis/format.test.js > issue-20046.md - {\"proseWrap\":\"always\"} format"
+        ]
+      },
+      "onFix": {
+        "finished": true,
+        "passed": 10,
+        "failed": 1,
+        "skipped": 0,
+        "total": 11,
+        "failedTests": [
+          "tests/format/markdown/emphasis/format.test.js > issue-20046.md - {\"proseWrap\":\"always\"} format"
+        ]
+      }
+    },
+    {
+      "upstreamPr": 20561,
+      "upstreamSha": "c5f3de33eca56b6d631c7f877c9afba063f6ef7b",
+      "issue": 20560,
+      "pr": 27,
+      "result": "pass",
+      "onPlainPrettier": {
+        "finished": true,
+        "passed": 8,
+        "failed": 1,
+        "skipped": 0,
+        "total": 9,
+        "failedTests": [
+          "tests/format/css/custom-properties/format.test.js > nested-block-semicolon.css format"
+        ]
+      },
+      "onFix": {
+        "finished": true,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "total": 9,
+        "failedTests": []
+      }
+    },
+    {
+      "upstreamPr": 20592,
+      "upstreamSha": "689cee31c98d705470fdd2a9d6343c397dee57b5",
+      "issue": 20590,
+      "pr": 28,
+      "result": "differs",
+      "onPlainPrettier": {
+        "finished": true,
+        "passed": 0,
+        "failed": 4,
+        "skipped": 0,
+        "total": 4,
+        "failedTests": [
+          "tests/format/markdown/wiki-link/list-continuation/format.test.js > issue-20590.md - {\"proseWrap\":\"always\"} format",
+          "tests/format/markdown/wiki-link/list-continuation/format.test.js > issue-20590.md - {\"proseWrap\":\"never\"} format",
+          "tests/format/markdown/wiki-link/list-continuation/format.test.js > issue-20590.md - {\"proseWrap\":\"preserve\"} format",
+          "tests/format/markdown/wiki-link/list-continuation/format.test.js > issue-20590.md - {\"tabWidth\":4} format"
+        ]
+      },
+      "onFix": {
+        "finished": true,
+        "passed": 0,
+        "failed": 4,
+        "skipped": 0,
+        "total": 4,
+        "failedTests": [
+          "tests/format/markdown/wiki-link/list-continuation/format.test.js > issue-20590.md - {\"proseWrap\":\"always\"} format",
+          "tests/format/markdown/wiki-link/list-continuation/format.test.js > issue-20590.md - {\"proseWrap\":\"never\"} format",
+          "tests/format/markdown/wiki-link/list-continuation/format.test.js > issue-20590.md - {\"proseWrap\":\"preserve\"} format",
+          "tests/format/markdown/wiki-link/list-continuation/format.test.js > issue-20590.md - {\"tabWidth\":4} format"
+        ]
+      }
+    },
+    {
+      "upstreamPr": 20623,
+      "upstreamSha": "9fde89a229b937632c35922ca48e34bdeca292a9",
+      "issue": 20590,
+      "pr": 28,
+      "result": "pass",
+      "onPlainPrettier": {
+        "finished": true,
+        "passed": 16,
+        "failed": 4,
+        "skipped": 0,
+        "total": 20,
+        "failedTests": [
+          "tests/format/markdown/footnoteDefinition/format.test.js > issue-20591.md - {\"proseWrap\":\"always\"} format",
+          "tests/format/markdown/footnoteDefinition/format.test.js > issue-20591.md - {\"proseWrap\":\"never\"} format",
+          "tests/format/markdown/footnoteDefinition/format.test.js > issue-20591.md - {\"proseWrap\":\"preserve\"} format",
+          "tests/format/markdown/footnoteDefinition/format.test.js > issue-20591.md - {\"tabWidth\":3} format"
+        ]
+      },
+      "onFix": {
+        "finished": true,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "total": 20,
+        "failedTests": []
+      }
+    },
+    {
+      "upstreamPr": 20799,
+      "upstreamSha": "a2a366cbf2aa32ca622df8bc551a1b4823cdfa4f",
+      "issue": 20608,
+      "pr": 30,
+      "result": "pass",
+      "onPlainPrettier": {
+        "finished": true,
+        "passed": 17,
+        "failed": 2,
+        "skipped": 0,
+        "total": 19,
+        "failedTests": [
+          "tests/format/markdown/linkReference/format.test.js > issue-20608.md - {\"proseWrap\":\"always\"} format",
+          "tests/format/markdown/linkReference/format.test.js > issue-20608.md - {\"proseWrap\":\"never\"} format"
+        ]
+      },
+      "onFix": {
+        "finished": true,
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "total": 19,
+        "failedTests": []
+      }
+    },
+    {
+      "upstreamPr": 20864,
+      "upstreamSha": "bfdab1c5134f8d170ebac6b2431b13b2acac71a1",
+      "issue": 20608,
+      "pr": 30,
+      "result": "pass",
+      "onPlainPrettier": {
+        "finished": true,
+        "passed": 17,
+        "failed": 2,
+        "skipped": 0,
+        "total": 19,
+        "failedTests": [
+          "tests/format/markdown/linkReference/format.test.js > entities-and-escapes.md - {\"proseWrap\":\"always\"} format",
+          "tests/format/markdown/linkReference/format.test.js > entities-and-escapes.md - {\"proseWrap\":\"never\"} format"
+        ]
+      },
+      "onFix": {
+        "finished": true,
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "total": 19,
+        "failedTests": []
+      }
+    }
+  ]
+}
