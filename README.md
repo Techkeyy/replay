@@ -2,7 +2,7 @@
 
 Replay works through Prettier's open bug reports overnight, re-runs each reporter's playground link, has Tirion fix the ones that are still broken, and keeps a fix only if it passes three gates.
 
-**[Demo video (2:33)](https://youtu.be/idBqVx7qZF4)** · **[31 gated PRs on my Prettier fork](https://github.com/Techkeyy/prettier/pulls?q=is%3Apr+is%3Aopen+-is%3Adraft)** · **[The night's log](runs/2026-12-22/shift.log)** · **[Morning report](runs/2026-12-22/morning-report.md)** · **[Pull-the-plug recording](docs/evidence/kill-resume.cast)** · **[SonarQube: this repo](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main)** · **[SonarQube: the fixes](https://sonarcloud.io/project/pull_requests_list?id=Techkeyy_prettier)** · [Every Tirion session](docs/tirion-sessions.md)
+**[Demo video (2:33)](https://youtu.be/idBqVx7qZF4)** · **[30 gated PRs on my Prettier fork](https://github.com/Techkeyy/prettier/pulls?q=is%3Apr+is%3Aopen+-is%3Adraft)** · **[The night's log](runs/2026-12-22/shift.log)** · **[Morning report](runs/2026-12-22/morning-report.md)** · **[Pull-the-plug recording](docs/evidence/kill-resume.cast)** · **[SonarQube: this repo](https://sonarcloud.io/summary/overall?id=Techkeyy_replay&branch=main)** · **[SonarQube: the fixes](https://sonarcloud.io/project/pull_requests_list?id=Techkeyy_prettier)** · [Every Tirion session](docs/tirion-sessions.md)
 
 ### Judges, start here
 
@@ -55,7 +55,7 @@ Replay answers that while you sleep. In the morning you get one report: what's a
 | Restarts | 1 (the deliberate kill below) |
 | Tirion cost (66 attempts) | $1.65 |
 
-**Why the fork shows 31 ready PRs.** The 29 above, plus 2 from a trial run before the night ([#2](https://github.com/Techkeyy/prettier/pull/2), [#3](https://github.com/Techkeyy/prettier/pull/3)).
+**Why the fork shows 30 ready PRs.** The 29 above, plus 2 from a trial run before the night ([#2](https://github.com/Techkeyy/prettier/pull/2), [#3](https://github.com/Techkeyy/prettier/pull/3)), minus [#34](https://github.com/Techkeyy/prettier/pull/34), which went back to draft after the [second look](#are-the-29-fixes-right).
 
 **What I touched while it ran.** Nothing in Replay's code, state or decisions. The small server nearly ran out of disk (low point: 108 MB), because Tirion's caches and finished checkouts piled up, so I set up a timer that cleaned finished issues' files and tightened it twice. Replay now does that itself (`disk-care.mjs`), but that part was written after the night.
 
@@ -200,7 +200,7 @@ Every rejection has its patch in [runs/2026-12-22/patches](runs/2026-12-22/patch
 
 Three gates passing doesn't make a fix right, so the next morning I had all 29 checked again. The video and the morning report were made before this and say 29.
 
-- **Prettier's full test suite, on clean GitHub machines:** 28 of 29 pass all of its 34,700+ tests. [PR 34](https://github.com/Techkeyy/prettier/pull/34) breaks one: Replay had only run the GraphQL tests, and the broken one is GraphQL inside JavaScript. [Public run](https://github.com/Techkeyy/replay/actions/runs/51273819794)
+- **Prettier's full test suite, on clean GitHub machines:** 28 of 29 pass all of its 34,700+ tests. [PR 34](https://github.com/Techkeyy/prettier/pull/34) breaks one: Replay had only run the GraphQL tests, and the broken one is GraphQL inside JavaScript. It is back in draft. [Public run](https://github.com/Techkeyy/replay/actions/runs/51273819794)
 - **Tests written by other people:** contributors have open pull requests for 11 of the same bugs. For 3 of the fixes, a contributor's tests for the bug fail on plain Prettier and all pass on Replay's version ([PR 18](https://github.com/Techkeyy/prettier/pull/18), [27](https://github.com/Techkeyy/prettier/pull/27), [30](https://github.com/Techkeyy/prettier/pull/30)). Another contributor's test found the problem in #20590 below. The [full table](runs/2026-12-22/second-look.md#contributors-tests) has the rest.
 - **Reading every change and trying new inputs:** this found five more with a real problem. Two add a line break only for the reporter's kind of input, one is partial with a side effect, one leaves extra spaces inside a sentence, and the best catch, #20590, can turn plain text into a list in a rare case.
 
